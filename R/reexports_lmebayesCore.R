@@ -8,10 +8,12 @@ dGamma_list <- glmbayesCore::dGamma_list
 #' @param hist Object of class \code{"two_block_sweep_history"}, as carried
 #'   by a fitted object's \code{sweep_history} (see
 #'   \code{\link[glmbayesCore]{print.two_block_sweep_history}}).
+#' @order 1
 #' @export
 plot_mean_convergence <- glmbayesCore::plot_mean_convergence
 
 #' @inherit glmbayesCore::plot_var_convergence title description details params return seealso
+#' @order 1
 #' @export
 plot_var_convergence <- glmbayesCore::plot_var_convergence
 

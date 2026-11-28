@@ -11,7 +11,8 @@ scripts <- c(
   file.path(root, "tests/manual/test_lmerb_mer_re_validation.R"),
   file.path(root, "tests/manual/test_lmerb_dgamma_mer_re_validation.R"),
   file.path(root, "tests/manual/test_glmerb_mer_re_validation.R"),
-  file.path(root, "tests/manual/test_glmerb_airbnb_small_dic.R")
+  file.path(root, "tests/manual/test_glmerb_airbnb_small_dic.R"),
+  file.path(root, "tests/manual/test_glmerb_book_banning_dic.R")
 )
 
 for (scr in scripts) {

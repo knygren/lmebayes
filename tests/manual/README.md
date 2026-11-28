@@ -17,7 +17,9 @@ Occasional regression scripts for **major algorithm / sampler changes**. These a
 | glmerb §1 Poisson (full airbnb) | 3000 | `rGLMM_reg_known_vcov` |
 | glmerb §1 Poisson (`small` → airbnb_small) | 1000 | `rGLMM_reg_known_vcov` |
 | glmerb §2 ING (same airbnb) | 3000 / 1000 (`small`) | `rGLMM_reg_estimated_vcov` |
-| glmerb Poisson airbnb_small, ridge distance + DIC | 4000 (trailing arg sets `n`) | `rGLMM_reg_known_vcov` |
+| glmerb Poisson airbnb_small, ridge distance + DIC (`rwt` 0.01 / 0.25 / 0.75) | 4000 (trailing arg sets `n`) | `rGLMM_reg_known_vcov` |
+| glmerb Poisson airbnb (full, 7 fixef / 3 RE, 43 neighborhoods), ridge distance + DIC (`rwt` 0.01 / 0.25 / 0.75) | 4000 (trailing arg sets `n`) | `rGLMM_reg_known_vcov` |
+| glmerb logit book_banning (all 47 states), ridge distance + DIC (`rwt` 0.01 / 0.25 / 0.75) | 500 (trailing arg sets `n`) | `rGLMM_reg_known_vcov` |
 
 Run from the **lmebayes package root** (reload after code changes):
 
@@ -40,7 +42,15 @@ Rscript tests/manual/test_lmerb_mer_re_validation.R
 Rscript tests/manual/test_lmerb_dgamma_mer_re_validation.R
 Rscript tests/manual/test_glmerb_mer_re_validation.R small   # both sections n=1000
 Rscript tests/manual/test_glmerb_mer_re_validation.R           # Poisson n=3000 + ING n=3000
-Rscript tests/manual/test_glmerb_airbnb_small_dic.R            # ridge distance + DIC, n=4000
+Rscript tests/manual/test_glmerb_airbnb_small_dic.R            # ridge distance + DIC, rwt=0.01, n=4000
+Rscript tests/manual/test_glmerb_airbnb_small_rwt025.R         # rwt=0.25: faster, TV vs 0.01
+Rscript tests/manual/test_glmerb_airbnb_small_rwt075.R         # rwt=0.75: Pareto k stress
+Rscript tests/manual/test_glmerb_airbnb_dic.R                  # full airbnb, richer model, rwt=0.01
+Rscript tests/manual/test_glmerb_airbnb_rwt025.R               # full airbnb, rwt=0.25
+Rscript tests/manual/test_glmerb_airbnb_rwt075.R               # full airbnb, rwt=0.75: Pareto k stress
+Rscript tests/manual/test_glmerb_book_banning_dic.R            # logit ridge + DIC, rwt=0.01, n=500
+Rscript tests/manual/test_glmerb_book_banning_rwt025.R         # logit rwt=0.25
+Rscript tests/manual/test_glmerb_book_banning_rwt075.R         # logit rwt=0.75: Pareto k stress
 Rscript tests/manual/run_all.R small
 ```
 
@@ -51,7 +61,14 @@ Rscript tests/manual/run_all.R small
 | `test_lmerb_mer_re_validation.R` | known + ING LMM | Same Big Word Club model; §2 ING Block~2 only |
 | `test_lmerb_dgamma_mer_re_validation.R` | dGamma LMM + dGamma+ING | Same BWC model; dGamma σ² route only |
 | `test_glmerb_mer_re_validation.R` | known + ING GLMM | Block~2 vs ICM + RE cor (Poisson airbnb) |
-| `test_glmerb_airbnb_small_dic.R` | known GLMM | `reviews ~ walk_c + rating_c + (1 + rating_c \|\| neighborhood)`, `rwt = 0.01` set in the script: `[ridge]` message (Pareto k < 0.7), DIC vs `dpois()` recomputation, `extractDIC()`, summary DIC block |
+| `test_glmerb_airbnb_small_dic.R` | known GLMM | `rwt = 0.01`: default accuracy; asserts Pareto k < 0.7 |
+| `test_glmerb_airbnb_small_rwt025.R` | known GLMM | `rwt = 0.25`: faster run, TV may sit a bit above 0.01; TV / k / elapsed reported, not asserted |
+| `test_glmerb_airbnb_small_rwt075.R` | known GLMM | `rwt = 0.75`: heavy ridge where Pareto k may reach >= 0.7; the ridge warning is captured and printed, not fatal |
+| `_glmerb_airbnb_small_ridge.R` | (helper) | Shared fit of `reviews ~ walk_c + rating_c + (1 + rating_c \|\| neighborhood)` at a given `rwt`: `[ridge]` message (TV, ESS, Pareto k and its reading, elapsed time), DIC vs `dpois()` recomputation, `extractAIC()` (glmerb method), summary DIC block |
+| `test_glmerb_book_banning_dic.R` | known GLMM | Logit, `rwt = 0.01`: asserts Pareto k < 0.7; summary printed for all 47 states |
+| `test_glmerb_book_banning_rwt025.R` | known GLMM | Logit, `rwt = 0.25`: TV / k / elapsed reported, not asserted |
+| `test_glmerb_book_banning_rwt075.R` | known GLMM | Logit, `rwt = 0.75`: heavy ridge; the ridge warning is captured and printed, not fatal |
+| `_glmerb_book_banning_ridge.R` | (helper) | Shared fit of demo `Ex_19` model `removed_i ~ explicit_i + language_i + violent_i + pvi_c + income_c + hs_c + (1 + explicit_i + language_i + violent_i \|\| state)` (state covariates z-scored over states, predicting the random intercept only) at a given `rwt`: `[ridge]` message, DIC vs `dbinom()` recomputation, `extractAIC()`, summary DIC block, summary for every state |
 | `_bwc_lmerb_fixture.R` | (helper) | Shared BWC dat/form; drops rank-deficient `school_id` levels before prior setup |
 | `_lmerb_dgamma_fixture.R` | (helper) | dGamma `dispersion_ranef` builder |
 | `_block2_fixef_validate.R` | (helper) | Bind `lmebayes:::.validate_manual_block2_fixef` after `load_all()` |
