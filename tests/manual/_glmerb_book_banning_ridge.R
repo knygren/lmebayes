@@ -1,6 +1,7 @@
-#' Fit the book_banning logit glmerb at a given rwt and check ridge + DIC.
+#' Fit the book_banning binomial glmerb at a given rwt and check ridge + DIC.
 #'
-#' Model (demo Ex_19): removed_i ~ explicit_i + language_i + violent_i
+#' Model (demo Ex_19, logit; the same data, formula and prior setup for the
+#' probit and cloglog links): removed_i ~ explicit_i + language_i + violent_i
 #'   + pvi_c + income_c + hs_c + (1 + explicit_i + language_i + violent_i || state),
 #' all 47 states. The state covariates (political value index, median income,
 #' high-school graduation rate; z-scored over states) predict the random
@@ -15,9 +16,12 @@
 #' @param rwt Ridge weight passed to glmerb().
 #' @param n_draws Main draws.
 #' @param k_max Stop if Pareto k is at or above this; NULL only reports k.
+#' @param link Binomial link: "logit", "probit" or "cloglog".
 #' @return The glmerb fit, invisibly.
 #' @keywords internal
-.run_glmerb_book_banning <- function(rwt, n_draws, k_max = NULL) {
+.run_glmerb_book_banning <- function(rwt, n_draws, k_max = NULL,
+                                     link = "logit") {
+  fam <- stats::binomial(link = link)
   data("book_banning", package = "bayesrules", envir = environment())
   dat <- book_banning
   st_vars <- c("political_value_index", "median_income", "hs_grad_rate")
@@ -41,18 +45,26 @@
   form <- removed_i ~ explicit_i + language_i + violent_i +
     pvi_c + income_c + hs_c +
     (1 + explicit_i + language_i + violent_i || state)
-  ps <- Prior_Setup_GLMM(form, data = dat, family = binomial(), pop.pwt = 0.01)
+  ## The probit and cloglog glmer reference fits fail checkConv with the
+  ## default nloptwrap optimizer (max|grad| ~ 0.0055 > 0.002); bobyqa passes.
+  ctrl <- if (identical(link, "logit")) {
+    NULL
+  } else {
+    lme4::glmerControl(optimizer = "bobyqa")
+  }
+  ps <- Prior_Setup_GLMM(form, data = dat, family = fam, pop.pwt = 0.01,
+                         control = ctrl)
 
-  cat("\n=== glmerb logit book_banning (", nrow(dat), " books, ",
+  cat("\n=== glmerb ", link, " book_banning (", nrow(dat), " books, ",
       nlevels(dat$state), " states); n = ", n_draws, ", rwt = ", rwt,
       " ===\n\n", sep = "")
   ridge_msg <- NA_character_
   ridge_warn <- character()
   t0 <- proc.time()[["elapsed"]]
   fit <- withCallingHandlers(
-    glmerb(form, data = dat, family = binomial(),
+    glmerb(form, data = dat, family = fam,
            pfamily_list = pfamily_list(ps), n = n_draws, rwt = rwt,
-           progbar = TRUE),
+           control = ctrl, progbar = TRUE),
     message = function(m) {
       if (grepl("^\\[ridge\\]", conditionMessage(m))) {
         ridge_msg <<- trimws(conditionMessage(m))
@@ -110,11 +122,11 @@
     Dr <- D[r, , drop = FALSE]
     B  <- as.matrix(d[as.character(d[[ms$group_name]]) == l, re])
     ll <- apply(B, 1, function(b) {
-      sum(dbinom(wt[r] * y[r], wt[r], stats::plogis(Dr %*% b), log = TRUE))
+      sum(dbinom(wt[r] * y[r], wt[r], fam$linkinv(Dr %*% b), log = TRUE))
     })
     Dbar <- Dbar - 2 * mean(ll)
     Dt   <- Dt - 2 * sum(dbinom(wt[r] * y[r], wt[r],
-                                stats::plogis(Dr %*% colMeans(B)), log = TRUE))
+                                fam$linkinv(Dr %*% colMeans(B)), log = TRUE))
   }
   hand   <- c(Dbar = Dbar, Dthetabar = Dt, pD = Dbar - Dt, DIC = 2 * Dbar - Dt)
   stored <- c(Dbar = fit$Dbar, Dthetabar = fit$Dthetabar, pD = fit$pD, DIC = fit$DIC)

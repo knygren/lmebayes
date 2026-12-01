@@ -20,6 +20,7 @@ Occasional regression scripts for **major algorithm / sampler changes**. These a
 | glmerb Poisson airbnb_small, ridge distance + DIC (`rwt` 0.01 / 0.25 / 0.75) | 4000 (trailing arg sets `n`) | `rGLMM_reg_known_vcov` |
 | glmerb Poisson airbnb (full, 7 fixef / 3 RE, 43 neighborhoods), ridge distance + DIC (`rwt` 0.01 / 0.25 / 0.75) | 4000 (trailing arg sets `n`) | `rGLMM_reg_known_vcov` |
 | glmerb logit book_banning (all 47 states), ridge distance + DIC (`rwt` 0.01 / 0.25 / 0.75) | 500 (trailing arg sets `n`) | `rGLMM_reg_known_vcov` |
+| glmerb probit / cloglog book_banning (same data, formula, prior setup), ridge distance + DIC (`rwt` 0.02 / 0.25 / 0.75) | 500 / 4000 / 4000 (trailing arg sets `n`) | `rGLMM_reg_known_vcov` |
 
 Run from the **lmebayes package root** (reload after code changes):
 
@@ -51,6 +52,12 @@ Rscript tests/manual/test_glmerb_airbnb_rwt075.R               # full airbnb, rw
 Rscript tests/manual/test_glmerb_book_banning_dic.R            # logit ridge + DIC, rwt=0.01, n=500
 Rscript tests/manual/test_glmerb_book_banning_rwt025.R         # logit rwt=0.25
 Rscript tests/manual/test_glmerb_book_banning_rwt075.R         # logit rwt=0.75: Pareto k stress
+Rscript tests/manual/test_glmerb_book_banning_probit_dic.R     # probit, rwt=0.02, n=500
+Rscript tests/manual/test_glmerb_book_banning_probit_rwt025.R  # probit, rwt=0.25
+Rscript tests/manual/test_glmerb_book_banning_probit_rwt075.R  # probit, rwt=0.75
+Rscript tests/manual/test_glmerb_book_banning_cloglog_dic.R    # cloglog, rwt=0.02, n=500
+Rscript tests/manual/test_glmerb_book_banning_cloglog_rwt025.R # cloglog, rwt=0.25
+Rscript tests/manual/test_glmerb_book_banning_cloglog_rwt075.R # cloglog, rwt=0.75
 Rscript tests/manual/run_all.R small
 ```
 
@@ -68,7 +75,10 @@ Rscript tests/manual/run_all.R small
 | `test_glmerb_book_banning_dic.R` | known GLMM | Logit, `rwt = 0.01`: asserts Pareto k < 0.7; summary printed for all 47 states |
 | `test_glmerb_book_banning_rwt025.R` | known GLMM | Logit, `rwt = 0.25`: TV / k / elapsed reported, not asserted |
 | `test_glmerb_book_banning_rwt075.R` | known GLMM | Logit, `rwt = 0.75`: heavy ridge; the ridge warning is captured and printed, not fatal |
-| `_glmerb_book_banning_ridge.R` | (helper) | Shared fit of demo `Ex_19` model `removed_i ~ explicit_i + language_i + violent_i + pvi_c + income_c + hs_c + (1 + explicit_i + language_i + violent_i \|\| state)` (state covariates z-scored over states, predicting the random intercept only) at a given `rwt`: `[ridge]` message, DIC vs `dbinom()` recomputation, `extractAIC()`, summary DIC block, summary for every state |
+| `test_glmerb_book_banning_probit_dic.R`, `_cloglog_dic.R` | known GLMM | Probit / cloglog, `rwt = 0.02`: asserts Pareto k < 0.7; sets `lmebayesCore.mode_weights = "compare"` (ridge rate and sweep count under observed vs Fisher weights, observed weights vs ridge curvature) |
+| `test_glmerb_book_banning_probit_rwt025.R`, `_cloglog_rwt025.R` | known GLMM | Probit / cloglog, `rwt = 0.25`: TV / k / elapsed reported, not asserted; mode-weights compare messages |
+| `test_glmerb_book_banning_probit_rwt075.R`, `_cloglog_rwt075.R` | known GLMM | Probit / cloglog, `rwt = 0.75`: heavy ridge, warning printed, not fatal; block timing and mode-weights compare messages |
+| `_glmerb_book_banning_ridge.R` | (helper) | `link` argument (`"logit"` default, `"probit"`, `"cloglog"`); probit / cloglog pass `glmerControl(optimizer = "bobyqa")` to `Prior_Setup_GLMM()` and `glmerb()` because their glmer reference fits fail `checkConv` with the default optimizer. Shared fit of demo `Ex_19` model `removed_i ~ explicit_i + language_i + violent_i + pvi_c + income_c + hs_c + (1 + explicit_i + language_i + violent_i \|\| state)` (state covariates z-scored over states, predicting the random intercept only) at a given `rwt`: `[ridge]` message, DIC vs `dbinom()` recomputation, `extractAIC()`, summary DIC block, summary for every state |
 | `_bwc_lmerb_fixture.R` | (helper) | Shared BWC dat/form; drops rank-deficient `school_id` levels before prior setup |
 | `_lmerb_dgamma_fixture.R` | (helper) | dGamma `dispersion_ranef` builder |
 | `_block2_fixef_validate.R` | (helper) | Bind `lmebayes:::.validate_manual_block2_fixef` after `load_all()` |

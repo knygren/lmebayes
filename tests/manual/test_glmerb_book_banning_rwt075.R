@@ -9,7 +9,7 @@
 #
 #   fit <- source("tests/manual/test_glmerb_book_banning_rwt075.R")$value
 
-options(lmebayesCore.block_timing = TRUE)
+options(lmebayesCore.offset_bound = "compare")
 
 args <- commandArgs(trailingOnly = TRUE)
 n_arg <- suppressWarnings(as.integer(args[1L]))
