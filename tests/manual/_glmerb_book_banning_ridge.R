@@ -17,10 +17,12 @@
 #' @param n_draws Main draws.
 #' @param k_max Stop if Pareto k is at or above this; NULL only reports k.
 #' @param link Binomial link: "logit", "probit" or "cloglog".
+#' @param gradient,newton Passed to glmerb() (Monte Carlo sweep count).
 #' @return The glmerb fit, invisibly.
 #' @keywords internal
 .run_glmerb_book_banning <- function(rwt, n_draws, k_max = NULL,
-                                     link = "logit") {
+                                     link = "logit", gradient = FALSE,
+                                     newton = FALSE) {
   fam <- stats::binomial(link = link)
   data("book_banning", package = "bayesrules", envir = environment())
   dat <- book_banning
@@ -64,7 +66,8 @@
   fit <- withCallingHandlers(
     glmerb(form, data = dat, family = fam,
            pfamily_list = pfamily_list(ps), n = n_draws, rwt = rwt,
-           control = ctrl, progbar = TRUE),
+           control = ctrl, progbar = TRUE, gradient = gradient,
+           newton = newton),
     message = function(m) {
       if (grepl("^\\[ridge\\]", conditionMessage(m))) {
         ridge_msg <<- trimws(conditionMessage(m))

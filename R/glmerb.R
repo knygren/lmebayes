@@ -135,6 +135,18 @@
 #'   \code{\link[lmebayesCore]{rglmerb}} and stored on the returned object.
 #'   For a non-Gaussian family it sets the main-stage sweep count. The
 #'   likelihood draw is unchanged.
+#' @param gradient,newton,mc_alpha,mc_target_pct Monte Carlo certificate
+#'   for the non-Gaussian main-stage sweep count, passed to
+#'   \code{\link[lmebayesCore]{rglmerb}}. With the defaults
+#'   (\code{gradient = FALSE}, \code{newton = FALSE}) the count is the
+#'   certified a priori bound, which is safe but can be long for large
+#'   models. \code{gradient = TRUE} runs the possibly shorter count
+#'   certified as \code{TV <= tv_tol} with confidence \code{1 - mc_alpha};
+#'   \code{newton = TRUE} implies it and first takes one Newton step from
+#'   the joint posterior mode. \code{mc_target_pct} (default \code{0.01})
+#'   plans the Monte Carlo size; \code{NULL} uses a fixed size. Ignored for
+#'   \code{gaussian()}, for estimated variance components and when
+#'   \code{simulate = FALSE}.
 #' @param mode_gap_max Maximum per-coordinate mode--mean gap (in posterior
 #'   standard deviation units) used to calibrate pilot inner sweeps
 #'   (default \code{1.0}).  Applies only to non-Gaussian families
@@ -180,7 +192,10 @@
 #'   pilot mean vs ICM mode), \code{gap_tol}, \code{mode_gap_max}, and
 #'   \code{rwt} (the ridge weight passed to \code{\link[lmebayesCore]{rglmerb}};
 #'   for a non-Gaussian family it sets the main-stage sweep count and is
-#'   not applied to the likelihood). For a non-Gaussian family with draws,
+#'   not applied to the likelihood), \code{gradient}, \code{newton},
+#'   \code{mc_alpha} and \code{mc_target_pct} (the Monte Carlo certificate
+#'   arguments as used; \code{gradient} is \code{TRUE} when \code{newton}
+#'   is). For a non-Gaussian family with draws,
 #'   also \code{Dbar}, \code{Dthetabar}, \code{pD} and \code{DIC}: the DIC of
 #'   the joint posterior, with deviance \eqn{-2 \log p(y \mid b)} (the
 #'   likelihood depends on the population effects and variances only through
@@ -237,6 +252,10 @@ glmerb <- function(
     fixef = NULL,
     progbar = FALSE,
     sim_method = "DEFAULT",
+    gradient = FALSE,
+    newton = FALSE,
+    mc_alpha = 0.05,
+    mc_target_pct = 0.01,
     ...
 ) {
   cl <- match.call()
@@ -364,7 +383,11 @@ glmerb <- function(
     verbose        = TRUE,
     progbar        = progbar,
     sim_method     = sim_method,
-    simulate       = simulate
+    simulate       = simulate,
+    gradient       = gradient,
+    newton         = newton,
+    mc_alpha       = mc_alpha,
+    mc_target_pct  = mc_target_pct
   )
 
   prior <- sampler$prior
@@ -414,6 +437,10 @@ glmerb <- function(
     gap_tol               = gap_tol,
     mode_gap_max          = mode_gap_max,
     rwt                   = sampler$rwt,
+    gradient              = sampler$gradient,
+    newton                = sampler$newton,
+    mc_alpha              = sampler$mc_alpha,
+    mc_target_pct         = sampler$mc_target_pct,
     convergence           = sampler$convergence,
     sweep_history         = list(
       pilot = if (run_pilot) sampler$pilot$draws$sweep_history else NULL,
