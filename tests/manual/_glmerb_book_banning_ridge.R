@@ -14,6 +14,8 @@
 #' the summary with every state. Requires .manual_test_load() to have run.
 #'
 #' @param rwt Ridge weight passed to glmerb().
+#' @param rwt_lambda_max Cap on lambda*_ridge passed to glmerb(). NULL uses
+#'   the lmebayesCore.rwt_lambda_max option.
 #' @param n_draws Main draws.
 #' @param k_max Stop if Pareto k is at or above this; NULL only reports k.
 #' @param link Binomial link: "logit", "probit" or "cloglog".
@@ -22,7 +24,8 @@
 #' @keywords internal
 .run_glmerb_book_banning <- function(rwt, n_draws, k_max = NULL,
                                      link = "logit", gradient = FALSE,
-                                     newton = FALSE) {
+                                     newton = FALSE,
+                                     rwt_lambda_max = NULL) {
   fam <- stats::binomial(link = link)
   data("book_banning", package = "bayesrules", envir = environment())
   dat <- book_banning
@@ -66,6 +69,7 @@
   fit <- withCallingHandlers(
     glmerb(form, data = dat, family = fam,
            pfamily_list = pfamily_list(ps), n = n_draws, rwt = rwt,
+           rwt_lambda_max = rwt_lambda_max,
            control = ctrl, progbar = TRUE, gradient = gradient,
            newton = newton),
     message = function(m) {

@@ -18,6 +18,7 @@ glmerb(
   mode_gap_max = 1,
   tv_tol = 0.01,
   rwt = 0.01,
+  rwt_lambda_max = NULL,
   simulate = TRUE,
   REML = TRUE,
   control = NULL,
@@ -32,6 +33,10 @@ glmerb(
   fixef = NULL,
   progbar = FALSE,
   sim_method = "DEFAULT",
+  gradient = FALSE,
+  newton = FALSE,
+  mc_alpha = 0.05,
+  mc_target_pct = 0.01,
   ...
 )
 
@@ -152,9 +157,18 @@ that hypothetical multivariate normal approximation -- a lower bound
 for the true (non-normal) posterior, not a guarantee.}
 
 \item{rwt}{Ridge weight in \code{(0, 1]}, default \code{0.01}. Passed to
-\code{\link[lmebayesCore]{rglmerb}} and stored on the returned object.
-For a non-Gaussian family it sets the main-stage sweep count. The
-likelihood draw is unchanged.}
+\code{\link[lmebayesCore]{rglmerb}}. The value stored on the returned
+object is the weight used: for a non-Gaussian family it is raised above
+this value when \code{lambda*_ridge} at it exceeds \code{rwt_lambda_max},
+up to option \code{lmebayesCore.rwt_max} (default \code{0.5}). It sets
+the main-stage sweep count. The likelihood draw is unchanged.}
+
+\item{rwt_lambda_max}{Cap on \code{lambda*_ridge} in \code{(0, 1)}.
+\code{NULL} (default) reads option \code{lmebayesCore.rwt_lambda_max}
+(default \code{0.99}; \code{options(lmebayesCore.rwt_lambda_max = NULL)}
+turns the raise off). A number overrides the option for this call.
+\code{NA} keeps the supplied \code{rwt}. Ignored for a Gaussian family
+and when \code{simulate = FALSE}.}
 
 \item{simulate}{Logical (default \code{TRUE}). Passed through to
 \code{\link[glmbayesCore]{rlmerb}}. When \code{TRUE} the two-block Gibbs
@@ -207,6 +221,19 @@ or a named per-group vector) \strong{and} all-\code{dNormal()}
 component) only has the two-block Gibbs engine, so both values behave
 identically there.}
 
+\item{gradient, newton, mc_alpha, mc_target_pct}{Monte Carlo certificate
+for the non-Gaussian main-stage sweep count, passed to
+\code{\link[lmebayesCore]{rglmerb}}. With the defaults
+(\code{gradient = FALSE}, \code{newton = FALSE}) the count is the
+certified a priori bound, which is safe but can be long for large
+models. \code{gradient = TRUE} runs the possibly shorter count
+certified as \code{TV <= tv_tol} with confidence \code{1 - mc_alpha};
+\code{newton = TRUE} implies it and first takes one Newton step from
+the joint posterior mode. \code{mc_target_pct} (default \code{0.01})
+plans the Monte Carlo size; \code{NULL} uses a fixed size. Ignored for
+\code{gaussian()}, for estimated variance components and when
+\code{simulate = FALSE}.}
+
 \item{...}{Reserved for future use.}
 
 \item{fit}{A \code{glmerb} object.}
@@ -237,9 +264,14 @@ per-group dispersion, in which case the diagnostic-only
 pilot colMeans when a pilot runs; \code{NULL} when no pilot runs),
 \code{pilot_chisq} (Hotelling chi-squared test of
 pilot mean vs ICM mode), \code{gap_tol}, \code{mode_gap_max}, and
-\code{rwt} (the ridge weight passed to \code{\link[lmebayesCore]{rglmerb}};
-for a non-Gaussian family it sets the main-stage sweep count and is
-not applied to the likelihood). For a non-Gaussian family with draws,
+\code{rwt} (the ridge weight used, which for a non-Gaussian family is
+the supplied weight raised when \code{lambda*_ridge} would exceed
+\code{rwt_lambda_max}; it sets the main-stage sweep count
+and is not applied to the likelihood), \code{rwt_requested} (the weight
+supplied to the call), \code{gradient}, \code{newton},
+\code{mc_alpha} and \code{mc_target_pct} (the Monte Carlo certificate
+arguments as used; \code{gradient} is \code{TRUE} when \code{newton}
+is). For a non-Gaussian family with draws,
 also \code{Dbar}, \code{Dthetabar}, \code{pD} and \code{DIC}: the DIC of
 the joint posterior, with deviance \eqn{-2 \log p(y \mid b)} (the
 likelihood depends on the population effects and variances only through

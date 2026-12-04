@@ -20,7 +20,12 @@ rglmerb(
   progbar = FALSE,
   sim_method = "DEFAULT",
   simulate = TRUE,
-  rwt = 0.01
+  rwt = 0.01,
+  rwt_lambda_max = NULL,
+  gradient = FALSE,
+  newton = FALSE,
+  mc_alpha = 0.05,
+  mc_target_pct = 0.01
 )
 }
 \arguments{
@@ -76,8 +81,12 @@ Ignored when \code{simulate = FALSE}.}
 posterior samples. When \code{FALSE}, return point estimates only via
 \code{\link[lmebayesCore]{rglmerb_point}} (no MCMC).}
 
-\item{rwt}{Ridge weight in \code{(0, 1]}, default \code{0.01}. Stored on
-the returned object. For a non-Gaussian family it sets the main-stage
+\item{rwt}{Ridge weight in \code{(0, 1]}, default \code{0.01}. For a
+non-Gaussian family the weight stored on the fit is this value, raised
+when \code{lambda*_ridge} at it exceeds \code{rwt_lambda_max}, up to
+option \code{lmebayesCore.rwt_max} (default \code{0.5}). The Gaussian
+branch stores it unchanged. For
+a non-Gaussian family it sets the main-stage
 sweep count, certified for a start at the joint posterior mode
 (Corollaries 4.7 and 4.8 with the offsets of Propositions F.2 and F.3,
 Lemma 4.5 and Corollary 4.6 of
@@ -91,6 +100,23 @@ log-likelihood at the posterior mode) is added to the group prior, which
 completes the modified target. \code{rwt} must be below 1 there. Other non-Gaussian models leave the likelihood
 unchanged. The Gaussian
 branch checks it and does not forward it.}
+
+\item{rwt_lambda_max}{Cap on \code{lambda*_ridge} in \code{(0, 1)}.
+\code{NULL} (default) reads option \code{lmebayesCore.rwt_lambda_max}
+(default \code{0.99}; \code{options(lmebayesCore.rwt_lambda_max = NULL)}
+turns the raise off). A number overrides the option for this call.
+\code{NA} keeps the supplied \code{rwt}. Ignored for a Gaussian family
+and when \code{simulate = FALSE}.}
+
+\item{gradient, newton, mc_alpha, mc_target_pct}{Monte Carlo certificate
+for the non-Gaussian main-stage sweep count; see
+\code{\link[lmebayesCore]{rGLMM_reg}}. With the defaults (\code{gradient = FALSE},
+\code{newton = FALSE}) the count is the certified a priori bound.
+\code{gradient = TRUE} runs the possibly shorter count certified as
+\code{TV <= tv_tol} with confidence \code{1 - mc_alpha};
+\code{newton = TRUE} implies it and first takes one Newton step from
+the joint posterior mode. Ignored for \code{gaussian()}, for ING
+population components and when \code{simulate = FALSE}.}
 }
 \value{
 An object of class \code{c("rglmerb", "list")}, with the same
@@ -122,8 +148,15 @@ non-Gaussian family, \code{convergence_info$ridge} holds the
 joint-mode-start count at curvature weights scaled by \code{rwt}
 (with the gradient bound \code{G} and starting constant \code{D}),
 and that count is the main-stage length.}
-\item{\code{rwt}}{Ridge weight supplied to the call (see the
-\code{rwt} argument for where it is applied).}
+\item{\code{rwt}}{Ridge weight used (see the \code{rwt} argument): the
+supplied weight, raised for a non-Gaussian family when
+\code{lambda*_ridge} would otherwise exceed \code{rwt_lambda_max}.}
+\item{\code{rwt_requested}}{Ridge weight supplied to the call, before
+any raise.}
+\item{\code{gradient}, \code{newton}, \code{mc_alpha},
+\code{mc_target_pct}}{The Monte Carlo certificate arguments as
+used (\code{gradient} is \code{TRUE} when \code{newton} is;
+\code{mc_target_pct} is \code{NULL} for a fixed number of draws).}
 \item{\code{pilot}}{Present when a pilot stage ran, holding its size
 \code{n}, the \code{chisq} calibration constant, and its
 \code{draws}. Diagnostic only --- these are not posterior draws.}

@@ -10,11 +10,14 @@
 #' extractAIC() (the glmerb method), and the summary DIC block. Requires .manual_test_load() to have run.
 #'
 #' @param rwt Ridge weight passed to glmerb().
+#' @param rwt_lambda_max Cap on lambda*_ridge passed to glmerb(). NULL uses
+#'   the lmebayesCore.rwt_lambda_max option.
 #' @param n_draws Main draws.
 #' @param k_max Stop if Pareto k is at or above this; NULL only reports k.
 #' @return The glmerb fit, invisibly.
 #' @keywords internal
-.run_glmerb_airbnb <- function(rwt, n_draws, k_max = NULL) {
+.run_glmerb_airbnb <- function(rwt, n_draws, k_max = NULL,
+                             rwt_lambda_max = NULL) {
   data("airbnb", package = "bayesrules", envir = environment())
   dat <- airbnb
   dat$rating_c    <- dat$rating - mean(dat$rating, na.rm = TRUE)
@@ -43,6 +46,7 @@
   fit <- withCallingHandlers(
     glmerb(form, data = dat, family = poisson(),
            pfamily_list = pfamily_list(ps), n = n_draws, rwt = rwt,
+           rwt_lambda_max = rwt_lambda_max,
            progbar = TRUE),
     message = function(m) {
       if (grepl("^\\[ridge\\]", conditionMessage(m))) {
