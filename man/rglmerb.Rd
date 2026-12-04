@@ -153,6 +153,16 @@ supplied weight, raised for a non-Gaussian family when
 \code{lambda*_ridge} would otherwise exceed \code{rwt_lambda_max}.}
 \item{\code{rwt_requested}}{Ridge weight supplied to the call, before
 any raise.}
+\item{\code{ridge_weights}}{Importance weights from the ridged draws
+to the \code{rwt = 0} posterior, one per draw (see
+\code{\link[lmebayesCore]{rGLMM_reg}}): \code{rwt}, the ridge gap \code{h},
+\code{log_weights}, normalized \code{weights},
+\code{psis_log_weights} (Pareto-smoothed, log scale, from
+\code{loo::psis()}), \code{tv}, \code{ess}, \code{n} and
+\code{k_hat}. Entry \code{i} goes with row \code{i} of each
+\code{popef} matrix and the \code{groupef} rows with
+\code{draw == i}. \code{NULL} for \code{gaussian()}, for ING
+population components and when \code{simulate = FALSE}.}
 \item{\code{gradient}, \code{newton}, \code{mc_alpha},
 \code{mc_target_pct}}{The Monte Carlo certificate arguments as
 used (\code{gradient} is \code{TRUE} when \code{newton} is;

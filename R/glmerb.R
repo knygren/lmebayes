@@ -202,7 +202,12 @@
 #'   the supplied weight raised when \code{lambda*_ridge} would exceed
 #'   \code{rwt_lambda_max}; it sets the main-stage sweep count
 #'   and is not applied to the likelihood), \code{rwt_requested} (the weight
-#'   supplied to the call), \code{gradient}, \code{newton},
+#'   supplied to the call), \code{ridge_weights} (importance weights from
+#'   the ridged draws to the \code{rwt = 0} posterior, one per draw, with
+#'   the gap \code{h}, raw and normalized weights, Pareto-smoothed
+#'   \code{psis_log_weights} and the \code{tv}, \code{ess} and \code{k_hat}
+#'   diagnostics; \code{NULL} when no ridge term is used; see
+#'   \code{\link[lmebayesCore]{rglmerb}}), \code{gradient}, \code{newton},
 #'   \code{mc_alpha} and \code{mc_target_pct} (the Monte Carlo certificate
 #'   arguments as used; \code{gradient} is \code{TRUE} when \code{newton}
 #'   is). For a non-Gaussian family with draws,
@@ -450,6 +455,7 @@ glmerb <- function(
     mode_gap_max          = mode_gap_max,
     rwt                   = sampler$rwt,
     rwt_requested         = sampler$rwt_requested,
+    ridge_weights         = sampler$ridge_weights,
     gradient              = sampler$gradient,
     newton                = sampler$newton,
     mc_alpha              = sampler$mc_alpha,
