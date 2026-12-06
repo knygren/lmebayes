@@ -45,7 +45,15 @@
 #'   supplied (same columns as the \eqn{\tau^2_k} rows; not used for
 #'   per-group \code{gamma_list} priors --- see \code{\link{summary_sigma2}}),
 #'   \code{dic} (named numeric \code{c(Dbar, pD, DIC)} from a \code{glmerb}
-#'   fit with draws, see \code{\link{glmerb}}; \code{NULL} otherwise),
+#'   fit with draws, see \code{\link{glmerb}}, importance-weighted when the
+#'   summary is, as stored on the fit for the default \code{"psis"}; \code{NULL}
+#'   otherwise), \code{dic_unweighted} (the unweighted \code{c(Dbar, pD, DIC)}
+#'   of the ridged draws, recomputed from the draws, or \code{NULL}),
+#'   \code{ridge_weights} (for \code{summary.glmerb}: the weighting mode,
+#'   \code{"psis"}, \code{"raw"} or \code{"none"}; \code{NULL} when the fit
+#'   has no importance weights), \code{weighting} (\code{NULL}, or a list
+#'   with \code{mode}, \code{type}, \code{applied}, \code{rwt}, \code{n},
+#'   \code{ess}, \code{k_hat} and \code{tv} describing the weights),
 #'   and optionally \code{ranef_groups}.
 #' @seealso \code{\link{lmerb}}, \code{\link{glmerb}}, \code{\link{print.lmerb}},
 #'   \code{\link{summary_sigma2}}, \code{\link[glmbayes]{summary.glmb}},
@@ -53,6 +61,35 @@
 #' @export
 #' @method summary lmerb
 summary.lmerb <- function(object, groups = NULL, digits = max(3L, getOption("digits") - 3L), ...) {
+  .lmerb_summary_build(object, groups = groups)
+}
+
+#' @rdname summary.lmerb
+#' @param ridge_weights For \code{summary.glmerb}: which importance weights to
+#'   apply to the ridged draws so the summaries target the \code{rwt = 0}
+#'   posterior. \code{"psis"} (default; Pareto-smoothed, falling back to the
+#'   raw weights when smoothing was not possible), \code{"raw"} (normalized
+#'   \code{exp(rwt * h)}), or \code{"none"} (the draws as stored). Posterior
+#'   means, SDs, Monte Carlo errors, \code{Pr(Prior_tail)}, percentiles,
+#'   per-group moments and the DIC are all weighted. Fits without
+#'   \code{ridge_weights} (\code{gaussian()}, ING, \code{simulate = FALSE})
+#'   are summarized unweighted.
+#' @export
+#' @method summary glmerb
+summary.glmerb <- function(object, groups = NULL,
+                           digits = max(3L, getOption("digits") - 3L),
+                           ridge_weights = c("psis", "raw", "none"), ...) {
+  rw <- lmebayesCore:::.lmebayes_resolve_ridge_weights(object, ridge_weights)
+  .lmerb_summary_build(object, groups = groups, w = rw$w,
+                       weighting = rw$weighting)
+}
+
+## Builds summary.lmerb / summary.glmerb objects. `w` holds normalized
+## importance weights, one per stored draw (NULL for plain draws).
+#' @keywords internal
+#' @noRd
+.lmerb_summary_build <- function(object, groups = NULL, w = NULL,
+                                 weighting = NULL) {
 
   if (!inherits(object, c("lmerb", "glmerb"))) {
     stop("'object' must be an lmerb or glmerb fit.", call. = FALSE)
@@ -63,10 +100,17 @@ summary.lmerb <- function(object, groups = NULL, digits = max(3L, getOption("dig
   n_draws   <- if (simulated) nrow(object$popef[[re_names[1L]]]) else NULL
   mer_fit   <- .lmerb_reference_fit(object)
   mer_label <- if (inherits(object, "glmerb")) "glmer" else "lmer"
+  if (!simulated) {
+    w <- NULL
+  }
+  if (!is.null(w) && length(w) != n_draws) {
+    stop("'w' must have one weight per stored draw.", call. = FALSE)
+  }
 
   fixef_parts <- stats::setNames(
     lapply(re_names, function(k) {
-      .lmerb_fixef_component_summary(object, k, n_draws = n_draws, simulated = simulated)
+      .lmerb_fixef_component_summary(object, k, n_draws = n_draws,
+                                     simulated = simulated, w = w)
     }),
     re_names
   )
@@ -84,44 +128,55 @@ summary.lmerb <- function(object, groups = NULL, digits = max(3L, getOption("dig
     n_groups      = nlevels(object$model_setup$group),
     group_name    = object$model_setup$group_name,
     fixef_prior_overview = .lmerb_fixef_prior_overview(fixef_parts),
-    fixef_overview = .lmerb_fixef_overview(object, simulated = simulated),
+    fixef_overview = .lmerb_fixef_overview(object, simulated = simulated, w = w),
     fixef_percentiles_overview = .lmerb_fixef_percentiles_overview(fixef_parts),
     fixef         = fixef_parts,
-    ranef_overview = .lmerb_ranef_overview(object, simulated = simulated),
+    ranef_overview = .lmerb_ranef_overview(object, simulated = simulated, w = w),
     any_non_normal = isTRUE(object$any_non_normal) ||
       isTRUE(object$prior$any_non_normal),
     tau2_prior_overview       = .lmerb_tau2_prior_overview(object),
     tau2_overview             = .lmerb_tau2_posterior_overview(
-      object, simulated = simulated, n_draws = n_draws
+      object, simulated = simulated, n_draws = n_draws, w = w
     ),
     tau2_percentiles_overview = .lmerb_tau2_percentiles_overview(
-      object, simulated = simulated
+      object, simulated = simulated, w = w
     ),
     tau2_sd_percentiles_overview = .lmerb_tau2_sd_percentiles_overview(
-      object, simulated = simulated
+      object, simulated = simulated, w = w
     ),
     ranef.iters.mean = if (simulated) object$groupef.iters.mean else NULL,
     sim_method_used  = object$sim_method_used,
-    dic              = if (!is.null(object$DIC)) {
-      c(Dbar = object$Dbar, pD = object$pD, DIC = object$DIC)
-    } else {
-      NULL
-    }
+    dic              = NULL,
+    dic_unweighted   = NULL,
+    ridge_weights    = if (!is.null(weighting)) weighting$mode else NULL,
+    weighting        = weighting
   )
 
+  if (!is.null(object$DIC)) {
+    as_dic <- function(d) c(Dbar = d$Dbar, pD = d$pD, DIC = d$DIC)
+    stored <- c(Dbar = object$Dbar, pD = object$pD, DIC = object$DIC)
+    ## glmerb() stores the DIC under the default "psis" weighting (unweighted
+    ## when the fit has no ridge_weights).
+    res$dic <- if (is.null(weighting) || identical(weighting$mode, "psis")) {
+      stored
+    } else {
+      as_dic(.glmerb_dic(object, w = w))
+    }
+    res$dic_unweighted <- if (!is.null(w)) {
+      as_dic(.glmerb_dic(object))
+    } else {
+      res$dic
+    }
+  }
+
   if (!is.null(groups) && length(groups) > 0L) {
-    res$ranef_groups <- .lmerb_ranef_groups_detail(object, groups, simulated = simulated)
+    res$ranef_groups <- .lmerb_ranef_groups_detail(object, groups,
+                                                   simulated = simulated, w = w)
   }
 
   class(res) <- "summary.lmerb"
   res
 }
-
-#' @rdname summary.lmerb
-#' @export
-#' @method summary glmerb
-summary.glmerb <- summary.lmerb
-
 #' @rdname summary.lmerb
 #' @param x An object of class \code{"summary.lmerb"}.
 #' @export
@@ -138,6 +193,10 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
       x$n, .lmerb_engine_label(x$sim_method_used)))
   } else {
     cat("Bayesian linear mixed model fit  [ICM only; simulation not run]\n")
+  }
+  w_line <- glmbayesCore:::.lmebayes_weighting_line(x$weighting)
+  if (!is.null(w_line)) {
+    cat(w_line, "\n", sep = "")
   }
   cat("Formula:", deparse1(x$formula), "\n\n")
 
@@ -228,7 +287,14 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
     cat(sprintf("Expected deviance (Dbar):             %.2f\n", x$dic[["Dbar"]]))
     cat(sprintf("Effective number of parameters (pD):  %.2f\n", x$dic[["pD"]]))
     cat(sprintf("DIC:                                  %.2f\n", x$dic[["DIC"]]))
-    cat("  (deviance -2 log p(y | b) over the joint posterior draws (rwt-ridged))\n\n")
+    if (isTRUE(x$weighting$applied)) {
+      cat(sprintf(paste0(
+        "  (deviance -2 log p(y | b) over the joint posterior draws, ",
+        "importance-weighted to rwt = 0;\n   unweighted ridged DIC %.2f)\n\n"),
+        x$dic_unweighted[["DIC"]]))
+    } else {
+      cat("  (deviance -2 log p(y | b) over the joint posterior draws (rwt-ridged))\n\n")
+    }
   }
 
   # --- Block 1 overview ---
@@ -249,7 +315,9 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
 
   if (!is.null(x$ranef_groups)) {
     cat("Per-group detail (requested levels):\n")
-    .lmerb_print_ranef_groups(x$ranef_groups, digits = digits, n = x$n)
+    n_eff <- if (isTRUE(x$weighting$applied)) x$weighting$ess else x$n
+    .lmerb_print_ranef_groups(x$ranef_groups, digits = digits, n = n_eff,
+                              weighted = isTRUE(x$weighting$applied))
   } else {
     cat(
       "Per-group random effects: inspect fit$groupef.mode or fit$groupef,\n",
@@ -264,6 +332,35 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
 # ---------------------------------------------------------------------------
 # Internal helpers
 # ---------------------------------------------------------------------------
+
+## Weighted-summary helpers shared with glmbayesCore's summary.rlmerb();
+## each reduces to the base R call when w is NULL.
+#' @noRd
+.lmerb_wmean <- function(x, w = NULL) glmbayesCore:::.lmebayes_wmean(x, w)
+#' @noRd
+.lmerb_wcolmeans <- function(X, w = NULL) glmbayesCore:::.lmebayes_wcolmeans(X, w)
+#' @noRd
+.lmerb_wsd <- function(x, w = NULL) glmbayesCore:::.lmebayes_wsd(x, w)
+#' @noRd
+.lmerb_wmcse <- function(x, w = NULL) glmbayesCore:::.lmebayes_wmcse(x, w)
+#' @noRd
+.lmerb_wprob_below <- function(x, cut, w = NULL) {
+  glmbayesCore:::.lmebayes_wprob_below(x, cut, w)
+}
+#' @noRd
+.lmerb_wquantile <- function(x, probs, w = NULL) {
+  glmbayesCore:::.lmebayes_wquantile(x, probs, w)
+}
+#' @noRd
+.lmerb_wmoments <- function(x, w = NULL) glmbayesCore:::.lmebayes_wmoments(x, w)
+#' @noRd
+.lmerb_w_if_aligned <- function(n_rows, w = NULL) {
+  glmbayesCore:::.lmebayes_w_if_aligned(n_rows, w)
+}
+#' @noRd
+.lmerb_groupef_row_weights <- function(groupef, w = NULL) {
+  glmbayesCore:::.lmebayes_groupef_row_weights(groupef, w)
+}
 
 #' @keywords internal
 .lmerb_print_summary_table <- function(tab, digits) {
@@ -282,7 +379,7 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
 ## "<coef>.mode" columns of .lmerb_ranef_groups_detail(). n is the number of
 ## draws, for the Monte Carlo SEs of skew and ex_kurt under normality.
 #' @keywords internal
-.lmerb_print_ranef_groups <- function(tab, digits, n = NULL) {
+.lmerb_print_ranef_groups <- function(tab, digits, n = NULL, weighted = FALSE) {
   mode_cols <- grep("\\.mode$", names(tab), value = TRUE)
   for (mc in mode_cols) {
     k <- sub("\\.mode$", "", mc)
@@ -299,8 +396,9 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
   if (!is.null(n) && n > 0L && any(grepl("\\.skew$", names(tab)))) {
     cat(sprintf(paste0(
       "\n  ex_kurt is excess kurtosis (0 for a normal). Monte Carlo SEs at ",
-      "%d draws, if normal: skew %.2f, ex_kurt %.2f.\n"),
-      as.integer(n), sqrt(6 / n), sqrt(24 / n)))
+      "%d %s, if normal: skew %.2f, ex_kurt %.2f.\n"),
+      as.integer(round(n)), if (weighted) "effective draws" else "draws",
+      sqrt(6 / n), sqrt(24 / n)))
   }
   cat("\n")
   invisible(tab)
@@ -368,7 +466,8 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
 }
 
 #' @keywords internal
-.lmerb_fixef_component_summary <- function(object, k, n_draws, simulated) {
+.lmerb_fixef_component_summary <- function(object, k, n_draws, simulated,
+                                           w = NULL) {
 
   pl_k   <- object$prior$pop.prior_list[[k]]
   par    <- names(object$popef.mode[[k]])
@@ -411,17 +510,25 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
   }
 
   draws <- object$popef[[k]]
-  post_mean <- unname(object$popef.means[[k]])
-  post_sd   <- apply(draws, 2L, stats::sd)
-  mc_err    <- post_sd / sqrt(n_draws)
+  post_mean <- if (is.null(w)) {
+    unname(object$popef.means[[k]])
+  } else {
+    unname(.lmerb_wcolmeans(draws, w))
+  }
+  post_sd   <- apply(draws, 2L, .lmerb_wsd, w = w)
+  mc_err    <- if (is.null(w)) {
+    post_sd / sqrt(n_draws)
+  } else {
+    apply(draws, 2L, .lmerb_wmcse, w = w)
+  }
 
   pval2 <- vapply(seq_len(q_k), function(j) {
-    p1 <- mean(draws[, j] < prior_mean[j])
+    p1 <- .lmerb_wprob_below(draws[, j], prior_mean[j], w = w)
     min(p1, 1 - p1)
   }, numeric(1))
 
-  percentiles <- t(apply(draws, 2L, stats::quantile,
-    probs = c(0.01, 0.025, 0.05, 0.5, 0.95, 0.975, 0.99)
+  percentiles <- t(apply(draws, 2L, .lmerb_wquantile,
+    probs = c(0.01, 0.025, 0.05, 0.5, 0.95, 0.975, 0.99), w = w
   ))
 
   TAB <- cbind(
@@ -498,7 +605,7 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
 }
 
 #' @keywords internal
-.lmerb_fixef_overview <- function(object, simulated) {
+.lmerb_fixef_overview <- function(object, simulated, w = NULL) {
 
   re_names <- object$model_setup$groupef.names
 
@@ -513,19 +620,27 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
 
     if (simulated) {
       draws      <- object$popef[[k]]
-      post_mean  <- unname(object$popef.means[[k]])
-      post_sd    <- apply(draws, 2L, stats::sd)
+      post_mean  <- if (is.null(w)) {
+        unname(object$popef.means[[k]])
+      } else {
+        unname(.lmerb_wcolmeans(draws, w))
+      }
+      post_sd    <- apply(draws, 2L, .lmerb_wsd, w = w)
       n          <- nrow(draws)
       prior_mean <- unname(object$prior$pop.prior_list[[k]]$mu)
       pval2 <- vapply(seq_len(n_p), function(j) {
-        p1 <- mean(draws[, j] < prior_mean[j])
+        p1 <- .lmerb_wprob_below(draws[, j], prior_mean[j], w = w)
         min(p1, 1 - p1)
       }, numeric(1))
       out <- cbind(
         out,
         fixef.means      = post_mean,
         Post.Sd          = post_sd,
-        MC.Error         = post_sd / sqrt(n),
+        MC.Error         = if (is.null(w)) {
+          post_sd / sqrt(n)
+        } else {
+          apply(draws, 2L, .lmerb_wmcse, w = w)
+        },
         `Pr(Prior_tail)` = pval2
       )
     }
@@ -986,7 +1101,8 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
     object,
     kind = c("prior", "overview", "percentiles", "sd_percentiles"),
     simulated = FALSE,
-    n_draws = NULL
+    n_draws = NULL,
+    w = NULL
 ) {
   kind <- match.arg(kind)
   if (!.lmerb_sigma2_summary_enabled(object)) {
@@ -1037,21 +1153,26 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
       return(rbind(tab, out))
     }
     sigma2 <- as.numeric(sigma2)
-    post_mean <- if (!is.null(object$group.dispersion.mean)) {
+    ws <- .lmerb_w_if_aligned(length(sigma2), w)
+    post_mean <- if (!is.null(ws)) {
+      .lmerb_wmean(sigma2, ws)
+    } else if (!is.null(object$group.dispersion.mean)) {
       as.numeric(object$group.dispersion.mean)
     } else {
       mean(sigma2)
     }
-    post_sd <- stats::sd(sigma2)
-    mean_sd <- mean(sqrt(sigma2))
-    mc_err <- if (!is.null(n_draws) && n_draws > 0L) {
+    post_sd <- .lmerb_wsd(sigma2, ws)
+    mean_sd <- .lmerb_wmean(sqrt(sigma2), ws)
+    mc_err <- if (!is.null(ws)) {
+      .lmerb_wmcse(sigma2, ws)
+    } else if (!is.null(n_draws) && n_draws > 0L) {
       post_sd / sqrt(n_draws)
     } else {
       NA_real_
     }
     pval2 <- if (identical(object$prior$dispersion_mode, "gamma") &&
                   is.finite(params$E_sigma2)) {
-      p1 <- mean(sigma2 < params$E_sigma2)
+      p1 <- .lmerb_wprob_below(sigma2, params$E_sigma2, w = ws)
       min(p1, 1 - p1)
     } else {
       NA_real_
@@ -1089,9 +1210,10 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
       return(tab)
     }
     sigma2 <- as.numeric(sigma2)
-    pct <- stats::quantile(
+    pct <- .lmerb_wquantile(
       sigma2,
-      probs = c(0.01, 0.025, 0.05, 0.5, 0.95, 0.975, 0.99)
+      probs = c(0.01, 0.025, 0.05, 0.5, 0.95, 0.975, 0.99),
+      w = .lmerb_w_if_aligned(length(sigma2), w)
     )
     out <- cbind(
       `1.0%`   = pct[[1L]],
@@ -1116,7 +1238,8 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
     }
     sigma2 <- as.numeric(sigma2)
     sd_draws <- sqrt(sigma2)
-    pct <- stats::quantile(sd_draws, probs = c(0.025, 0.5, 0.975))
+    pct <- .lmerb_wquantile(sd_draws, probs = c(0.025, 0.5, 0.975),
+                            w = .lmerb_w_if_aligned(length(sd_draws), w))
     mer_sd_col <- paste0(params$mer_label, " SD")
     out <- cbind(
       `2.5%`  = pct[[1L]],
@@ -1135,7 +1258,7 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
 ## Per-component tau^2 posterior overview (mode at plug-in / fixed value;
 ## MCMC mean, SD, tail probability vs E[tau2], envelope candidates).
 #' @keywords internal
-.lmerb_tau2_posterior_overview <- function(object, simulated, n_draws) {
+.lmerb_tau2_posterior_overview <- function(object, simulated, n_draws, w = NULL) {
 
   ptypes <- object$prior$ptypes
   if (is.null(ptypes)) {
@@ -1165,16 +1288,20 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
     out <- cbind(`Post.Mode` = post_mode)
     rownames(out) <- re_names
     return(.lmerb_tau2_append_sigma2_row(
-      out, object, kind = "overview", simulated = simulated, n_draws = n_draws
+      out, object, kind = "overview", simulated = simulated, n_draws = n_draws,
+      w = w
     ))
   }
 
-  post_mean <- colMeans(td)[re_names]
-  post_sd   <- apply(td[, re_names, drop = FALSE], 2L, stats::sd)
+  wt <- .lmerb_w_if_aligned(nrow(td), w)
+  post_mean <- .lmerb_wcolmeans(td, wt)[re_names]
+  post_sd   <- apply(td[, re_names, drop = FALSE], 2L, .lmerb_wsd, w = wt)
   mean_sd   <- vapply(re_names, function(k) {
-    mean(sqrt(td[, k]))
+    .lmerb_wmean(sqrt(td[, k]), wt)
   }, numeric(1))
-  mc_err    <- if (!is.null(n_draws) && n_draws > 0L) {
+  mc_err    <- if (!is.null(wt)) {
+    apply(td[, re_names, drop = FALSE], 2L, .lmerb_wmcse, w = wt)
+  } else if (!is.null(n_draws) && n_draws > 0L) {
     post_sd / sqrt(n_draws)
   } else {
     rep(NA_real_, length(re_names))
@@ -1186,7 +1313,7 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
     if (identical(ptypes[[k]], "dNormal")) {
       return(NA_real_)
     }
-    p1 <- mean(td[, k] < E_prior[j])
+    p1 <- .lmerb_wprob_below(td[, k], E_prior[j], w = wt)
     min(p1, 1 - p1)
   }, numeric(1))
 
@@ -1205,13 +1332,14 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
 
   rownames(out) <- re_names
   .lmerb_tau2_append_sigma2_row(
-    out, object, kind = "overview", simulated = simulated, n_draws = n_draws
+    out, object, kind = "overview", simulated = simulated, n_draws = n_draws,
+    w = w
   )
 }
 
 ## Per-component tau^2 posterior percentiles from fixef.dispersion draws.
 #' @keywords internal
-.lmerb_tau2_percentiles_overview <- function(object, simulated) {
+.lmerb_tau2_percentiles_overview <- function(object, simulated, w = NULL) {
 
   if (!simulated) {
     return(NULL)
@@ -1228,8 +1356,9 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
     return(NULL)
   }
 
-  percentiles <- t(apply(td[, re_names, drop = FALSE], 2L, stats::quantile,
-    probs = c(0.01, 0.025, 0.05, 0.5, 0.95, 0.975, 0.99)
+  percentiles <- t(apply(td[, re_names, drop = FALSE], 2L, .lmerb_wquantile,
+    probs = c(0.01, 0.025, 0.05, 0.5, 0.95, 0.975, 0.99),
+    w = .lmerb_w_if_aligned(nrow(td), w)
   ))
   tab <- cbind(
     `1.0%`   = percentiles[, 1L],
@@ -1242,13 +1371,13 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
   )
   rownames(tab) <- re_names
   .lmerb_tau2_append_sigma2_row(
-    tab, object, kind = "percentiles", simulated = simulated
+    tab, object, kind = "percentiles", simulated = simulated, w = w
   )
 }
 
 ## Per-component SD (sqrt(tau^2)) posterior percentiles from fixef.dispersion draws.
 #' @keywords internal
-.lmerb_tau2_sd_percentiles_overview <- function(object, simulated) {
+.lmerb_tau2_sd_percentiles_overview <- function(object, simulated, w = NULL) {
 
   if (!simulated) {
     return(NULL)
@@ -1275,8 +1404,9 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
   }
 
   sd_draws <- sqrt(td[, re_names, drop = FALSE])
-  percentiles <- t(apply(sd_draws, 2L, stats::quantile,
-    probs = c(0.025, 0.5, 0.975)
+  percentiles <- t(apply(sd_draws, 2L, .lmerb_wquantile,
+    probs = c(0.025, 0.5, 0.975),
+    w = .lmerb_w_if_aligned(nrow(sd_draws), w)
   ))
   tab <- cbind(
     `2.5%`  = percentiles[, 1L],
@@ -1287,12 +1417,12 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
   colnames(tab)[ncol(tab)] <- mer_sd_col
   rownames(tab) <- re_names
   .lmerb_tau2_append_sigma2_row(
-    tab, object, kind = "sd_percentiles", simulated = simulated
+    tab, object, kind = "sd_percentiles", simulated = simulated, w = w
   )
 }
 
 #' @keywords internal
-.lmerb_ranef_overview <- function(object, simulated) {
+.lmerb_ranef_overview <- function(object, simulated, w = NULL) {
 
   re_names <- object$model_setup$groupef.names
   b_mode   <- object$groupef.mode
@@ -1312,12 +1442,17 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
 
   if (simulated) {
     grp_col <- object$model_setup$group_name
+    rw <- .lmerb_groupef_row_weights(object$groupef, w)
     mcmc_means <- vapply(re_names, function(k) {
-      mean(tapply(
-        object$groupef[[k]],
-        object$groupef[[grp_col]],
-        mean
-      ))
+      if (is.null(rw)) {
+        mean(tapply(
+          object$groupef[[k]],
+          object$groupef[[grp_col]],
+          mean
+        ))
+      } else {
+        mean(tapply(rw * object$groupef[[k]], object$groupef[[grp_col]], sum))
+      }
     }, numeric(1))
     overview <- cbind(overview, MCMC.mean = mcmc_means)
   }
@@ -1326,11 +1461,12 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
 }
 
 #' @keywords internal
-.lmerb_ranef_groups_detail <- function(object, groups, simulated) {
+.lmerb_ranef_groups_detail <- function(object, groups, simulated, w = NULL) {
 
   re_names <- object$model_setup$groupef.names
   grp_col  <- object$model_setup$group_name
   groups   <- as.character(groups)
+  rw <- if (simulated) .lmerb_groupef_row_weights(object$groupef, w) else NULL
 
   rows <- lapply(groups, function(lev) {
     mode_vals <- object$groupef.mode[lev, re_names, drop = TRUE]
@@ -1343,16 +1479,17 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
 
     if (simulated) {
       idx <- object$groupef[[grp_col]] == lev
+      wi  <- if (is.null(rw)) NULL else rw[idx]
       for (k in re_names) {
-        out[[paste0(k, ".mean")]] <- mean(object$groupef[idx, k])
-        out[[paste0(k, ".sd")]]   <- stats::sd(object$groupef[idx, k])
-        q <- stats::quantile(object$groupef[idx, k], c(0.025, 0.975))
+        x <- object$groupef[idx, k]
+        out[[paste0(k, ".mean")]] <- .lmerb_wmean(x, wi)
+        out[[paste0(k, ".sd")]]   <- .lmerb_wsd(x, wi)
+        q <- .lmerb_wquantile(x, c(0.025, 0.975), w = wi)
         out[[paste0(k, ".2.5%")]]  <- q[[1L]]
         out[[paste0(k, ".97.5%")]] <- q[[2L]]
-        z  <- object$groupef[idx, k] - mean(object$groupef[idx, k])
-        m2 <- mean(z^2)
-        out[[paste0(k, ".skew")]]    <- mean(z^3) / m2^1.5
-        out[[paste0(k, ".ex_kurt")]] <- mean(z^4) / m2^2 - 3
+        mom <- .lmerb_wmoments(x, wi)
+        out[[paste0(k, ".skew")]]    <- mom[["skew"]]
+        out[[paste0(k, ".ex_kurt")]] <- mom[["ex_kurt"]]
       }
     }
     out

@@ -9,7 +9,8 @@
 #' Adding college_grad_rate fails the glmer checkConv in Prior_Setup_GLMM().
 #' Captures the "[ridge]" message and any ridge warning, prints TV / ESS /
 #' Pareto k with a reading of k, the elapsed time, and the DIC; checks the
-#' stored DIC against a dbinom() recomputation from fit$groupef,
+#' stored (importance-weighted) DIC against a weighted dbinom() recomputation
+#' from fit$groupef and fit$ridge_weights,
 #' extractAIC() (the glmerb method), and the summary DIC block, then prints
 #' the summary with every state. Requires .manual_test_load() to have run.
 #'
@@ -122,28 +123,47 @@
   y  <- as.numeric(ms$y)
   wt <- if (is.null(ms$weights)) rep(1, length(y)) else as.numeric(ms$weights)
   d  <- fit$groupef
-  Dbar <- 0
-  Dt   <- 0
+  n_d <- max(d$draw)
+  rw <- fit$ridge_weights
+  w  <- if (!is.null(rw$psis_log_weights)) {
+    exp(rw$psis_log_weights)
+  } else if (!is.null(rw$weights)) {
+    rw$weights
+  } else {
+    rep(1, n_d)
+  }
+  w <- w / sum(w)
+  Dbar <- Dbar_u <- 0
+  Dt   <- Dt_u   <- 0
   for (l in unique(g)) {
     r  <- which(g == l)
     Dr <- D[r, , drop = FALSE]
-    B  <- as.matrix(d[as.character(d[[ms$group_name]]) == l, re])
+    dl <- d[as.character(d[[ms$group_name]]) == l, ]
+    dl <- dl[order(dl$draw), ]
+    B  <- as.matrix(dl[, re])
+    wl <- w[dl$draw]
     ll <- apply(B, 1, function(b) {
       sum(dbinom(wt[r] * y[r], wt[r], fam$linkinv(Dr %*% b), log = TRUE))
     })
-    Dbar <- Dbar - 2 * mean(ll)
-    Dt   <- Dt - 2 * sum(dbinom(wt[r] * y[r], wt[r],
-                                fam$linkinv(Dr %*% colMeans(B)), log = TRUE))
+    dev_at <- function(b) {
+      -2 * sum(dbinom(wt[r] * y[r], wt[r], fam$linkinv(Dr %*% b), log = TRUE))
+    }
+    Dbar   <- Dbar - 2 * sum(wl * ll)
+    Dt     <- Dt + dev_at(colSums(wl * B))
+    Dbar_u <- Dbar_u - 2 * mean(ll)
+    Dt_u   <- Dt_u + dev_at(colMeans(B))
   }
   hand   <- c(Dbar = Dbar, Dthetabar = Dt, pD = Dbar - Dt, DIC = 2 * Dbar - Dt)
+  ridged_dic <- 2 * Dbar_u - Dt_u
   stored <- c(Dbar = fit$Dbar, Dthetabar = fit$Dthetabar, pD = fit$pD, DIC = fit$DIC)
   stopifnot(length(stored) == 4L, all(is.finite(stored)))
 
   err  <- max(abs(stored - hand))
   J    <- length(unique(g))
   p_re <- length(re)
-  cat(sprintf("DIC %.2f  pD %.2f  (between %d and %d)  max|stored - hand| %.2e\n",
-              stored[["DIC"]], stored[["pD"]], p_re, J * p_re, err))
+  cat(sprintf(paste0("DIC %.2f (weighted)  ridged %.2f  pD %.2f  ",
+                     "(between %d and %d)  max|stored - hand| %.2e\n"),
+              stored[["DIC"]], ridged_dic, stored[["pD"]], p_re, J * p_re, err))
   stopifnot(err < 1e-6 * max(1, abs(stored[["DIC"]])))
   stopifnot(stored[["pD"]] > p_re, stored[["pD"]] < J * p_re)
 
@@ -154,7 +174,8 @@
   ## --- summary (all states) -------------------------------------------------
 
   s <- summary(fit, groups = levels(dat$state))
-  stopifnot(isTRUE(all.equal(unname(s$dic), unname(stored[c("Dbar", "pD", "DIC")]))))
+  stopifnot(isTRUE(all.equal(unname(s$dic), unname(stored[c("Dbar", "pD", "DIC")]))),
+            isTRUE(all.equal(unname(s$dic_unweighted[["DIC"]]), ridged_dic)))
   out <- utils::capture.output(print(s))
   stopifnot(any(grepl("^DIC:", out)))
   print(s)

@@ -217,10 +217,13 @@
 #'   the group effects \eqn{b}). \code{Dbar} is its mean over the draws,
 #'   \code{Dthetabar} its value at the posterior means of \eqn{b},
 #'   \code{pD = Dbar - Dthetabar} and \code{DIC = pD + Dbar}, as for
-#'   \code{\link[glmbayes]{glmb}}. The draws come from the ridged posterior
-#'   at \code{rwt}, so DIC inherits the distance reported by the
-#'   \code{[ridge]} message. Compare DIC only across fits to the same
-#'   response.
+#'   \code{\link[glmbayes]{glmb}}. When \code{ridge_weights} is present the
+#'   mean and the posterior means are importance-weighted with the
+#'   Pareto-smoothed weights, so the DIC targets the \code{rwt = 0}
+#'   posterior rather than the ridged draws; otherwise they are plain
+#'   averages over the draws. \code{summary(fit, ridge_weights = "none")}
+#'   reports the unweighted DIC of the ridged draws. Compare DIC only across
+#'   fits to the same response.
 #' @references
 #' Nygren, K. (2020). \emph{On the total variation distance between multivariate
 #' normal densities with applications to two-block Gibbs samplers.}
@@ -471,7 +474,8 @@ glmerb <- function(
     out$tau2.mode <- sampler$tau2.mode
     out$group.dispersion.mode <- sampler$group.dispersion.mode
   }
-  dic <- .glmerb_dic(out)
+  rw  <- lmebayesCore:::.lmebayes_resolve_ridge_weights(out, "psis")
+  dic <- .glmerb_dic(out, w = rw$w)
   if (!is.null(dic)) {
     out[names(dic)] <- dic
   }
@@ -487,12 +491,16 @@ glmerb <- function(
 #' \code{Dthetabar} evaluates it at each group's posterior mean, as in
 #' \code{DIC_Info}. \code{f1} is called with \code{b = 1} on the stacked
 #' linear predictor, since a matrix \code{b} is not aligned with \code{y}.
+#' With importance weights \code{w} (one per draw, summing to one), \code{Dbar}
+#' is the weighted mean of the per-draw deviance and \code{Dthetabar} uses the
+#' weighted group means.
 #' @param fit A \code{glmerb} output list (class not required).
+#' @param w Optional normalized importance weights, indexed by \code{draw}.
 #' @return \code{list(pD, Dbar, Dthetabar, DIC)}, or \code{NULL} without
 #'   draws or for \code{family = gaussian()}.
 #' @keywords internal
 #' @noRd
-.glmerb_dic <- function(fit) {
+.glmerb_dic <- function(fit, w = NULL) {
   draws <- fit$groupef
   if (is.null(draws) || identical(fit$family$family, "gaussian")) {
     return(NULL)
@@ -527,9 +535,19 @@ glmerb <- function(
     }
     Dr <- D[r, , drop = FALSE]
     eta <- Dr %*% B
-    Dbar <- Dbar + 2 * f1(b = 1, y = rep(y[r], m), x = matrix(as.vector(eta)),
-                          alpha = rep(alpha[r], m), wt = rep(wt[r], m)) / m
-    eta_bar <- Dr %*% rowMeans(B)
+    if (is.null(w)) {
+      Dbar <- Dbar + 2 * f1(b = 1, y = rep(y[r], m), x = matrix(as.vector(eta)),
+                            alpha = rep(alpha[r], m), wt = rep(wt[r], m)) / m
+      eta_bar <- Dr %*% rowMeans(B)
+    } else {
+      wg <- w[as.integer(draws$draw[g_draw == lev])]
+      dev_i <- vapply(seq_len(m), function(i) {
+        2 * f1(b = 1, y = y[r], x = eta[, i, drop = FALSE],
+               alpha = alpha[r], wt = wt[r])
+      }, numeric(1))
+      Dbar <- Dbar + sum(wg * dev_i)
+      eta_bar <- Dr %*% (B %*% wg)
+    }
     Dthetabar <- Dthetabar + 2 * f1(b = 1, y = y[r], x = eta_bar,
                                     alpha = alpha[r], wt = wt[r])
   }
@@ -541,8 +559,10 @@ glmerb <- function(
 #' @method extractAIC glmerb
 #' @param fit A \code{glmerb} object.
 #' @return For \code{extractAIC.glmerb()} (and \code{extractDIC()}): named
-#'   numeric vector \code{c(pD, DIC)}, or \code{NULL} when the fit has no
-#'   DIC (\code{simulate = FALSE} or \code{family = gaussian()}).
+#'   numeric vector \code{c(pD, DIC)} as stored on the fit (importance-weighted
+#'   to the \code{rwt = 0} posterior when \code{ridge_weights} is present), or
+#'   \code{NULL} when the fit has no DIC (\code{simulate = FALSE} or
+#'   \code{family = gaussian()}).
 #' @importFrom stats extractAIC
 #' @export
 extractAIC.glmerb <- function(fit, ...) {

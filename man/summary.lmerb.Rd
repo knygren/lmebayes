@@ -8,7 +8,13 @@
 \usage{
 \method{summary}{lmerb}(object, groups = NULL, digits = max(3L, getOption("digits") - 3L), ...)
 
-\method{summary}{glmerb}(object, groups = NULL, digits = max(3L, getOption("digits") - 3L), ...)
+\method{summary}{glmerb}(
+  object,
+  groups = NULL,
+  digits = max(3L, getOption("digits") - 3L),
+  ridge_weights = c("psis", "raw", "none"),
+  ...
+)
 
 \method{print}{summary.lmerb}(x, digits = max(3L, getOption("digits") - 3L), ...)
 }
@@ -24,6 +30,16 @@ When
 returned.}
 
 \item{digits}{Number of significant digits for printing.}
+
+\item{ridge_weights}{For \code{summary.glmerb}: which importance weights to
+apply to the ridged draws so the summaries target the \code{rwt = 0}
+posterior. \code{"psis"} (default; Pareto-smoothed, falling back to the
+raw weights when smoothing was not possible), \code{"raw"} (normalized
+\code{exp(rwt * h)}), or \code{"none"} (the draws as stored). Posterior
+means, SDs, Monte Carlo errors, \code{Pr(Prior_tail)}, percentiles,
+per-group moments and the DIC are all weighted. Fits without
+\code{ridge_weights} (\code{gaussian()}, ING, \code{simulate = FALSE})
+are summarized unweighted.}
 
 \item{x}{An object of class \code{"summary.lmerb"}.}
 
@@ -59,7 +75,15 @@ for observation-level \eqn{\sigma^2} when \code{dispersion_ranef} is
 supplied (same columns as the \eqn{\tau^2_k} rows; not used for
 per-group \code{gamma_list} priors --- see \code{\link{summary_sigma2}}),
 \code{dic} (named numeric \code{c(Dbar, pD, DIC)} from a \code{glmerb}
-fit with draws, see \code{\link{glmerb}}; \code{NULL} otherwise),
+fit with draws, see \code{\link{glmerb}}, importance-weighted when the
+summary is, as stored on the fit for the default \code{"psis"}; \code{NULL}
+otherwise), \code{dic_unweighted} (the unweighted \code{c(Dbar, pD, DIC)}
+of the ridged draws, recomputed from the draws, or \code{NULL}),
+\code{ridge_weights} (for \code{summary.glmerb}: the weighting mode,
+\code{"psis"}, \code{"raw"} or \code{"none"}; \code{NULL} when the fit
+has no importance weights), \code{weighting} (\code{NULL}, or a list
+with \code{mode}, \code{type}, \code{applied}, \code{rwt}, \code{n},
+\code{ess}, \code{k_hat} and \code{tv} describing the weights),
 and optionally \code{ranef_groups}.
 }
 \description{

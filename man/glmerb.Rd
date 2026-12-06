@@ -283,14 +283,19 @@ likelihood depends on the population effects and variances only through
 the group effects \eqn{b}). \code{Dbar} is its mean over the draws,
 \code{Dthetabar} its value at the posterior means of \eqn{b},
 \code{pD = Dbar - Dthetabar} and \code{DIC = pD + Dbar}, as for
-\code{\link[glmbayes]{glmb}}. The draws come from the ridged posterior
-at \code{rwt}, so DIC inherits the distance reported by the
-\code{[ridge]} message. Compare DIC only across fits to the same
-response.
+\code{\link[glmbayes]{glmb}}. When \code{ridge_weights} is present the
+mean and the posterior means are importance-weighted with the
+Pareto-smoothed weights, so the DIC targets the \code{rwt = 0}
+posterior rather than the ridged draws; otherwise they are plain
+averages over the draws. \code{summary(fit, ridge_weights = "none")}
+reports the unweighted DIC of the ridged draws. Compare DIC only across
+fits to the same response.
 
 For \code{extractAIC.glmerb()} (and \code{extractDIC()}): named
-numeric vector \code{c(pD, DIC)}, or \code{NULL} when the fit has no
-DIC (\code{simulate = FALSE} or \code{family = gaussian()}).
+numeric vector \code{c(pD, DIC)} as stored on the fit (importance-weighted
+to the \code{rwt = 0} posterior when \code{ridge_weights} is present), or
+\code{NULL} when the fit has no DIC (\code{simulate = FALSE} or
+\code{family = gaussian()}).
 }
 \description{
 Bayesian generalized linear mixed-effects model fit
