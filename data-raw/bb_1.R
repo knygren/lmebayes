@@ -26,7 +26,8 @@ ps <- Prior_Setup_GLMM(form, data = dat, family = binomial(), pop.pwt = 0.01)
 
 fit_bb_n <- function(n) {
   glmerb(form, data = dat, family = binomial(), pfamily_list = pfamily_list(ps),
-         n = n, rwt = 0.01, rwt_lambda_max = 0.98, newton = TRUE, progbar = TRUE)
+         n = n, rwt = 0.01, rwt_lambda_max = 0.98, newton = TRUE, progbar = TRUE,
+         topup = FALSE)
 }
 
 target_ess <- 1000

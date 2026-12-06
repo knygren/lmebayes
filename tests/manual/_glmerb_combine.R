@@ -36,7 +36,8 @@ form <- reviews ~ walk_c + rating_c + (1 + rating_c || neighborhood)
 ps <- Prior_Setup_GLMM(form, data = dat, family = poisson(), pop.pwt = 0.01)
 fit_n <- function(n) {
   glmerb(form, data = dat, family = poisson(),
-         pfamily_list = pfamily_list(ps), n = n, rwt = rwt, progbar = TRUE)
+         pfamily_list = pfamily_list(ps), n = n, rwt = rwt, progbar = TRUE,
+         topup = FALSE)
 }
 
 cat("\n=== glmerb_topup + glmerb_combine: airbnb_small, n = ", n1, " + ", n2,

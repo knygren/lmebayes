@@ -33,10 +33,11 @@ glmerb(
   fixef = NULL,
   progbar = FALSE,
   sim_method = "DEFAULT",
-  gradient = FALSE,
-  newton = FALSE,
+  gradient = TRUE,
+  newton = TRUE,
   mc_alpha = 0.05,
   mc_target_pct = 0.01,
+  topup = TRUE,
   ...
 )
 
@@ -223,16 +224,26 @@ identically there.}
 
 \item{gradient, newton, mc_alpha, mc_target_pct}{Monte Carlo certificate
 for the non-Gaussian main-stage sweep count, passed to
-\code{\link[lmebayesCore]{rglmerb}}. With the defaults
-(\code{gradient = FALSE}, \code{newton = FALSE}) the count is the
-certified a priori bound, which is safe but can be long for large
-models. \code{gradient = TRUE} runs the possibly shorter count
-certified as \code{TV <= tv_tol} with confidence \code{1 - mc_alpha};
-\code{newton = TRUE} implies it and first takes one Newton step from
-the joint posterior mode. \code{mc_target_pct} (default \code{0.01})
-plans the Monte Carlo size; \code{NULL} uses a fixed size. Ignored for
+\code{\link[lmebayesCore]{rglmerb}}. \code{gradient = TRUE} runs the
+possibly shorter count certified as \code{TV <= tv_tol} with
+confidence \code{1 - mc_alpha}; \code{newton = TRUE} (the default)
+implies it and first takes one Newton step from the joint posterior
+mode. With \code{gradient = FALSE} and \code{newton = FALSE} the count
+is the certified a priori bound, which is safe but can be long for
+large models. \code{mc_target_pct} (default \code{0.01}) plans the
+Monte Carlo size; \code{NULL} uses a fixed size. Ignored for
 \code{gaussian()}, for estimated variance components and when
 \code{simulate = FALSE}.}
+
+\item{topup}{Logical (default \code{TRUE}). With \code{newton = TRUE},
+a non-Gaussian family and \code{dNormal} population priors, the main
+run is followed by the smallest further run, from the same certified
+start and sweep count, for which the ESS of the ridge importance
+weights of all draws reaches \code{n} with probability 0.95 (see
+\code{\link{glmerb_topup}}), and the two are pooled as by
+\code{\link{glmerb_combine}}, with the DIC computed from all draws.
+Skipped when the main run already reaches that ESS. \code{FALSE}
+returns the \code{n} main-run draws.}
 
 \item{...}{Reserved for future use.}
 
@@ -276,7 +287,11 @@ diagnostics; \code{NULL} when no ridge term is used; see
 \code{\link[lmebayesCore]{rglmerb}}), \code{gradient}, \code{newton},
 \code{mc_alpha} and \code{mc_target_pct} (the Monte Carlo certificate
 arguments as used; \code{gradient} is \code{TRUE} when \code{newton}
-is). For a non-Gaussian family with draws,
+is). When a top-up ran (see \code{topup}), the draws, means,
+\code{ridge_weights} and DIC cover the pooled draws and
+\code{convergence$topup} records \code{n_main}, \code{n_topup},
+\code{target_ess}, \code{prob}, \code{ess_main} and \code{ess_pooled}.
+For a non-Gaussian family with draws,
 also \code{Dbar}, \code{Dthetabar}, \code{pD} and \code{DIC}: the DIC of
 the joint posterior, with deviance \eqn{-2 \log p(y \mid b)} (the
 likelihood depends on the population effects and variances only through

@@ -20,7 +20,9 @@ test_that("glmerb stores sweep_history and print(sweep_history=TRUE) works", {
     family = poisson(),
     pfamily_list = pfamily_list(ps),
     n = 50L,
-    progbar = FALSE
+    progbar = FALSE,
+    gradient = FALSE,
+    newton = FALSE
   )
 
   expect_s3_class(fit$sweep_history$main, "two_block_sweep_history")

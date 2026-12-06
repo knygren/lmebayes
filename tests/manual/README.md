@@ -5,7 +5,7 @@ Occasional regression scripts for **major algorithm / sampler changes**. These a
 ## Sampler settings
 
 - **No `set.seed()`** — stochastic checks reflect real sampling variability.
-- **`lmerb()` / `glmerb()` defaults** for `tv_tol` (0.01), `gap_tol` (0.0196), `mode_gap_max` (1.0).
+- **`lmerb()` / `glmerb()` defaults** for `tv_tol` (0.01), `gap_tol` (0.0196), `mode_gap_max` (1.0). Non-Gaussian `glmerb()` fits also default to `gradient = TRUE`, `newton = TRUE` and `topup = TRUE`, so scripts on `glmerb()` defaults return more than `n` draws when the main run falls short of ESS `n`.
 - Explicit args: **`n`**, **`progbar = TRUE`** only.
 
 | Script / section | Main draws `n` | Route |
@@ -59,6 +59,8 @@ Rscript tests/manual/test_glmerb_book_banning_cloglog_dic.R    # cloglog, rwt=0.
 Rscript tests/manual/test_glmerb_book_banning_cloglog_rwt025.R # cloglog, rwt=0.25
 Rscript tests/manual/test_glmerb_book_banning_cloglog_rwt075.R # cloglog, rwt=0.75
 Rscript tests/manual/_glmerb_combine.R                         # glmerb_topup + glmerb_combine, n = 1000 + 500
+Rscript tests/manual/_glmerb_auto_topup.R                      # automatic top-up inside glmerb(), airbnb_small n = 4000, rwt = 0.2
+Rscript tests/manual/_glmerb_book_banning_auto_topup.R         # automatic top-up, book_banning n = 1000 (~25 min, answer y)
 Rscript tests/manual/run_all.R small
 ```
 
@@ -79,8 +81,10 @@ Rscript tests/manual/run_all.R small
 | `test_glmerb_book_banning_probit_dic.R`, `_cloglog_dic.R` | known GLMM | Probit / cloglog, `rwt = 0.02`: asserts Pareto k < 0.7; sets `lmebayesCore.mode_weights = "compare"` (ridge rate and sweep count under observed vs Fisher weights, observed weights vs ridge curvature) |
 | `test_glmerb_book_banning_probit_rwt025.R`, `_cloglog_rwt025.R` | known GLMM | Probit / cloglog, `rwt = 0.25`: TV / k / elapsed reported, not asserted; mode-weights compare messages |
 | `test_glmerb_book_banning_probit_rwt075.R`, `_cloglog_rwt075.R` | known GLMM | Probit / cloglog, `rwt = 0.75`: heavy ridge, warning printed, not fatal; block timing and mode-weights compare messages |
-| `_glmerb_book_banning_ridge.R` | (helper) | `gradient` / `newton` arguments passed to `glmerb()` (Monte Carlo sweep count, default `FALSE`); `link` argument (`"logit"` default, `"probit"`, `"cloglog"`); probit / cloglog pass `glmerControl(optimizer = "bobyqa")` to `Prior_Setup_GLMM()` and `glmerb()` because their glmer reference fits fail `checkConv` with the default optimizer. Shared fit of demo `Ex_19` model `removed_i ~ explicit_i + language_i + violent_i + pvi_c + income_c + hs_c + (1 + explicit_i + language_i + violent_i \|\| state)` (state covariates z-scored over states, predicting the random intercept only) at a given `rwt`: `[ridge]` message, DIC vs `dbinom()` recomputation, `extractAIC()`, summary DIC block, summary for every state |
-| `_glmerb_combine.R` | known GLMM | airbnb_small at `rwt = 0.2`: `glmerb()` with `n` 1000, then `glmerb_topup()` with 500 more (trailing args set both) and `glmerb_combine()`: top-up reuses the certification, single-fit structure, renumbered draws, concatenated ridge gaps, recomputed DIC, rejection of mismatched fits, methods and plots |
+| `_glmerb_book_banning_ridge.R` | (helper) | `gradient` / `newton` arguments passed to `glmerb()` (Monte Carlo sweep count; the helper defaults both to `FALSE`, so it runs no top-up, while `glmerb()` defaults to `TRUE`); `link` argument (`"logit"` default, `"probit"`, `"cloglog"`); probit / cloglog pass `glmerControl(optimizer = "bobyqa")` to `Prior_Setup_GLMM()` and `glmerb()` because their glmer reference fits fail `checkConv` with the default optimizer. Shared fit of demo `Ex_19` model `removed_i ~ explicit_i + language_i + violent_i + pvi_c + income_c + hs_c + (1 + explicit_i + language_i + violent_i \|\| state)` (state covariates z-scored over states, predicting the random intercept only) at a given `rwt`: `[ridge]` message, DIC vs `dbinom()` recomputation, `extractAIC()`, summary DIC block, summary for every state |
+| `_glmerb_combine.R` | known GLMM | airbnb_small at `rwt = 0.2`: `glmerb(topup = FALSE)` with `n` 1000, then `glmerb_topup()` with 500 more (trailing args set both) and `glmerb_combine()`: top-up reuses the certification, single-fit structure, renumbered draws, concatenated ridge gaps, recomputed DIC, rejection of mismatched fits, methods and plots |
+| `_glmerb_auto_topup.R` | known GLMM | airbnb_small, `n` 4000 and `rwt = 0.2` or trailing args: default `glmerb()` tops up to ESS >= `n` and returns the pooled draws (`convergence$topup`, renumbered draws, pooled ridge weights); with `n = 500`, `topup = FALSE` and `gradient = newton = FALSE` return exactly 500 draws; a Gaussian fit on the defaults prints no `'gradient' / 'newton' ignored` message, one with `newton = TRUE` supplied does |
+| `_glmerb_book_banning_auto_topup.R` | known GLMM | Book_banning model of `data-raw/bb_1.R` (logit, `rwt = 0.01` raised by `rwt_lambda_max = 0.98`) on `glmerb()` defaults, `n` 1000 or trailing arg: the ridge ESS falls short by about 6%, so the automatic top-up adds a real share of draws; reports main and pooled ESS, top-up size, TV, Pareto k and DIC, then the summary |
 | `_bwc_lmerb_fixture.R` | (helper) | Shared BWC dat/form; drops rank-deficient `school_id` levels before prior setup |
 | `_lmerb_dgamma_fixture.R` | (helper) | dGamma `dispersion_ranef` builder |
 | `_block2_fixef_validate.R` | (helper) | Bind `lmebayes:::.validate_manual_block2_fixef` after `load_all()` |
