@@ -58,8 +58,7 @@ Rscript tests/manual/test_glmerb_book_banning_probit_rwt075.R  # probit, rwt=0.7
 Rscript tests/manual/test_glmerb_book_banning_cloglog_dic.R    # cloglog, rwt=0.02, n=500
 Rscript tests/manual/test_glmerb_book_banning_cloglog_rwt025.R # cloglog, rwt=0.25
 Rscript tests/manual/test_glmerb_book_banning_cloglog_rwt075.R # cloglog, rwt=0.75
-Rscript tests/manual/_glmerb_combine.R                         # combine_glmerb, n = 1000 + 500
-Rscript tests/manual/_glmerb_combine.R                         # combine_glmerb, n = 1000 + 500
+Rscript tests/manual/_glmerb_combine.R                         # glmerb_topup + glmerb_combine, n = 1000 + 500
 Rscript tests/manual/run_all.R small
 ```
 
@@ -81,8 +80,7 @@ Rscript tests/manual/run_all.R small
 | `test_glmerb_book_banning_probit_rwt025.R`, `_cloglog_rwt025.R` | known GLMM | Probit / cloglog, `rwt = 0.25`: TV / k / elapsed reported, not asserted; mode-weights compare messages |
 | `test_glmerb_book_banning_probit_rwt075.R`, `_cloglog_rwt075.R` | known GLMM | Probit / cloglog, `rwt = 0.75`: heavy ridge, warning printed, not fatal; block timing and mode-weights compare messages |
 | `_glmerb_book_banning_ridge.R` | (helper) | `gradient` / `newton` arguments passed to `glmerb()` (Monte Carlo sweep count, default `FALSE`); `link` argument (`"logit"` default, `"probit"`, `"cloglog"`); probit / cloglog pass `glmerControl(optimizer = "bobyqa")` to `Prior_Setup_GLMM()` and `glmerb()` because their glmer reference fits fail `checkConv` with the default optimizer. Shared fit of demo `Ex_19` model `removed_i ~ explicit_i + language_i + violent_i + pvi_c + income_c + hs_c + (1 + explicit_i + language_i + violent_i \|\| state)` (state covariates z-scored over states, predicting the random intercept only) at a given `rwt`: `[ridge]` message, DIC vs `dbinom()` recomputation, `extractAIC()`, summary DIC block, summary for every state |
-| `_glmerb_combine.R` | known GLMM | `combine_glmerb()` on two airbnb_small fits (`rwt = 0.2`, `n` 1000 + 500 or trailing args): single-fit structure, renumbered draws, concatenated ridge gaps, recomputed DIC, rejection of mismatched fits, methods and plots |
-| `_glmerb_combine.R` | known GLMM | `combine_glmerb()` on two airbnb_small fits (`rwt = 0.2`, `n` 1000 + 500 or trailing args): single-fit structure, renumbered draws, concatenated ridge gaps, recomputed DIC, rejection of mismatched fits, methods and plots |
+| `_glmerb_combine.R` | known GLMM | airbnb_small at `rwt = 0.2`: `glmerb()` with `n` 1000, then `glmerb_topup()` with 500 more (trailing args set both) and `glmerb_combine()`: top-up reuses the certification, single-fit structure, renumbered draws, concatenated ridge gaps, recomputed DIC, rejection of mismatched fits, methods and plots |
 | `_bwc_lmerb_fixture.R` | (helper) | Shared BWC dat/form; drops rank-deficient `school_id` levels before prior setup |
 | `_lmerb_dgamma_fixture.R` | (helper) | dGamma `dispersion_ranef` builder |
 | `_block2_fixef_validate.R` | (helper) | Bind `lmebayes:::.validate_manual_block2_fixef` after `load_all()` |

@@ -24,9 +24,9 @@
 #'   from the pooled ridge gaps, \code{Dbar}, \code{Dthetabar}, \code{pD} and
 #'   \code{DIC} are recomputed, and \code{call$n} is \code{N}. All other
 #'   components are those of the first fit.
-#' @seealso \code{\link{glmerb}}
+#' @seealso \code{\link{glmerb}}, \code{\link{glmerb_topup}}
 #' @export
-combine_glmerb <- function(...) {
+glmerb_combine <- function(...) {
   fits <- lmebayesCore:::.lmebayes_combine_args(...)
   lmebayesCore:::.lmebayes_combine_check(fits, "model_setup", "glmerb")
   out <- lmebayesCore:::.lmebayes_combine_draws(fits)

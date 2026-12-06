@@ -410,6 +410,31 @@ glmerb <- function(
     mc_target_pct  = mc_target_pct
   )
 
+  .glmerb_build_fit(
+    cl             = cl,
+    formula        = formula,
+    family         = family,
+    glmer_fit      = glmer_fit,
+    dispformula    = dispformula,
+    dispersion_fit = dispersion_fit,
+    design         = design,
+    sampler        = sampler,
+    gap_tol        = gap_tol,
+    mode_gap_max   = mode_gap_max,
+    simulate       = simulate
+  )
+}
+
+#' Assemble a glmerb fit from the rglmerb sampler output
+#'
+#' Shared by \code{glmerb()} and \code{glmerb_topup()}; also stores the
+#' importance-weighted DIC of the draws.
+#' @return Object of class \code{"glmerb"}.
+#' @keywords internal
+#' @noRd
+.glmerb_build_fit <- function(cl, formula, family, glmer_fit, dispformula,
+                              dispersion_fit, design, sampler, gap_tol,
+                              mode_gap_max, simulate) {
   prior <- sampler$prior
   run_pilot <- !is.null(sampler$pilot$n) && sampler$pilot$n > 0L
 
