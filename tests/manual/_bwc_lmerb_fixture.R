@@ -6,9 +6,11 @@
 #' differs across those scripts. Population priors are the default
 #' \code{pfamily_list(ps)}, with known between-group variances.
 #'
-#' After the usual NA / complete-case filter, drops \code{school_id} levels
-#' that are not algebraically full-rank on \code{Z_j}
-#' (\code{model_setup()$groupef.rank}) before \code{\link{Prior_Setup_GLMM}}.
+#' After the usual NA / complete-case filter, every remaining school is
+#' kept, including schools whose within-group design is rank-deficient.
+#' Those schools stay in the fit: the Gaussian prior identifies the
+#' deficient directions, and the level-2 rank check uses the estimable
+#' schools.
 #'
 #' @param pop.pwt Prior weight for the population-level setup.
 #' @return List with \code{dat}, \code{form}, \code{design}, \code{ps}.
@@ -26,6 +28,7 @@
         "private_school", "title1", "free_reduced_lunch", "school_id"
       )])
   )
+  dat$school_id <- droplevels(dat$school_id)
 
   form <- score_ppvt ~
     private_school + title1 + free_reduced_lunch +
@@ -33,24 +36,10 @@
     free_reduced_lunch:distracted_a1 +
     (1 + distracted_ppvt + distracted_a1 || school_id)
 
-  design_scr <- model_setup(form, data = dat)
-  full_rank_schools <- names(design_scr$groupef.rank)[design_scr$groupef.rank]
-  if (length(full_rank_schools) < length(design_scr$groupef.rank)) {
-    dropped <- names(design_scr$groupef.rank)[!design_scr$groupef.rank]
-    message(
-      "BWC manual fixture: dropping ", length(dropped), " rank-deficient ",
-      "school_id level(s): ", paste(dropped, collapse = ", ")
-    )
-    if (length(full_rank_schools) < 1L) {
-      stop("No full-rank schools remain after filtering.", call. = FALSE)
-    }
-    dat <- subset(dat, school_id %in% full_rank_schools)
-    dat$school_id <- droplevels(dat$school_id)
-    design <- model_setup(form, data = dat)
-  } else {
-    design <- design_scr
-  }
-  stopifnot(all(design$groupef.rank))
+  design <- model_setup(form, data = dat)
+  stopifnot(identical(nlevels(dat$school_id), 47L))
+  stopifnot(identical(length(design$groupef.rank), 47L))
+  stopifnot(all(design$popef.rank))
 
   ps <- Prior_Setup_GLMM(form, data = dat, pop.pwt = pop.pwt)
   list(dat = dat, form = form, design = design, ps = ps)

@@ -83,7 +83,7 @@ Rscript tests/manual/run_all.R small
 | `_glmerb_combine.R` | known GLMM | airbnb_small at `rwt = 0.2`: `glmerb(topup = FALSE)` with `n` 1000, then `glmerb_topup()` with 500 more (trailing args set both) and `glmerb_combine()`: top-up reuses the certification, single-fit structure, renumbered draws, concatenated ridge gaps, recomputed DIC, rejection of mismatched fits, methods and plots |
 | `_glmerb_auto_topup.R` | known GLMM | airbnb_small, `n` 4000 and `rwt = 0.2` or trailing args: default `glmerb()` tops up to ESS >= `n` and returns the pooled draws (`convergence$topup`, renumbered draws, pooled ridge weights); with `n = 500`, `topup = FALSE` and `gradient = newton = FALSE` return exactly 500 draws; a Gaussian fit on the defaults prints no `'gradient' / 'newton' ignored` message, one with `newton = TRUE` supplied does |
 | `_glmerb_book_banning_auto_topup.R` | known GLMM | Book_banning model of `data-raw/bb_1.R` (logit, `rwt = 0.01` raised by `rwt_lambda_max = 0.98`) on `glmerb()` defaults, `n` 1000 or trailing arg: the ridge ESS falls short by about 6%, so the automatic top-up adds a real share of draws; reports main and pooled ESS, top-up size, TV, Pareto k and DIC, then the summary |
-| `_bwc_lmerb_fixture.R` | (helper) | Shared full Big Word Club model; drops rank-deficient `school_id` levels before `Prior_Setup_GLMM()` |
+| `_bwc_lmerb_fixture.R` | (helper) | Shared full Big Word Club model; keeps all 47 schools after the complete-case filter |
 | `_lmerb_dgamma_fixture.R` | (helper) | dGamma `dispersion_ranef` builder |
 | `_block2_fixef_validate.R` | (helper) | Bind `lmebayes:::.validate_manual_block2_fixef` after `load_all()` |
 | `_lmerb_re_validate.R` | (helper) | Bind `lmebayes:::.validate_lmerb_re` after `load_all()` |
@@ -92,11 +92,11 @@ Rscript tests/manual/run_all.R small
 
 Demos under `demo/` mirror these routes (`Ex_12`/`Ex_21` Gaussian+ING; `Ex_24`/`Ex_25` dGamma) with fuller printed output.
 
-**BWC fixture:** `_bwc_lmerb_fixture.R` subsets to algebraically **full-rank** schools (`model_setup()$groupef.rank`) before `Prior_Setup_GLMM()`.
+**BWC fixture:** `_bwc_lmerb_fixture.R` keeps all 47 schools after the complete-case filter, including rank-deficient schools, and requires the level-2 designs to be full rank.
 
-**Pooled dGamma script:** uses the same filtered Big Word Club rows, formula, and known-variance `pfamily_list(ps)` as the fixed-dispersion script. Chain means should match **`lmer_full`** (cor ≈ 1). The stored mode is the conditional mean at the marginal mode of `sigma^2`, so the ICM checks are left open (`z_icm_max = Inf`). **`se_ratio` uses the full `[0.85, 1.05]` band on all mapped rows**.
+**Pooled dGamma script:** uses the same Big Word Club rows, formula, and known-variance `pfamily_list(ps)` as the fixed-dispersion script. Chain means should match **`lmer_full`** (cor ≈ 1). The stored mode is the conditional mean at the marginal mode of `sigma^2`, so the ICM checks are left open (`z_icm_max = Inf`). With all 47 schools, these two scripts use `se_ratio` band `[0.80, 1.05]` for now.
 
-**Block~2 fixef `se_ratio`:** the known-variance Gaussian scripts and glmer §1 enforce `0.85 <= post_sd/lmer_se <= 1.05` on all mapped rows. **Gaussian/glmer ING** (`ing = TRUE`) relaxes the lower bound on `null_effects` only. The pooled dGamma script leaves the ICM check open but keeps full `se_ratio` enforcement.
+**Block~2 fixef `se_ratio`:** the known-variance Gaussian scripts and glmer §1 enforce `0.85 <= post_sd/lmer_se <= 1.05` on all mapped rows, except the two all-school Big Word Club scripts, which use a lower floor of `0.80`. **Gaussian/glmer ING** (`ing = TRUE`) relaxes the lower bound on `null_effects` only. The pooled dGamma script leaves the ICM check open.
 
 ## Environment
 

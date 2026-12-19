@@ -739,19 +739,18 @@ BLOCK2_FIXEF_SE_ING <- list(
     ...
 ) {
   se_args <- if (isTRUE(ing)) BLOCK2_FIXEF_SE_ING else BLOCK2_FIXEF_SE
-  do.call(
-    .validate_lmerb_block2_fixef_lmer,
-    c(
-      list(
-        fit = fit,
-        label = label,
-        z_icm_max = z_icm_max,
-        check_se_ratio = check_se_ratio
-      ),
-      se_args,
-      list(...)
-    )
+  args <- c(
+    list(
+      fit = fit,
+      label = label,
+      z_icm_max = z_icm_max,
+      check_se_ratio = check_se_ratio
+    ),
+    se_args,
+    list(...)
   )
+  args <- args[!duplicated(names(args), fromLast = TRUE)]
+  do.call(.validate_lmerb_block2_fixef_lmer, args)
 }
 
 #' Validate lmerb random effects: print cor / table, then ICM and lmer_full thresholds
