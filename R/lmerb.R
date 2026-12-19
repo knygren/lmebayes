@@ -55,15 +55,20 @@
 #' }
 #'
 #' When every variance is fixed, the posterior is exactly multivariate
-#' normal and the draws are exact. Estimating any variance makes the
-#' posterior non-Gaussian and the draws approximate in the sense described
-#' next.
+#' normal and the draws are exact. A pooled \code{dGamma()} residual
+#' prior with every population component \code{dNormal} is also sampled
+#' exactly: \eqn{\sigma^2} is drawn from its marginal posterior and the
+#' coefficients are drawn from the Gaussian posterior at that
+#' \eqn{\sigma^2}. Estimating a between-group variance, or using a
+#' separate residual variance per group, makes the draws approximate in
+#' the sense described next.
 #'
 #' ## What the returned draws are
 #'
-#' \code{lmerb} does not return one long chain. It runs \code{n}
-#' \strong{independent replicate chains} and keeps \strong{one draw from
-#' each}, taken at that chain's final sweep. Two things follow:
+#' On the iterative routes, \code{lmerb} does not return one long chain.
+#' It runs \code{n} \strong{independent replicate chains} and keeps
+#' \strong{one draw from each}, taken at that chain's final sweep. Two
+#' things follow:
 #'
 #' \enumerate{
 #'   \item \strong{The draws are mutually independent.} They form an iid
@@ -215,8 +220,10 @@
 #'   draws); \code{"TWO_BLOCK_GIBBS"} forces the two-block Gibbs sampler
 #'   described above instead. Every other model (any
 #'   \code{dIndependent_Normal_Gamma} component, or a sampled/estimated
-#'   variance component) only has the two-block Gibbs engine, so both values
-#'   behave identically there. See
+#'   variance component, or per-group residual dispersion) only has the
+#'   two-block Gibbs engine, so both values behave identically there.
+#'   Pooled \code{dGamma()} residual dispersion with known between-group
+#'   variances uses the independent marginal sampler. See
 #'   \code{\link[lmebayesCore]{rLMMNormal_reg_known_vcov}}.
 #' @param ... Reserved for future use.
 #' @return Object of class \code{"lmerb"}: a list with the following
@@ -287,7 +294,7 @@
 #'       \code{simulate = FALSE}.}
 #'     \item{\code{group.dispersion}}{Observation-level residual variance \eqn{\sigma^2}:
 #'       a scalar when \code{dispersion_ranef} is fixed, a length-\code{n} vector
-#'       of final-sweep draws when \code{dispersion_ranef} is \code{dGamma()};
+#'       of draws when \code{dispersion_ranef} is \code{dGamma()};
 #'       \code{NULL} when not applicable.  When \code{simulate = FALSE}, the
 #'       prior plug-in scalar (\code{prior$dispersion_ranef}) is returned for
 #'       Gaussian models.}
