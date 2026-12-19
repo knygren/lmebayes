@@ -1,23 +1,19 @@
 #' Shared Big Word Club model for manual lmerb validation scripts.
 #'
 #' Same \code{dat}, \code{form}, and school levels as
-#' \code{test_lmerb_mer_re_validation.R} and
-#' \code{test_lmerb_dgamma_mer_re_validation.R} (only the dispersion /
-#' Block~2 prior route differs across those scripts).
+#' \code{test_lmerb_bwc_fixed_dispersion.R} and
+#' \code{test_lmerb_bwc_dgamma.R}. Only the residual-dispersion prior
+#' differs across those scripts. Population priors are the default
+#' \code{pfamily_list(ps)}, with known between-group variances.
 #'
-#' After the usual NA / complete-case filter, drops \code{school_id} levels that
-#' are not algebraically full-rank on \code{Z_j} (\code{model_setup()$re_rank})
-#' before \code{\link{Prior_Setup_GLMM}} — same rule as
-#' \code{demo("Ex_24_lmerb_dGamma_BigWordClub")}.
+#' After the usual NA / complete-case filter, drops \code{school_id} levels
+#' that are not algebraically full-rank on \code{Z_j}
+#' (\code{model_setup()$groupef.rank}) before \code{\link{Prior_Setup_GLMM}}.
 #'
-#' @param pwt Prior weight for Block~2 setup.
-#' @param pwt_dispersion Optional prior weight for ING Block~2 calibration.
+#' @param pop.pwt Prior weight for the population-level setup.
 #' @return List with \code{dat}, \code{form}, \code{design}, \code{ps}.
 #' @keywords internal
-.prepare_bwc_lmerb_manual <- function(
-    pwt = 0.01,
-    pwt_dispersion = NULL
-) {
+.prepare_bwc_lmerb_manual <- function(pop.pwt = 0.01) {
   data(big_word_club, package = "bayesrules")
   dat <- big_word_club
   dat$school_id <- factor(dat$school_id)
@@ -38,9 +34,9 @@
     (1 + distracted_ppvt + distracted_a1 || school_id)
 
   design_scr <- model_setup(form, data = dat)
-  full_rank_schools <- names(design_scr$re_rank)[design_scr$re_rank]
-  if (length(full_rank_schools) < length(design_scr$re_rank)) {
-    dropped <- names(design_scr$re_rank)[!design_scr$re_rank]
+  full_rank_schools <- names(design_scr$groupef.rank)[design_scr$groupef.rank]
+  if (length(full_rank_schools) < length(design_scr$groupef.rank)) {
+    dropped <- names(design_scr$groupef.rank)[!design_scr$groupef.rank]
     message(
       "BWC manual fixture: dropping ", length(dropped), " rank-deficient ",
       "school_id level(s): ", paste(dropped, collapse = ", ")
@@ -54,13 +50,8 @@
   } else {
     design <- design_scr
   }
-  stopifnot(all(design$re_rank))
+  stopifnot(all(design$groupef.rank))
 
-  ps_args <- list(form = form, data = dat, pwt = pwt)
-  if (!is.null(pwt_dispersion)) {
-    ps_args$pwt_dispersion <- pwt_dispersion
-  }
-  ps <- do.call(Prior_Setup_GLMM, ps_args)
-
+  ps <- Prior_Setup_GLMM(form, data = dat, pop.pwt = pop.pwt)
   list(dat = dat, form = form, design = design, ps = ps)
 }
