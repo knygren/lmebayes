@@ -46,8 +46,7 @@ Supply either \code{n} or \code{target_ess}. With \code{target_ess},
 \code{n} is the smallest number of further draws for which the ESS of the
 ridge importance weights of the pooled draws reaches \code{target_ess}
 with probability at least \code{prob}; see
-\code{rglmerb_topup()} in \pkg{glmbayesCore} for a known-variance fit and
-in \pkg{lmebayesCore} for an estimated-variance fit.
+\code{rglmerb_topup()} in \pkg{glmbayesCore}.
 }
 \seealso{
 \code{\link{glmerb}}, \code{\link{glmerb_combine}}

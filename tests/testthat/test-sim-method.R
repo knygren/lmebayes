@@ -1,12 +1,10 @@
 ## sim_method wiring for lmerb()/glmerb(): the fixed-dispersion /
 ## known-variance-components route (all-dNormal pfamily_list + fixed scalar
 ## or fixed per-group dispersion_ranef) has both an exact-iid engine
-## ("DEFAULT") and the two-block Gibbs engine ("TWO_BLOCK_GIBBS"); every
-## other route only has Gibbs, so sim_method is a no-op there. Exactness of
-## the iid engine itself is covered in lmebayesCore's
-## test-sim-method-iid.R; this file only checks that lmerb()/glmerb() thread
-## the argument through correctly and that print()/summary() report the
-## engine that actually ran.
+## ("DEFAULT") and the two-block Gibbs engine ("TWO_BLOCK_GIBBS").
+## Estimated between-group variances are rejected. This file checks that
+## lmerb()/glmerb() thread sim_method through correctly and that
+## print()/summary() report the engine that actually ran.
 
 test_that("lmerb(): sim_method dispatches DEFAULT to iid and TWO_BLOCK_GIBBS to Gibbs", {
   skip_on_cran()
@@ -52,45 +50,36 @@ test_that("lmerb(): sim_method dispatches DEFAULT to iid and TWO_BLOCK_GIBBS to 
   expect_equal(fit_default$fixef.mode, fit_gibbs$fixef.mode)
 })
 
-test_that("lmerb(): sim_method is a no-op off the fixed+known-vcov route", {
-  skip_on_cran()
-  skip_if_not_installed("bayesrules")
-
-  data(big_word_club, package = "bayesrules", envir = environment())
-  dat <- big_word_club
-  dat$school_id <- factor(dat$school_id)
-  dat <- subset(dat, !is.na(score_ppvt))
-  form <- score_ppvt ~ private_school + (1 | school_id)
+test_that("lmerb()/glmerb() reject estimated between-group variances", {
+  data(sleepstudy, package = "lme4", envir = environment())
+  dat <- sleepstudy
+  dat$Subject <- factor(dat$Subject)
+  form <- Reaction ~ Days + (Days || Subject)
 
   ps <- Prior_Setup_GLMM(form, data = dat, pop.pwt = 0.01)
   pf <- pfamily_list(ps, ptypes = "dIndependent_Normal_Gamma")
 
-  set.seed(1L)
-  fit_default <- lmerb(
-    form,
-    data             = dat,
-    pfamily_list     = pf,
-    dispersion_ranef = ps$group.dispersion,
-    n                = 20L,
-    gap_tol          = NULL,
-    progbar          = FALSE
+  expect_error(
+    lmerb(
+      form,
+      data             = dat,
+      pfamily_list     = pf,
+      dispersion_ranef = ps$group.dispersion,
+      n                = 2L
+    ),
+    "dNormal"
   )
-  expect_identical(fit_default$sim_method_used, "TWO_BLOCK_GIBBS")
-
-  set.seed(1L)
-  fit_explicit <- lmerb(
-    form,
-    data             = dat,
-    pfamily_list     = pf,
-    dispersion_ranef = ps$group.dispersion,
-    n                = 20L,
-    gap_tol          = NULL,
-    progbar          = FALSE,
-    sim_method       = "TWO_BLOCK_GIBBS"
+  expect_error(
+    glmerb(
+      form,
+      data             = dat,
+      family           = gaussian(),
+      pfamily_list     = pf,
+      dispersion_ranef = ps$group.dispersion,
+      n                = 2L
+    ),
+    "dNormal"
   )
-  expect_identical(fit_explicit$sim_method_used, "TWO_BLOCK_GIBBS")
-  expect_identical(fit_default$draw_engine, fit_explicit$draw_engine)
-  expect_output(print(fit_default), "two-block Gibbs")
 })
 
 test_that("lmerb()/glmerb() reject unknown sim_method values", {

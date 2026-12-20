@@ -1,4 +1,4 @@
-## Re-export symbols from lmebayesCore (mixed-model setup and matrix samplers).
+## Re-export mixed-model setup and matrix samplers from glmbayesCore.
 
 #' @inherit glmbayesCore::dGamma_list title description details params return seealso examples
 #' @export
@@ -17,34 +17,57 @@ plot_mean_convergence <- glmbayesCore::plot_mean_convergence
 #' @export
 plot_var_convergence <- glmbayesCore::plot_var_convergence
 
-## Replicate-chain and block Gibbs engines below rlmerb()/rglmerb() (e.g.
-## rGLMM, rLMMNormal_reg, rNormalGLM_reg_group) are lmebayesCore-only; lmebayes
-## calls them with lmebayesCore:: internally.  C++ callbacks (EnvelopeOpt,
-## EnvelopeSort, glmbfamfunc, rNormal_reg.wfit, rgamma_ct) resolve from the
-## glmbayesCore namespace inside lmebayesCore's compiled code; they are not
-## re-exported from lmebayes.
-
-#' @inherit glmbayesCore::rlmerb title description details params return seealso
+#' Matrix-level Gaussian mixed-model sampler
+#'
+#' Draws from the posterior of a Bayesian linear mixed model. In
+#' \pkg{lmebayes}, every population component must be \code{dNormal()}.
+#' Residual dispersion may be fixed or follow a \code{dGamma()} prior.
+#' The call is passed to \code{\link[glmbayesCore]{rlmerb}}.
+#'
+#' @inheritParams glmbayesCore::rlmerb
+#' @return An object of class \code{c("rlmerb", "list")}, as returned by
+#'   \code{\link[glmbayesCore]{rlmerb}}.
+#' @seealso \code{\link{lmerb}}, \code{\link[glmbayesCore]{rlmerb}}
 #' @export
-rlmerb <- glmbayesCore::rlmerb
+rlmerb <- function(
+    n,
+    design,
+    pfamily_list,
+    dispprior_list,
+    offset              = NULL,
+    weights             = 1,
+    tv_tol              = 0.01,
+    progbar             = TRUE,
+    verbose             = TRUE,
+    print_icm_table     = TRUE,
+    gap_tol             = 0.0196,
+    mode_gap_max        = 1.0,
+    diag_sweeps         = FALSE,
+    sim_method          = "DEFAULT",
+    simulate            = TRUE
+) {
+  if (!missing(pfamily_list)) {
+    .lmebayes_require_dnormal(pfamily_list, "rlmerb")
+  }
+  cl <- match.call()
+  cl[[1L]] <- quote(glmbayesCore::rlmerb)
+  eval(cl, envir = parent.frame())
+}
 
 #' Matrix-level GLMM sampler
 #'
-#' Known-variance calls, with every population component \code{dNormal()},
-#' go to \code{\link[glmbayesCore]{rglmerb}}. A call with any
-#' \code{dIndependent_Normal_Gamma()} component stays on
-#' \code{\link[lmebayesCore]{rglmerb}}.
+#' Draws from the posterior of a Bayesian generalized linear mixed model.
+#' In \pkg{lmebayes}, every population component must be \code{dNormal()}.
+#' The call is passed to \code{\link[glmbayesCore]{rglmerb}}.
 #'
 #' @details
 #' Known-variance calls read the \code{glmbayesCore.rwt_max} and
-#' \code{glmbayesCore.rwt_lambda_max} options. Estimated-variance calls
-#' read the matching \code{lmebayesCore} options.
+#' \code{glmbayesCore.rwt_lambda_max} options.
 #'
 #' @inheritParams glmbayesCore::rglmerb
 #' @return An object of class \code{c("rglmerb", "list")}, as returned by
-#'   the backend sampler.
-#' @seealso \code{\link{glmerb}}, \code{\link[glmbayesCore]{rglmerb}},
-#'   \code{\link[lmebayesCore]{rglmerb}}
+#'   \code{\link[glmbayesCore]{rglmerb}}.
+#' @seealso \code{\link{glmerb}}, \code{\link[glmbayesCore]{rglmerb}}
 #' @export
 rglmerb <- function(
     n,
@@ -70,29 +93,12 @@ rglmerb <- function(
     mc_target_pct       = 0.01,
     topup               = TRUE
 ) {
+  if (!missing(pfamily_list)) {
+    .lmebayes_require_dnormal(pfamily_list, "rglmerb")
+  }
   cl <- match.call()
-  cl[[1L]] <- if (.rglmerb_all_dnormal(pfamily_list)) {
-    quote(glmbayesCore::rglmerb)
-  } else {
-    quote(lmebayesCore::rglmerb)
-  }
+  cl[[1L]] <- quote(glmbayesCore::rglmerb)
   eval(cl, envir = parent.frame())
-}
-
-#' Whether every population component is dNormal
-#' @noRd
-.rglmerb_all_dnormal <- function(pfamily_list) {
-  if (!is.list(pfamily_list) || length(pfamily_list) == 0L) {
-    return(FALSE)
-  }
-  types <- vapply(pfamily_list, function(pf) {
-    if (is.list(pf) && !is.null(pf$pfamily)) {
-      as.character(pf$pfamily)[1L]
-    } else {
-      NA_character_
-    }
-  }, character(1))
-  all(!is.na(types) & types == "dNormal")
 }
 
 #' @inherit glmbayesCore::model_setup title description details params return seealso examples

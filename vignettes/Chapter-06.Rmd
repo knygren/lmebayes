@@ -81,8 +81,8 @@ c(engine = fit_iid$sim_method_used, m = fit_iid$m_convergence)
 ```
 
 Gibbs sweeps become necessary when the target stops being jointly normal:
-sampled variance components (Chapter 07), sampled observation dispersion
-(Chapter 08), or a non-Gaussian likelihood (Chapters 09–10). You can also
+sampled observation dispersion (Chapter 08), or a non-Gaussian likelihood
+(Chapters 09–10). You can also
 force the Gibbs path on a target where the exact answer is known, which is
 how the sampler is validated:
 
@@ -165,7 +165,7 @@ term of the convergence bound to exactly zero, leaving only the variance
 term to be certified. That design choice is what keeps `m_convergence` in
 the single digits.
 
-The `pilot` element is populated when a pilot stage runs; see Chapter 07.
+The `pilot` element is populated when a pilot stage runs.
 
 # Convergence plots
 
@@ -228,8 +228,6 @@ component being driven toward zero.
 
 # See also
 
-- **Chapter 07** — the pilot stage, which is where the mean-error term of
-  the bound stops being zero.
 - `vignette("Chapter-B02", package = "lmebayesCore")` — the ergodicity
   theory.
 - `vignette("Chapter-B03", package = "lmebayesCore")` — from the rate to a

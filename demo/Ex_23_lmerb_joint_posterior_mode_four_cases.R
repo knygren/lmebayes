@@ -1,17 +1,19 @@
-## Demo: joint posterior mode -- four Gaussian LMM subcases (big_word_club)
+## Demo: joint posterior mode -- known-variance Gaussian LMM subcases
+## (big_word_club)
 ##
 ## Same data and model as demo/Ex_12_lmerb_BigWordClub.R.
 ## Workflow matches Ex_12 / Ex_14:
 ##   model_setup() -> Prior_Setup_GLMM() -> pfamily_list(ps) -> lmerb()
 ##
 ## Here each case uses lmerb(simulate = FALSE) (joint posterior mode when
-## Block~2 is ING and/or dispersion_ranef is dGamma(), else ICM at plug-ins).
+## dispersion_ranef is dGamma(), else ICM at plug-ins).
 ##
-## Four subcases (same 2x2 as rlmerb):
+## Known-variance subcases:
 ##   1  fixed sigma^2, fixed tau^2     (dNormal Block~2, ps$dispersion_ranef)
-##   2  fixed sigma^2, random tau^2    (ING Block~2)
 ##   3  random sigma^2, fixed tau^2    (dGamma dispersion_ranef)
-##   4  random sigma^2, random tau^2   (ING + dGamma)
+##
+## Estimated-variance cases 2 and 4 are in
+## legacy_code/estimated_variance/demo/.
 ##
 ##   demo("Ex_23_lmerb_joint_posterior_mode_four_cases", package = "lmebayes")
 
@@ -50,9 +52,8 @@ cat("\n=== Prior_Setup_GLMM ===\n\n")
 print(ps)
 
 pf <- pfamily_list(ps)
-pf_ing <- pfamily_list(ps, ptypes = "dIndependent_Normal_Gamma")
 
-## Cases 3--4: dGamma() on observation dispersion -- all hyperparameters from ps.
+## Case 3: dGamma() on observation dispersion -- all hyperparameters from ps.
 m_disp <- ps$ing_prior_measurement
 disp_pf <- dGamma(
   shape          = m_disp$shape,
@@ -72,29 +73,11 @@ fit1 <- lmerb(
   simulate         = FALSE
 )
 
-cat("\n=== Case 2: fixed sigma^2, random tau^2 (ING Block~2) ===\n\n")
-fit2 <- lmerb(
-  form_lmer,
-  data             = dat,
-  pfamily_list     = pf_ing,
-  dispersion_ranef = ps$dispersion_ranef,
-  simulate         = FALSE
-)
-
 cat("\n=== Case 3: random sigma^2, fixed tau^2 (dGamma dispersion_ranef) ===\n\n")
 fit3 <- lmerb(
   form_lmer,
   data             = dat,
   pfamily_list     = pf,
-  dispersion_ranef = disp_pf,
-  simulate         = FALSE
-)
-
-cat("\n=== Case 4: random sigma^2, random tau^2 (ING + dGamma) ===\n\n")
-fit4 <- lmerb(
-  form_lmer,
-  data             = dat,
-  pfamily_list     = pf_ing,
   dispersion_ranef = disp_pf,
   simulate         = FALSE
 )
@@ -108,7 +91,5 @@ lmebayes:::print_coef_means(fit1)
 invisible(list(
   prior_setup = ps,
   case1       = fit1,
-  case2       = fit2,
-  case3       = fit3,
-  case4       = fit4
+  case3       = fit3
 ))

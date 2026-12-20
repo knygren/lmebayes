@@ -14,7 +14,6 @@ Occasional regression scripts for **major algorithm / sampler changes**. These a
 | lmerb BWC, pooled `dGamma()`, known variances | 1000 | `rLMMindepNormalGamma_reg_known_vcov` |
 | glmerb §1 Poisson (full airbnb) | 3000 | `rGLMM_reg_known_vcov` |
 | glmerb §1 Poisson (`small` → airbnb_small) | 1000 | `rGLMM_reg_known_vcov` |
-| glmerb §2 ING (same airbnb) | 3000 / 1000 (`small`) | `rGLMM_reg_estimated_vcov` |
 | glmerb Poisson airbnb_small, ridge distance + DIC (`rwt` 0.01 / 0.25 / 0.75) | 4000 (trailing arg sets `n`) | `rGLMM_reg_known_vcov` |
 | glmerb Poisson airbnb (full, 7 fixef / 3 RE, 43 neighborhoods), ridge distance + DIC (`rwt` 0.01 / 0.25 / 0.75) | 4000 (trailing arg sets `n`) | `rGLMM_reg_known_vcov` |
 | glmerb logit book_banning (all 47 states), ridge distance + DIC (`rwt` 0.01 / 0.25 / 0.75) | 500 (trailing arg sets `n`) | `rGLMM_reg_known_vcov` |
@@ -39,8 +38,8 @@ $env:GLMBAYESCORE_ROOT = "c:\Rpackages\glmbayesCore"
 
 Rscript tests/manual/test_lmerb_bwc_fixed_dispersion.R
 Rscript tests/manual/test_lmerb_bwc_dgamma.R
-Rscript tests/manual/test_glmerb_mer_re_validation.R small   # both sections n=1000
-Rscript tests/manual/test_glmerb_mer_re_validation.R           # Poisson n=3000 + ING n=3000
+Rscript tests/manual/test_glmerb_mer_re_validation.R small   # Poisson n=1000
+Rscript tests/manual/test_glmerb_mer_re_validation.R           # Poisson n=3000
 Rscript tests/manual/test_glmerb_airbnb_small_dic.R            # ridge distance + DIC, rwt=0.01, n=4000
 Rscript tests/manual/test_glmerb_airbnb_small_rwt025.R         # rwt=0.25: faster, TV vs 0.01
 Rscript tests/manual/test_glmerb_airbnb_small_rwt075.R         # rwt=0.75: Pareto k stress
@@ -68,7 +67,7 @@ Rscript tests/manual/run_all.R small
 |--------|---------------------|--------|
 | `test_lmerb_bwc_fixed_dispersion.R` | known LMM | Full Big Word Club model; fixed scalar residual dispersion; default `pfamily_list(ps)` |
 | `test_lmerb_bwc_dgamma.R` | known LMM, pooled dGamma | Same Big Word Club model and known variances; pooled `dGamma()` residual dispersion |
-| `test_glmerb_mer_re_validation.R` | known + ING GLMM | Block~2 vs ICM + RE cor (Poisson airbnb) |
+| `test_glmerb_mer_re_validation.R` | known GLMM | Block~2 vs ICM + RE cor (Poisson airbnb) |
 | `test_glmerb_airbnb_small_dic.R` | known GLMM | `rwt = 0.01`: default accuracy; asserts Pareto k < 0.7 |
 | `test_glmerb_airbnb_small_rwt025.R` | known GLMM | `rwt = 0.25`: faster run, TV may sit a bit above 0.01; TV / k / elapsed reported, not asserted |
 | `test_glmerb_airbnb_small_rwt075.R` | known GLMM | `rwt = 0.75`: heavy ridge where Pareto k may reach >= 0.7; the ridge warning is captured and printed, not fatal |
@@ -90,13 +89,13 @@ Rscript tests/manual/run_all.R small
 | `_glmerb_re_validate.R` | (helper) | Bind `lmebayes:::.validate_glmerb_re` after `load_all()` |
 | `test_lmerb_fixed_vector_dispersion.R` | (standalone) | Fixed per-group `dispersion_ranef` vector (`dispersion_mode = "fixed_vector"`); `lme4::sleepstudy`, no `bayesrules` needed. Covers `lmerb()`, `summary_sigma2()`, validation errors, and `glmerb(family = gaussian())` parity |
 
-Demos under `demo/` mirror these routes (`Ex_12`/`Ex_21` Gaussian+ING; `Ex_24`/`Ex_25` dGamma) with fuller printed output.
+Demos under `demo/` mirror these routes (`Ex_12` Gaussian; `Ex_24` dGamma) with fuller printed output. Estimated-variance demos are in `legacy_code/estimated_variance/`.
 
 **BWC fixture:** `_bwc_lmerb_fixture.R` keeps all 47 schools after the complete-case filter, including rank-deficient schools, and requires the level-2 designs to be full rank.
 
 **Pooled dGamma script:** uses the same Big Word Club rows, formula, and known-variance `pfamily_list(ps)` as the fixed-dispersion script. Chain means should match **`lmer_full`** (cor ≈ 1). The stored mode is the conditional mean at the marginal mode of `sigma^2`, so the ICM checks are left open (`z_icm_max = Inf`). With all 47 schools, these two scripts use `se_ratio` band `[0.80, 1.05]` for now.
 
-**Block~2 fixef `se_ratio`:** the known-variance Gaussian scripts and glmer §1 enforce `0.85 <= post_sd/lmer_se <= 1.05` on all mapped rows, except the two all-school Big Word Club scripts, which use a lower floor of `0.80`. **Gaussian/glmer ING** (`ing = TRUE`) relaxes the lower bound on `null_effects` only. The pooled dGamma script leaves the ICM check open.
+**Block~2 fixef `se_ratio`:** the known-variance Gaussian scripts and glmer §1 enforce `0.85 <= post_sd/lmer_se <= 1.05` on all mapped rows, except the two all-school Big Word Club scripts, which use a lower floor of `0.80`. The pooled dGamma script leaves the ICM check open. Estimated-variance manual scripts are in `legacy_code/estimated_variance/tests/manual/`.
 
 ## Environment
 

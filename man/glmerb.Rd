@@ -65,23 +65,10 @@ distribution and link. Defaults to \code{gaussian()}.}
 \code{\link[glmbayesCore]{pfamily}} objects, one per random-effect
 coefficient (names must match the random-effect coefficient names, any
 order).  Supplies the Block~2 hyperpriors (\code{mu}, \code{Sigma}) and
-the Block~1 random-effect variances \eqn{\tau^2_k}.  \code{dNormal}
-components treat \eqn{\tau^2_k} (the pfamily \code{dispersion}) as
-known and make conjugate \eqn{\gamma_k} draws.
-\code{dIndependent_Normal_Gamma} components place a Gamma prior on the
-Block~2 precision \eqn{1/\tau^2_k}: Block~2 then makes a joint
-\eqn{(\gamma_k, \tau^2_k)} draw via the likelihood-subgradient envelope
-sampler (\code{\link[glmbayesCore]{rindepNormalGamma_reg}}), and the
-sampled \eqn{\tau^2_k} feeds back into the Block~1 prior precision.
-ING components must supply both truncation bounds: each
-\eqn{\tau^2_k} draw is hard-truncated to
-\code{[disp_lower, disp_upper]}, fixed across all inner Gibbs sweeps,
-with \code{disp_lower} doubling as the conservative \eqn{\tau^2_k}
-plug-in for the eigenvalue / TV calibration (smaller \eqn{\tau^2}
-increases the contraction rate \eqn{\lambda^*}, so the bound holds
-for every dispersion in the truncated support).  They must also
-satisfy the prior-vs-data guard \eqn{n_{\mathrm{prior}} \le J}
-(\code{pwt_dispersion} \eqn{\le 0.5}).  Typically built with
+the Block~1 random-effect variances \eqn{\tau^2_k}.  Every component
+must be \code{dNormal()}: \eqn{\tau^2_k} (the pfamily
+\code{dispersion}) is treated as known and Block~2 makes conjugate
+\eqn{\gamma_k} draws.  Typically built with
 \code{\link[glmbayesCore:pfamily_list.Prior_Setup_GLMM]{pfamily_list}} from a
 \code{\link{Prior_Setup_GLMM}} object.}
 
@@ -127,7 +114,7 @@ gives \code{n_pilot = 10000}). When \code{tv_tol} is set (default),
 \code{n_pilot} is instead chosen by
 \code{two_block_optimize_pilot_cost()} in \pkg{glmbayesCore} to minimize total
 inner-sweep cost. Set \code{NULL} to skip the pilot unless \code{tv_tol}
-is set. Ignored for \code{gaussian()} without ING Block~2 components.}
+is set. Ignored for \code{gaussian()}.}
 
 \item{mode_gap_max}{Maximum per-coordinate mode--mean gap (in posterior
 standard deviation units) used to calibrate pilot inner sweeps
@@ -141,7 +128,7 @@ the smallest \eqn{l} satisfying
   \texttt{tv\_tol}} (Nygren 2020, Theorem 3 mean-shift term), floored at
 \code{m_min}.  Set \code{mode_gap_max = NULL} to fall back to the
 Theorem~3 minimum sweep count.  Ignored for
-\code{family = gaussian()} without ING Block~2 components.}
+\code{family = gaussian()}.}
 
 \item{tv_tol}{Total variation tolerance per stored draw, in (0, 1)
 (default \code{0.01}).  For \code{family = gaussian()} the joint
@@ -161,17 +148,13 @@ for the true (non-normal) posterior, not a guarantee.}
 \code{\link{rglmerb}}. The value stored on the returned
 object is the weight used: for a non-Gaussian family it is raised above
 this value when \code{lambda*_ridge} at it exceeds \code{rwt_lambda_max},
-up to option \code{glmbayesCore.rwt_max} for a known-variance fit and
-\code{lmebayesCore.rwt_max} for an estimated-variance fit (default
-\code{0.5}). It sets the main-stage sweep count. The likelihood draw is
-unchanged.}
+up to option \code{glmbayesCore.rwt_max} (default \code{0.5}). It sets
+the main-stage sweep count. The likelihood draw is unchanged.}
 
 \item{rwt_lambda_max}{Cap on \code{lambda*_ridge} in \code{(0, 1)}.
 \code{NULL} (default) reads option \code{glmbayesCore.rwt_lambda_max}
-for a known-variance fit and \code{lmebayesCore.rwt_lambda_max} for an
-estimated-variance fit (default \code{0.99}). Setting the matching
-option to \code{NULL} turns the raise off. A number overrides the option
-for this call.
+(default \code{0.99}). Setting the matching option to \code{NULL}
+turns the raise off. A number overrides the option for this call.
 \code{NA} keeps the supplied \code{rwt}. Ignored for a Gaussian family
 and when \code{simulate = FALSE}.}
 
@@ -220,11 +203,9 @@ pilot and main replicate sampling inside \code{\link{rglmerb}}. Default
 \code{family = gaussian()} with fixed \code{dispersion_ranef} (a scalar
 or a named per-group vector) \strong{and} all-\code{dNormal()}
 \code{pfamily_list} components (known variance components) -- see
-\code{\link{lmerb}}'s \code{sim_method} for details. Every other
-\code{glmerb} model (non-Gaussian families, or any
-\code{dIndependent_Normal_Gamma} component, or a sampled variance
-component) only has the two-block Gibbs engine, so both values behave
-identically there.}
+\code{\link{lmerb}}'s \code{sim_method} for details. Non-Gaussian
+families and sampled residual dispersion use the two-block Gibbs
+engine, so both values behave identically there.}
 
 \item{gradient, newton, mc_alpha, mc_target_pct}{Monte Carlo certificate
 for the non-Gaussian main-stage sweep count, passed to
@@ -236,8 +217,7 @@ mode. With \code{gradient = FALSE} and \code{newton = FALSE} the count
 is the certified a priori bound, which is safe but can be long for
 large models. \code{mc_target_pct} (default \code{0.01}) plans the
 Monte Carlo size; \code{NULL} uses a fixed size. Ignored for
-\code{gaussian()}, for estimated variance components and when
-\code{simulate = FALSE}.}
+\code{gaussian()} and when \code{simulate = FALSE}.}
 
 \item{topup}{Logical (default \code{TRUE}). With \code{newton = TRUE},
 a non-Gaussian family and \code{dNormal} population priors, the main
@@ -353,11 +333,9 @@ log-odds for \code{binomial()} --- so any summary on the response scale
 must apply the inverse link to the draws rather than to their averages.
 
 \strong{What the priors decide.}
-\code{pfamily_list} carries one component per random-effect coefficient
-and declares whether the between-group variance \eqn{\tau^2_k} is known
-(\code{dNormal}) or estimated (\code{dIndependent_Normal_Gamma}, under a
-Gamma prior on \eqn{1/\tau^2_k} truncated to
-\code{[disp_lower, disp_upper]}).  \code{dispersion_ranef} is the
+\code{pfamily_list} carries one component per random-effect coefficient.
+Every component must be \code{dNormal()}, which holds the between-group
+variance \eqn{\tau^2_k} at the supplied value.  \code{dispersion_ranef} is the
 residual variance and applies to \code{gaussian()} only; it must be
 \code{NULL} for \code{poisson()} and \code{binomial()}, which have no
 free dispersion parameter.  Both are normally built from one

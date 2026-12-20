@@ -33,10 +33,10 @@ ch08 <- readRDS(system.file(
 
 # Chapter 08: Observation dispersion
 
-Chapter 07 relaxed the assumption that the *between-group* variances
-\(\tau^2_k\) are known. This chapter does the same for the *within-group*
-variance \(\sigma^2\) — the residual scatter of individual observations
-around their group's fitted line.
+This chapter relaxes the assumption that the *within-group* variance
+\(\sigma^2\) is known — the residual scatter of individual observations
+around their group's fitted line. Between-group variances \(\tau^2_k\)
+stay fixed.
 
 Three levels of ambition:
 
@@ -121,8 +121,7 @@ cat(ch08$fit_print, sep = "\n")
 
 The engine is `two-block Gibbs` with `m_convergence` = `r ch08$m_convergence`.
 Sampling \(\sigma^2\) breaks the joint normality that made the earlier fits
-exact, so sweeps are required — the same mechanism as Chapter 07, applied
-at the observation level instead of the group level.
+exact, so sweeps are required.
 
 Note the `Residual` line now reads `NA`: there is no single residual
 standard deviation to report, because there are 18 of them.
@@ -209,7 +208,6 @@ A ratio of that size is not something a single pooled variance can absorb.
 
 # See also
 
-- **Chapter 07** — the same relaxation applied to \(\tau^2_k\).
 - `vignette("Chapter-B07", package = "lmebayesCore")` — the per-group
   dispersion algebra and the marginal precision blocks.
 - `?dGamma_list`, `?summary_sigma2`

@@ -99,25 +99,5 @@ time_one("book banning, all states", 3000L, glmerb(
   progbar = TRUE
 ))
 
-## Ex_22. Same model with sampled tau^2, n = 3000.
-ps_ing <- glmbayesCore::Prior_Setup_GLMM(
-  form_book,
-  data = book_dat,
-  family = binomial(),
-  pop.pwt = 0.01,
-  pop.dispersion.pwt = 0.2
-)
-time_one("book banning ING, all states", 3000L, glmerb(
-  form_book,
-  data = book_dat,
-  family = binomial(),
-  pfamily_list = glmbayesCore::pfamily_list(
-    ps_ing, ptypes = "dIndependent_Normal_Gamma"
-  ),
-  n = 3000L,
-  mode_gap_max = 1.0,
-  progbar = TRUE
-))
-
 cat("\n===== elapsed =====\n")
 print(do.call(rbind, rows), row.names = FALSE)

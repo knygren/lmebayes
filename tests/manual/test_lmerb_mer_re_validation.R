@@ -6,15 +6,13 @@
 
 # Sampler: lmerb() defaults (tv_tol, gap_tol, mode_gap_max). No set.seed().
 
-# Main draws: n = 1000 (Gaussian); n = 3000 (ING). progbar = TRUE only.
+# Main draws: n = 1000 (Gaussian). progbar = TRUE only.
 
 #
 
 # Routes:
 
 #   rLMMNormal_reg_known_vcov       (Big Word Club; Block~2 vs lmer + RE cor)
-
-#   rLMMNormal_reg_estimated_vcov   (Ex_21-style ING; same model as §1, ING priors)
 
 #
 
@@ -33,8 +31,6 @@ source("tests/manual/_lmerb_re_validate.R")
 
 
 N_GAUSSIAN <- 1000L
-
-N_ING      <- 3000L
 
 
 
@@ -106,70 +102,4 @@ stopifnot(identical(n_draws, N_GAUSSIAN))
 
 .validate_lmerb_re(fit, label = "Gaussian known vcov")
 
-
-
-## --- 2. ING estimated vcov (Ex_21-style; same model + data, ING priors) ------
-
-
-
-ps2 <- Prior_Setup_GLMM(
-
-  form,
-
-  data             = dat,
-
-  pwt              = 0.01,
-
-  pwt_dispersion   = 0.2
-
-)
-
-pf2 <- pfamily_list(ps2, ptypes = "dIndependent_Normal_Gamma")
-
-
-
-cat("\n=== lmerb ING estimated vcov; n =", N_ING, "===\n\n")
-
-fit2 <- lmerb(
-
-  form,
-
-  data             = dat,
-
-  pfamily_list     = pf2,
-
-  dispersion_ranef = ps2$dispersion_ranef,
-
-  n                = N_ING,
-
-  progbar          = TRUE
-
-)
-
-
-
-stopifnot(inherits(fit2, "lmerb"))
-
-stopifnot(isTRUE(fit2$prior$any_non_normal))
-
-stopifnot(fit2$pilot_chisq$n_pilot > 0L)
-
-re_names2 <- fit2$model_setup$re_coef_names
-
-stopifnot(identical(re_names2, expected_re))
-
-stopifnot(identical(nrow(fit2$fixef[[re_names2[1L]]]), N_ING))
-
-
-
-.validate_manual_block2_fixef(fit2, label = "ING estimated vcov", ing = TRUE)
-
-
-
-.validate_lmerb_re(fit2, label = "ING estimated vcov")
-
-
-
 cat("\ntest_lmerb_mer_re_validation: OK\n")
-
-

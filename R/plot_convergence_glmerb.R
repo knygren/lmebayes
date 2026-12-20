@@ -1,6 +1,6 @@
 ## Convergence plot methods for glmerb fits. glmerb() keeps both stages'
 ## sweep histories in fit$sweep_history$pilot / $main and does not store n,
-## so the glmbayesCore / lmebayesCore fit-object methods cannot be reused.
+## so the glmbayesCore fit-object methods cannot be reused.
 ## Registered as glmbayesCore::<generic>: the generics here are re-exported
 ## copies, and a plain S3method() would land in lmebayes's own methods table,
 ## where dispatch on glmbayesCore's generic never looks.

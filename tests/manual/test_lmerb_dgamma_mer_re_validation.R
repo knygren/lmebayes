@@ -12,7 +12,7 @@
 
 # Sampler: lmerb() defaults (tv_tol, gap_tol, mode_gap_max). No set.seed().
 
-# Main draws: n = 1000 (dGamma, fixed tau^2); n = 3000 (dGamma + ING tau^2).
+# Main draws: n = 1000 (dGamma, fixed tau^2).
 
 # progbar = TRUE only.
 
@@ -22,11 +22,9 @@
 
 #   rLMMindepNormalGamma_reg_known_vcov      (parallel to Gaussian §1)
 
-#   rLMMindepNormalGamma_reg_estimated_vcov   (parallel to ING §2)
-
 #
 
-# Requires dev glmbayesCore (sibling package) for pwt_measurement and Block~1 ING.
+# Requires dev glmbayesCore (sibling package) for pwt_measurement.
 #
 #   Rscript tests/manual/test_lmerb_dgamma_mer_re_validation.R
 
@@ -41,11 +39,10 @@ source("tests/manual/_lmerb_re_validate.R")
 
 
 N_DGAMMA      <- 1000L
-N_DGAMMA_ING  <- 3000L
 PWT_MEASUREMENT <- 0.2
 
 ## Block~1: BlockEnvelopeCentering → Build → DispersionBuild → Sim; ranef.mode / fixef.mode
-## are plug-in ICM — skip ICM thresholds §1–§2.
+## are plug-in ICM — skip ICM thresholds.
 DGAMMA_ENV_RE <- list(cor_full_min = 0.85, cor_icm_min = 0, mode_match_min = 0)
 
 
@@ -200,161 +197,4 @@ do.call(
   c(list(fit = fit, label = "dGamma fixed tau^2"), DGAMMA_ENV_RE)
 )
 
-
-
-## --- 2. Random sigma^2 + ING Block~2 (parallel to ING §2) --------------------
-
-
-
-ps2 <- Prior_Setup_GLMM(
-
-  form,
-
-  data             = dat,
-
-  pwt              = 0.01,
-
-  pwt_dispersion   = 0.2,
-
-  pwt_measurement  = PWT_MEASUREMENT
-
-)
-
-pf2 <- pfamily_list(ps2, ptypes = "dIndependent_Normal_Gamma")
-
-m_disp2 <- ps2$ing_prior_measurement
-
-cat(sprintf(
-
-  paste0(
-
-    "\n=== dGamma sigma^2 prior (section 2; pwt_measurement = %.2g); ",
-
-    "window [%.4g, %.4g]; sigma2_hat = %.4g ===\n\n"
-
-  ),
-
-  ps2$pwt_measurement,
-
-  m_disp2$disp_lower,
-
-  m_disp2$disp_upper,
-
-  m_disp2$sigma2_hat
-
-))
-
-disp_pf2 <- dGamma(
-
-  shape          = m_disp2$shape,
-
-  rate           = m_disp2$rate,
-
-  beta           = matrix(0, 1, 1, dimnames = list("(Intercept)", NULL)),
-
-  Inv_Dispersion = TRUE,
-
-  disp_lower     = m_disp2$disp_lower,
-
-  disp_upper     = m_disp2$disp_upper
-
-)
-
-
-
-cat("\n=== lmerb dGamma sigma^2 + ING Block~2; n =", N_DGAMMA_ING, "===\n\n")
-
-fit2 <- lmerb(
-
-  form,
-
-  data             = dat,
-
-  pfamily_list     = pf2,
-
-  dispersion_ranef = disp_pf2,
-
-  n                = N_DGAMMA_ING,
-
-  progbar          = TRUE
-
-)
-
-
-
-stopifnot(identical(fit2$prior$dispersion_mode, "gamma"))
-
-stopifnot(isTRUE(fit2$prior$any_non_normal))
-
-stopifnot(!is.null(fit2$fixef.dispersion))
-
-stopifnot(!is.null(fit2$pilot_chisq))
-
-stopifnot(fit2$pilot_chisq$n_pilot > 0L)
-
-stopifnot(identical(fit2$pilot_chisq$n_pilot, fit2$convergence$n_pilot))
-
-stopifnot(is.finite(fit2$pilot_chisq$p_value))
-
-stopifnot(!is.null(fit2$sweep_history$pilot))
-
-stopifnot(!is.null(fit2$sweep_history$main))
-
-re_names2 <- fit2$model_setup$re_coef_names
-
-stopifnot(identical(re_names2, expected_re))
-
-stopifnot(identical(re_names2, re_names))
-
-stopifnot(identical(nrow(fit2$fixef[[re_names2[1L]]]), N_DGAMMA_ING))
-
-
-
-for (k in re_names2) {
-
-  pr_k <- pf2[[k]]$prior_list
-
-  t2   <- fit2$fixef.dispersion[, k]
-
-  stopifnot(
-
-    all(is.finite(t2)), all(t2 > 0),
-
-    all(t2 >= pr_k$disp_lower),
-
-    all(t2 <= pr_k$disp_upper),
-
-    stats::sd(t2) > 0
-
-  )
-
-}
-
-
-
-cat(sprintf(
-
-  "\nPilot vs plug-in start: p = %.4g (n_pilot = %d)\n",
-
-  fit2$pilot_chisq$p_value,
-
-  fit2$pilot_chisq$n_pilot
-
-))
-
-
-
-.validate_manual_block2_fixef(
-  fit2, label = "dGamma + ING", z_icm_max = Inf
-)
-
-do.call(
-  lmebayes:::.validate_lmerb_re,
-  c(list(fit = fit2, label = "dGamma + ING"), DGAMMA_ENV_RE)
-)
-
-
-
 cat("\ntest_lmerb_dgamma_mer_re_validation: OK\n")
-
-

@@ -14,7 +14,7 @@ sampling within blocks.
 Row-block interfaces include \code{\link{lmbBlock}} and \code{\link{glmbBlock}};
 mixed-model setup from \pkg{lme4} formulas via \code{\link{model_setup}}.
 Lower-level simulation uses \code{\link[glmbayesCore]{simfunction}} and envelope
-utilities from \pkg{lmebayesCore}.
+utilities from \pkg{glmbayesCore}.
 
 See the package README at \url{https://github.com/knygren/lmebayes} for examples.
 }
@@ -37,8 +37,6 @@ group-level covariates and cross-level moderation.}
 \item{\code{vignette("Chapter-05")}}{Reading the output: every accessor
 and container.}
 \item{\code{vignette("Chapter-06")}}{Convergence and \code{tv_tol}.}
-\item{\code{vignette("Chapter-07")}}{Estimated variance components and
-the pilot stage.}
 \item{\code{vignette("Chapter-08")}}{Observation dispersion, including
 per-group \eqn{\sigma^2_j}.}
 \item{\code{vignette("Chapter-09")}}{Poisson GLMMs.}

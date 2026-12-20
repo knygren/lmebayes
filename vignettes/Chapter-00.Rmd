@@ -85,9 +85,6 @@ sampler of @Nygren2006 requires.
 - **Chapter 06 — Convergence and `tv_tol`.** What `m_convergence` means,
   how it is derived, and how to check it empirically with
   `plot_mean_convergence()` and `plot_var_convergence()`.
-- **Chapter 07 — Estimated variance components and the pilot stage.**
-  Moving `tau^2` from fixed to sampled with
-  `dIndependent_Normal_Gamma()`.
 - **Chapter 08 — Observation dispersion.** Scalar `sigma^2`, per-group
   dispersion with `dGamma_list()`, and `dispformula`.
 
@@ -123,8 +120,10 @@ want to know *why* a fit reports the `m_convergence` it does, read
 `Chapter-B02` and `Chapter-B03` in **lmebayesCore**:
 
 ```r
-vignette("Chapter-B02", package = "lmebayesCore")
-vignette("Chapter-B03", package = "lmebayesCore")
+if (requireNamespace("lmebayesCore", quietly = TRUE)) {
+  vignette("Chapter-B02", package = "lmebayesCore")
+  vignette("Chapter-B03", package = "lmebayesCore")
+}
 ```
 
 If the accept-reject machinery behind every non-Gaussian draw is

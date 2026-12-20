@@ -13,7 +13,7 @@ y <- ps$y
 x <- ps$x
 block <- outcome
 
-out <- lmebayesCore::rNormalGLM_reg_group(
+out <- glmbayesCore::rNormalGLM_reg_group(
   n = 1L,
   y = y,
   x = x,

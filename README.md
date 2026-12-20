@@ -5,7 +5,7 @@
 ![License: GPL-3](https://img.shields.io/badge/license-GPL--3-blue.svg)
 
 **lmebayes** provides near-independent posterior samples for Bayesian linear and generalized linear
-**mixed-effects** models via **two-block Gibbs sampling** (known-variance engines in **glmbayesCore**; estimated-variance engines in **lmebayesCore**).
+**mixed-effects** models via **two-block Gibbs sampling** (known-variance engines in **glmbayesCore**).
 Its primary interfaces, `lmerb()` and `glmerb()`, are Bayesian analogues of **lme4** `lmer()` and
 `glmer()`, supporting Gaussian, Poisson, binomial, and Gamma response families under log-concave
 likelihoods. Row-block BY-style fits use `lmbBlock()` and `glmbBlock()`; matrix-level block samplers
@@ -15,12 +15,12 @@ Priors, `pfamily` objects, and iid GLM sampling within blocks come from **glmbay
 **glmbayesCore** (re-exported here; `Prior_Setup`, `pfamily` constructors, and default
 calibration come from **glmbayesCore** specifically).
 Mixed-model setup, Block~2 priors, `rlmerb()`, and sweep-history diagnostics come from
-**glmbayesCore** (also re-exported here). Known-variance `rglmerb()` calls go to **glmbayesCore**; estimated-variance calls stay in **lmebayesCore**.
+**glmbayesCore** (also re-exported here). `lmerb()`, `glmerb()`, `rlmerb()`, and `rglmerb()` require every population component to be `dNormal()`.
 Mixed-model methodology and background vignettes are in **glmbayes** (Chapters 17 and 18 for LMMs and
 GLMMs). **lmebayes** does not ship vignettes yet; use function help, this README, and the package
 demos. For Gaussian models, inner Gibbs sweep counts can be calibrated from a total-variation
 tolerance (`tv_tol`); non-Gaussian GLMMs may run a pilot stage when `gap_tol` is set (see `?glmerb`).
-Known-variance non-Gaussian **`glmerb()`** / **`rglmerb()`** use the **glmbayesCore** GLMM sweep. Estimated-variance calls still use **`lmebayesCore::rGLMM_reg()`**. Legacy **`rglmerb_v5()`** / C++ short-chain code has been removed (see [NEWS.md](NEWS.md)).
+Non-Gaussian **`glmerb()`** / **`rglmerb()`** use the **glmbayesCore** GLMM sweep. Legacy **`rglmerb_v5()`** / C++ short-chain code has been removed (see [NEWS.md](NEWS.md)).
 
 This repository is **0.1.0** in development.
 The [GitHub](https://github.com/knygren/lmebayes) repository holds the source;
@@ -32,8 +32,7 @@ See [NEWS.md](https://github.com/knygren/lmebayes/blob/main/NEWS.md) for changes
 The tables below list symbols exported from **lmebayes** (see `help(package = "lmebayes")`).
 Maintainer inventories: [inst/R_FUNCTION_INVENTORY.md](inst/R_FUNCTION_INVENTORY.md)
 ([exports](inst/R_EXPORTED_AND_DOCUMENTED.md),
-[internal helpers](inst/R_INTERNAL_HELPERS.md); Core helpers in
-[lmebayesCore/inst/R_INTERNAL_HELPERS.md](../lmebayesCore/inst/R_INTERNAL_HELPERS.md)).
+[internal helpers](inst/R_INTERNAL_HELPERS.md)).
 They follow the same broad grouping used in **glmbayes** vignette
 [Chapter A01](https://knygren.r-universe.dev/articles/glmbayes/Chapter-A01.html):
 core formula interfaces, prior helpers, low-level samplers, diagnostics, and
@@ -66,7 +65,7 @@ Set `simulate = FALSE` on `lmerb()` / `glmerb()` for ICM posterior mean/mode onl
 | `Prior_SetupGroup()` | Run `Prior_Setup()` independently on each row block (for `lmbBlock()` / `glmbBlock()`). |
 
 Typical workflow: `model_setup()` → `Prior_Setup_GLMM()` → `pfamily_list(ps)` → `lmerb()` / `glmerb()`.
-(`model_setup`, `Prior_Setup_GLMM`, `pfamily_list`, and their `print` methods are implemented in **lmebayesCore** and re-exported here.)
+(`model_setup`, `Prior_Setup_GLMM`, `pfamily_list`, and their `print` methods are implemented in **glmbayesCore** and re-exported here.)
 
 #### Diagnostics and build utilities
 
@@ -76,7 +75,7 @@ Typical workflow: `model_setup()` → `Prior_Setup_GLMM()` → `pfamily_list(ps)
 
 ### Re-exported functions
 
-Symbols below are implemented in **glmbayes**, **glmbayesCore**, or **lmebayesCore** and
+Symbols below are implemented in **glmbayes** or **glmbayesCore** and
 re-exported so a single `library(lmebayes)` load covers mixed models and the iid GLM tools
 they build on.
 
@@ -106,7 +105,7 @@ Row-block wrappers `lmbBlock()` and `glmbBlock()` call these per block.
 | `model_setup()` | Parse an `lme4`-style formula into design matrices and variance components (single grouping factor). |
 | `Prior_Setup_GLMM()` | Calibrate Block~2 hyperpriors from a reference `lmer` / `glmer` fit. |
 | `rlmerb()` | Matrix-level Gaussian LMM sampler (two-block Gibbs; replicate chains). |
-| `rglmerb()` | Matrix-level GLMM sampler. Known-variance calls use **glmbayesCore**; any `dIndependent_Normal_Gamma()` component uses **lmebayesCore**. |
+| `rglmerb()` | Matrix-level GLMM sampler. Every population component must be `dNormal()`. |
 
 ICM / mode helpers (`lmerb_posterior_mean()`, `glmerb_posterior_mode()`,
 `build_mu_all()`, `normalize_group()`) are **glmbayesCore** internals.
@@ -115,11 +114,10 @@ Known-variance `lmerb()` / `glmerb()` setup calls those helpers through
 known-variance `rglmerb()` run ICM/mode and `build_mu_all` prep internally.
 
 Known-variance engines such as `rLMMNormal_reg()` live in **glmbayesCore**.
-Estimated-variance `rGLMM_reg()` stays in **lmebayesCore**.
 
 After a sampling run, inspect inner Gibbs convergence with `print(fit$sweep_history$main)` or
 `plot_mean_convergence()` / `plot_var_convergence()` (see demos `Ex_16_glmerb_book_banning`,
-`Ex_21_lmerb_ING_BigWordClub`, `Ex_22_glmerb_book_banning_ING`).
+`Ex_24_lmerb_dGamma_BigWordClub`).
 
 See **glmbayes** README sections *Supported families, links, and pfamilies* and *Prior_Setup* for wiring details.
 Internal lme4 design utilities (`get_lme4_components`, `extract_re_hyper_matrices`, …) live in **glmbayesCore**.
@@ -130,7 +128,7 @@ For the full simulation and envelope map, see **glmbayes** vignettes
 
 ### Internal helpers (**lmebayes** `R/` only)
 
-Undocumented `@noRd` symbols defined in **lmebayes** (summary tables, row-block assembly, attach hooks) are in [inst/R_INTERNAL_HELPERS.md](inst/R_INTERNAL_HELPERS.md). Mixed-model sampling glue (`.priors_from_pfamily_list`, lme4 design utilities, two-block staging) lives in **lmebayesCore** — see [lmebayesCore/inst/R_INTERNAL_HELPERS.md](../lmebayesCore/inst/R_INTERNAL_HELPERS.md).
+Undocumented `@noRd` symbols defined in **lmebayes** (summary tables, row-block assembly, attach hooks) are in [inst/R_INTERNAL_HELPERS.md](inst/R_INTERNAL_HELPERS.md). Mixed-model sampling glue (`.priors_from_pfamily_list`, lme4 design utilities, two-block staging) lives in **glmbayesCore**.
 
 ## Installation
 
@@ -197,7 +195,7 @@ the demos listed below.
 
 ## Priors and GLM families
 
-Formula-based iid priors (`Prior_Setup`, `pfamily`, `dNormal`, …) are re-exported from **glmbayesCore**; `glmb()` / `lmb()` are re-exported directly from **glmbayes** (see `R/reexports_glmbayes.R`) and called per block by `lmbBlock()` / `glmbBlock()`. Mixed-model Block~2 setup (`Prior_Setup_GLMM`, `pfamily_list`, `model_setup`) and the matrix sampler `rlmerb()` are implemented in **glmbayesCore** and re-exported here. `rglmerb()` sends known-variance calls to **glmbayesCore** and estimated-variance calls to **lmebayesCore**. **lmebayes** adds row-block priors via `Prior_SetupGroup()` and formula drivers `lmerb()` / `glmerb()`.
+Formula-based iid priors (`Prior_Setup`, `pfamily`, `dNormal`, …) are re-exported from **glmbayesCore**; `glmb()` / `lmb()` are re-exported directly from **glmbayes** (see `R/reexports_glmbayes.R`) and called per block by `lmbBlock()` / `glmbBlock()`. Mixed-model Block~2 setup (`Prior_Setup_GLMM`, `pfamily_list`, `model_setup`) and the matrix samplers `rlmerb()` and `rglmerb()` are implemented in **glmbayesCore** and re-exported here. **lmebayes** adds row-block priors via `Prior_SetupGroup()` and formula drivers `lmerb()` / `glmerb()`. Every mixed-model population component must be `dNormal()`.
 
 See `?Prior_Setup`, `?Prior_Setup_GLMM`, `?pfamily_list`, and **glmbayes** `vignette("Chapter-04", package = "glmbayes")`.
 
@@ -244,32 +242,14 @@ For occasional sampler validation after major algorithm changes, see
     demo("Ex_19_glmerb_book_banning_state_covariates", package = "lmebayes")
     ## State covariates in X_hyper for the intercept RE
 
-    ## Independent Normal–Gamma Block~2 priors (ING; pilot + main sampling)
-
-    demo("Ex_20_lmerb_ING_pilot", package = "lmebayes")
-    ## Gaussian LMM, ING + pilot (small Big Word Club model)
-
-    demo("Ex_21_lmerb_ING_BigWordClub", package = "lmebayes")
-    ## Gaussian LMM, ING + pilot (full Big Word Club; compare Ex_12)
-
-    demo("Ex_22_glmerb_book_banning_ING", package = "lmebayes")
-    ## Binomial GLMM, ING on RE components (compare Ex_16)
-
     demo("Ex_23_lmerb_joint_posterior_mode_four_cases", package = "lmebayes")
-    ## Gaussian LMM: four variance routes at lmerb() (joint mode / ICM; no Gibbs)
+    ## Gaussian LMM: known-variance routes at lmerb() (joint mode / ICM; no Gibbs)
     ##   case 1 -> rLMMNormal_reg_known_vcov
-    ##   case 2 -> rLMMNormal_reg_estimated_vcov
     ##   case 3 -> rLMMindepNormalGamma_reg_known_vcov
-    ##   case 4 -> rLMMindepNormalGamma_reg_estimated_vcov
 
     demo("Ex_24_lmerb_dGamma_BigWordClub", package = "lmebayes")
     ## Gaussian LMM, random sigma^2 (dGamma dispersion_ranef); fixed Block~2 tau^2
     ##   -> rLMMindepNormalGamma_reg_known_vcov (Ex_23 case 3 with Gibbs)
-    ##   TEMP: full-rank schools only (see demo header)
-
-    demo("Ex_25_lmerb_dGamma_ING_BigWordClub", package = "lmebayes")
-    ## Gaussian LMM, random sigma^2 + ING Block~2 (sampled tau^2_k)
-    ##   -> rLMMindepNormalGamma_reg_estimated_vcov (Ex_23 case 4 with Gibbs)
     ##   TEMP: full-rank schools only (see demo header)
 
 
@@ -322,14 +302,13 @@ helpers). Index: [inst/R_FUNCTION_INVENTORY.md](inst/R_FUNCTION_INVENTORY.md).
 - **Sweep-outer sampling and `sweep_history` on every `lmerb()` / `glmerb()` route:**
   All two-block paths should use sweep-outer replication (as `rGLMM_sweep()` /
   `rGLMM_reg_*` do today) so behaviour and RNG structure are consistent across
-  Gaussian, dGamma σ², and ING Block~2 configurations. Every fit with
+  Gaussian and dGamma σ² configurations. Every fit with
   `simulate = TRUE` should store **`$sweep_history`** (pilot and main when a pilot
   runs) for inner-sweep convergence tables and `plot_mean_convergence()` /
   `plot_var_convergence()`. Some
-  routes already do (e.g. ING Block~2, `glmerb()`, dGamma σ² after lmebayesCore
-  passthrough); **Gaussian §1-style fixed-τ² LMM** still uses the v2 C++ batch
-  driver without history — tracked in **lmebayesCore** README *Future plans*.
-- **C++ inner-chain loops and within-block parallel sampling (lmebayesCore):**
+  routes already do (e.g. `glmerb()` and dGamma σ²); **Gaussian §1-style
+  fixed-τ² LMM** still uses the v2 C++ batch driver without history.
+- **C++ inner-chain loops and within-block parallel sampling:**
   Per-sweep replicate chains should move from R batch loops into C++ (`src/*.cpp`).
   Parallel execution should be **within each block, across chains** at sweep `m`:
   **Block~1** (random effects) parallel over chains (**higher priority**);

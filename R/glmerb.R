@@ -34,11 +34,9 @@
 #' must apply the inverse link to the draws rather than to their averages.
 #'
 #' \strong{What the priors decide.}
-#' \code{pfamily_list} carries one component per random-effect coefficient
-#' and declares whether the between-group variance \eqn{\tau^2_k} is known
-#' (\code{dNormal}) or estimated (\code{dIndependent_Normal_Gamma}, under a
-#' Gamma prior on \eqn{1/\tau^2_k} truncated to
-#' \code{[disp_lower, disp_upper]}).  \code{dispersion_ranef} is the
+#' \code{pfamily_list} carries one component per random-effect coefficient.
+#' Every component must be \code{dNormal()}, which holds the between-group
+#' variance \eqn{\tau^2_k} at the supplied value.  \code{dispersion_ranef} is the
 #' residual variance and applies to \code{gaussian()} only; it must be
 #' \code{NULL} for \code{poisson()} and \code{binomial()}, which have no
 #' free dispersion parameter.  Both are normally built from one
@@ -117,7 +115,7 @@
 #'   \code{n_pilot} is instead chosen by
 #'   \code{two_block_optimize_pilot_cost()} in \pkg{glmbayesCore} to minimize total
 #'   inner-sweep cost. Set \code{NULL} to skip the pilot unless \code{tv_tol}
-#'   is set. Ignored for \code{gaussian()} without ING Block~2 components.
+#'   is set. Ignored for \code{gaussian()}.
 #' @param tv_tol Total variation tolerance per stored draw, in (0, 1)
 #'   (default \code{0.01}).  For \code{family = gaussian()} the joint
 #'   posterior is exactly multivariate normal and the number of inner Gibbs
@@ -135,16 +133,12 @@
 #'   \code{\link{rglmerb}}. The value stored on the returned
 #'   object is the weight used: for a non-Gaussian family it is raised above
 #'   this value when \code{lambda*_ridge} at it exceeds \code{rwt_lambda_max},
-#'   up to option \code{glmbayesCore.rwt_max} for a known-variance fit and
-#'   \code{lmebayesCore.rwt_max} for an estimated-variance fit (default
-#'   \code{0.5}). It sets the main-stage sweep count. The likelihood draw is
-#'   unchanged.
+#'   up to option \code{glmbayesCore.rwt_max} (default \code{0.5}). It sets
+#'   the main-stage sweep count. The likelihood draw is unchanged.
 #' @param rwt_lambda_max Cap on \code{lambda*_ridge} in \code{(0, 1)}.
 #'   \code{NULL} (default) reads option \code{glmbayesCore.rwt_lambda_max}
-#'   for a known-variance fit and \code{lmebayesCore.rwt_lambda_max} for an
-#'   estimated-variance fit (default \code{0.99}). Setting the matching
-#'   option to \code{NULL} turns the raise off. A number overrides the option
-#'   for this call.
+#'   (default \code{0.99}). Setting the matching option to \code{NULL}
+#'   turns the raise off. A number overrides the option for this call.
 #'   \code{NA} keeps the supplied \code{rwt}. Ignored for a Gaussian family
 #'   and when \code{simulate = FALSE}.
 #' @param gradient,newton,mc_alpha,mc_target_pct Monte Carlo certificate
@@ -157,8 +151,7 @@
 #'   is the certified a priori bound, which is safe but can be long for
 #'   large models. \code{mc_target_pct} (default \code{0.01}) plans the
 #'   Monte Carlo size; \code{NULL} uses a fixed size. Ignored for
-#'   \code{gaussian()}, for estimated variance components and when
-#'   \code{simulate = FALSE}.
+#'   \code{gaussian()} and when \code{simulate = FALSE}.
 #' @param topup Logical (default \code{TRUE}). With \code{newton = TRUE},
 #'   a non-Gaussian family and \code{dNormal} population priors, the main
 #'   run is followed by the smallest further run, from the same certified
@@ -180,7 +173,7 @@
 #'   \texttt{tv\_tol}} (Nygren 2020, Theorem 3 mean-shift term), floored at
 #'   \code{m_min}.  Set \code{mode_gap_max = NULL} to fall back to the
 #'   Theorem~3 minimum sweep count.  Ignored for
-#'   \code{family = gaussian()} without ING Block~2 components.
+#'   \code{family = gaussian()}.
 #' @param control Optional \code{\link[lme4]{glmerControl}} settings passed to
 #'   the reference \code{\link[lme4]{glmer}} fit. Defaults to \code{NULL}
 #'   (lme4 defaults). When \code{family = gaussian()}, lme4's \code{glmer}
@@ -194,11 +187,9 @@
 #'   \code{family = gaussian()} with fixed \code{dispersion_ranef} (a scalar
 #'   or a named per-group vector) \strong{and} all-\code{dNormal()}
 #'   \code{pfamily_list} components (known variance components) -- see
-#'   \code{\link{lmerb}}'s \code{sim_method} for details. Every other
-#'   \code{glmerb} model (non-Gaussian families, or any
-#'   \code{dIndependent_Normal_Gamma} component, or a sampled variance
-#'   component) only has the two-block Gibbs engine, so both values behave
-#'   identically there.
+#'   \code{\link{lmerb}}'s \code{sim_method} for details. Non-Gaussian
+#'   families and sampled residual dispersion use the two-block Gibbs
+#'   engine, so both values behave identically there.
 #' @return Object of class \code{"glmerb"}: same \code{fixef.*} structure as
 #'   \code{"lmerb"}, including \code{sigma2} and \code{sigma2.mean} for
 #'   \code{family = gaussian()} (see \code{\link{lmerb}}), with additional
@@ -315,6 +306,7 @@ glmerb <- function(
       call. = FALSE
     )
   }
+  .lmebayes_require_dnormal(pfamily_list, "glmerb")
 
   if (length(n) > 1L) n <- length(n)
   n <- as.integer(n[1L])

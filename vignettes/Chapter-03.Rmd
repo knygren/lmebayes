@@ -166,26 +166,6 @@ prior mean vector `mu`, prior covariance `Sigma`, and the dispersion
 `tau^2_k` that governs how tightly group coefficients cluster around
 \(\mathcal{W}_j\gamma\).
 
-## The ING window
-
-When you ask for sampled variance components (Chapter 07),
-`Prior_Setup_GLMM()` also computes a truncation window:
-
-```{r ing-window}
-ps_ing <- Prior_Setup_GLMM(form, data = dat, pop.pwt = 0.01,
-                           pop.dispersion.pwt = 0.2)
-ps_ing$pop.ing_prior
-```
-
-`disp_lower` and `disp_upper` bound the support of each \(\tau^2_k\). They
-are quantiles of the *limiting posterior* for the variance component, not
-of the prior — the reasoning is in `inst/ING_TRUNCATION_WINDOW.md` in the
-package sources. The lower bound matters for more than propriety: the
-sampler evaluates its convergence rate at `disp_lower`, because smaller
-\(\tau^2\) means tighter coupling between blocks and therefore a slower
-chain. A bound computed there is valid across the whole window. See
-`vignette("Chapter-B03", package = "lmebayesCore")`.
-
 # Step 3: `pfamily_list()`
 
 ```{r pfamily}
@@ -193,23 +173,10 @@ pf <- pfamily_list(ps)
 pf
 ```
 
-One `pfamily` object per random-effect coefficient. The prior family
-determines what happens to that coefficient's variance component.
-
-| Family | \(\tau^2_k\) | Chapter |
-|---|---|---|
-| `dNormal` | Fixed at the reference estimate | 01, 04 |
-| `dIndependent_Normal_Gamma` | Sampled, with a Gamma prior on the precision | 07 |
-
-Ask for the second with `ptypes`:
-
-```{r pfamily-ing}
-pf_ing <- pfamily_list(ps_ing, ptypes = "dIndependent_Normal_Gamma")
-class(pf_ing[["Days_c"]])
-```
-
-`ptypes` accepts one value applied to all coefficients, or a named vector
-if you want to sample some variance components and fix others.
+One `pfamily` object per random-effect coefficient. `lmerb()` and
+`glmerb()` require every component to be `dNormal()`, which fixes that
+coefficient's between-group variance \(\tau^2_k\) at the reference
+estimate.
 
 # Overriding a prior by hand
 
@@ -287,7 +254,6 @@ skeptical about effects, and you can see exactly how much skepticism costs.
 # See also
 
 - **Chapter 04** — group-level covariates, where Level 2 stops being `~ 1`.
-- **Chapter 07** — sampling the variance components.
 - `?Prior_Setup_GLMM`, `?pfamily_list`, `?model_setup`
 - `vignette("Chapter-A12", package = "glmbayes")` — the derivations behind
   the Gaussian prior calibration this inherits.

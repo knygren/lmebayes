@@ -118,8 +118,7 @@ pf
 `pfamily_list()` converts the calibration into one prior object per
 random-effect coefficient — here, one for the intercept and one for
 `Days_c`. Both are `dNormal`, meaning the corresponding variance component
-`tau^2_k` is held fixed at the `lmer` estimate. Chapter 07 shows how to
-sample it instead.
+`tau^2_k` is held fixed at the `lmer` estimate.
 
 # Fitting
 

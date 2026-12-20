@@ -43,8 +43,7 @@ Mixed-model setup (`model_setup`, `Prior_Setup_GLMM`, lme4 design utilities,
 |------|----------------|---------|
 | `reexports_glmbayes.R` | **glmbayes** | `lmb()`, `glmb()`, `directional_tail()` |
 | `reexports_glmbayesCore.R` | **glmbayesCore** | `Prior_Setup()`, `Prior_SetupGroup()`, `pfamily_list()` (generic), `dNormal()`, `dNormal_Gamma()`, `dIndependent_Normal_Gamma()`, `dGamma()` |
-| `reexports_lmebayesCore.R` | **glmbayesCore** | `dGamma_list()`, `plot_mean_convergence()`, `plot_var_convergence()`, `model_setup()`, `Prior_Setup_GLMM()`, `rlmerb()` |
-| `reexports_lmebayesCore.R` | **lmebayes** dispatcher | `rglmerb()` sends known-variance calls to **glmbayesCore** and estimated-variance calls to **lmebayesCore** |
+| `reexports_lmebayesCore.R` | **glmbayesCore** | `dGamma_list()`, `plot_mean_convergence()`, `plot_var_convergence()`, `model_setup()`, `Prior_Setup_GLMM()`, `rlmerb()`, `rglmerb()` |
 
 S3 `print.Prior_SetupGroup`, `print.pfamily_list`, `pfamily_list.Prior_SetupGroup`, and `pfamily_list.Prior_Setup_GLMM` register in **glmbayesCore**.
 Method help: `?glmbayesCore::pfamily_list.Prior_Setup_GLMM`.
@@ -118,7 +117,7 @@ lme4 design utilities (`get_lme4_components`, `extract_re_hyper_matrices`, …) 
 ## Gaps (not in **lmebayes** `R/` yet)
 
 Ex. 16 demo logic (proxy \(\hat D_\ell\), variance ratios) is **not** exported from **lmebayes**.
-`plot_mean_convergence()` / `plot_var_convergence()` are re-exported from **lmebayesCore**.
+`plot_mean_convergence()` / `plot_var_convergence()` are re-exported from **glmbayesCore**.
 
 ---
 

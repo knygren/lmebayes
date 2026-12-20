@@ -28,14 +28,13 @@ Description: Provides Bayesian linear and generalized linear mixed-effects
     prior family specifications for Gaussian, Poisson, binomial, and Gamma
     models with log-concave likelihoods. Sampling uses efficient two-block
     Gibbs sampling procedures with parallel chains and theoretically driven
-    stopping rules. Known-variance sampling engines are provided by the
-    'glmbayesCore' package. Estimated-variance engines stay in 'lmebayesCore'.
+    stopping rules.     Known-variance sampling engines are provided by the
+    'glmbayesCore' package. Population variance components are held fixed.
 License: GPL (>= 2)
 URL: https://github.com/knygren/lmebayes
 BugReports: https://github.com/knygren/lmebayes/issues
 Imports:
     glmbayesCore (>= 0.6.0),
-    lmebayesCore,
     glmbayes,
     stats,
     lme4,

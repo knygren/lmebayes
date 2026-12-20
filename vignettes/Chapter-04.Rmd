@@ -244,8 +244,7 @@ Three sections, and each answers a different question.
 
 **Block 2 dispersion** compares each \(\tau^2_k\) against the `lmer`
 reference. All three read `dNormal` in the Prior column and show identical
-percentiles, because they are fixed rather than sampled. Chapter 07 is
-what makes those rows interesting.
+percentiles, because they are fixed rather than sampled.
 
 **Block 2 level-2 fixed effects** is the population table again, with prior
 means and `lmer` reference values alongside, plus `Pr(Prior_tail)`. That
@@ -288,6 +287,5 @@ multivariate normal posterior. What changed is the model, and
 # See also
 
 - **Chapter 05** — every accessor on a fitted object.
-- **Chapter 07** — letting the variance components be sampled.
 - **Chapter 13** — comparing this fit against `lme4` and `glmmTMB`.
 - `?lmerb`, `?model_setup`

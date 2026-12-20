@@ -128,20 +128,17 @@ reaches that ESS. \code{FALSE} returns the \code{n} main-run draws.}
 }
 \value{
 An object of class \code{c("rglmerb", "list")}, as returned by
-the backend sampler.
+\code{\link[glmbayesCore]{rglmerb}}.
 }
 \description{
-Known-variance calls, with every population component \code{dNormal()},
-go to \code{\link[glmbayesCore]{rglmerb}}. A call with any
-\code{dIndependent_Normal_Gamma()} component stays on
-\code{\link[lmebayesCore]{rglmerb}}.
+Draws from the posterior of a Bayesian generalized linear mixed model.
+In \pkg{lmebayes}, every population component must be \code{dNormal()}.
+The call is passed to \code{\link[glmbayesCore]{rglmerb}}.
 }
 \details{
 Known-variance calls read the \code{glmbayesCore.rwt_max} and
-\code{glmbayesCore.rwt_lambda_max} options. Estimated-variance calls
-read the matching \code{lmebayesCore} options.
+\code{glmbayesCore.rwt_lambda_max} options.
 }
 \seealso{
-\code{\link{glmerb}}, \code{\link[glmbayesCore]{rglmerb}},
-\code{\link[lmebayesCore]{rglmerb}}
+\code{\link{glmerb}}, \code{\link[glmbayesCore]{rglmerb}}
 }

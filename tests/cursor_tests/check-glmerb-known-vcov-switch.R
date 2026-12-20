@@ -1,5 +1,5 @@
-## Stage 6: known-variance glmerb() calls glmbayesCore::rglmerb().
-## Estimated-variance glmerb() stays on lmebayesCore.
+## Known-variance glmerb() calls glmbayesCore::rglmerb().
+## Estimated-variance calls are rejected.
 ## Run from the lmebayes package root:
 ##   Rscript tests/cursor_tests/check-glmerb-known-vcov-switch.R
 ##
@@ -12,8 +12,8 @@ stopifnot(grepl(
   paste(deparse(body(rglmerb)), collapse = "\n"),
   fixed = TRUE
 ))
-stopifnot(grepl(
-  "lmebayesCore::rglmerb",
+stopifnot(!grepl(
+  "lmebayesCore",
   paste(deparse(body(rglmerb)), collapse = "\n"),
   fixed = TRUE
 ))
@@ -116,19 +116,19 @@ stopifnot(identical(fit_p$draw_engine, "rGLMM_sweep_cpp"))
 stopifnot(all(is.finite(unlist(fit_p$popef))))
 
 pf_est <- pfamily_list(ps, ptypes = "dIndependent_Normal_Gamma")
-fit_est <- glmerb(
-  form,
-  data = dat,
-  family = gaussian(),
-  pfamily_list = pf_est,
-  dispersion_ranef = ps$group.dispersion,
-  n = 4L,
-  gap_tol = NULL,
-  progbar = FALSE
+rejected_fit <- tryCatch(
+  glmerb(
+    form,
+    data = dat,
+    family = gaussian(),
+    pfamily_list = pf_est,
+    dispersion_ranef = ps$group.dispersion,
+    n = 4L,
+    progbar = FALSE
+  ),
+  error = function(e) e
 )
-stopifnot(inherits(fit_est, "glmerb"))
-stopifnot(isTRUE(fit_est$prior$any_non_normal))
-stopifnot(all(is.finite(unlist(fit_est$popef))))
-stopifnot(inherits(summary(fit_est), "summary.lmerb"))
+stopifnot(inherits(rejected_fit, "error"))
+stopifnot(grepl("dNormal", conditionMessage(rejected_fit), fixed = TRUE))
 
 cat("known-variance glmerb switch checks passed\n")

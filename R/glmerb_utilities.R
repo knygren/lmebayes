@@ -68,3 +68,32 @@
   )
 }
 
+#' Whether every population component is dNormal
+#' @noRd
+.lmebayes_all_dnormal <- function(pfamily_list) {
+  if (!is.list(pfamily_list) || length(pfamily_list) == 0L) {
+    return(FALSE)
+  }
+  types <- vapply(pfamily_list, function(pf) {
+    if (is.list(pf) && !is.null(pf$pfamily)) {
+      as.character(pf$pfamily)[1L]
+    } else {
+      NA_character_
+    }
+  }, character(1))
+  all(!is.na(types) & types == "dNormal")
+}
+
+#' Stop unless every population component is dNormal
+#' @noRd
+.lmebayes_require_dnormal <- function(pfamily_list, fn_name) {
+  if (.lmebayes_all_dnormal(pfamily_list)) {
+    return(invisible(TRUE))
+  }
+  stop(
+    fn_name, "() requires every population component to be dNormal(). ",
+    "Estimated between-group variances are not fitted by lmebayes.",
+    call. = FALSE
+  )
+}
+

@@ -1,6 +1,6 @@
 ## Internal helpers for the `dispformula` argument on lmerb() / glmerb().
 ## `dispformula` gates which `dispersion_ranef` shape (and therefore which
-## lmebayesCore sampler route) is accepted; it does not touch the embedded
+## sampler route) is accepted; it does not touch the embedded
 ## lme4::lmer/glmer reference fit (x$lmer / x$glmer stay unchanged in every
 ## case). When per-group dispersion is requested it additionally fits a
 ## glmmTMB::glmmTMB() diagnostic reference model, stored separately.

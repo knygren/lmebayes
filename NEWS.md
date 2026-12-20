@@ -1,5 +1,11 @@
 # lmebayes (development version)
 
+* **Known between-group variances only.** `lmerb()`, `glmerb()`,
+  `rlmerb()`, and `rglmerb()` require every population component to be
+  `dNormal()`. Estimated-variance demos, tests, and the Chapter 07
+  vignette are kept in `legacy_code/estimated_variance/`. **lmebayes** no
+  longer imports **lmebayesCore**.
+
 * **Dropped re-export of `plot_sweep_history_diag()`.** Re-export
   `plot_mean_convergence()` / `plot_var_convergence()` from **lmebayesCore**
   instead; demos updated.

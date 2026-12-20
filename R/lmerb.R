@@ -37,16 +37,13 @@
 #'
 #' ## What the priors decide
 #'
-#' The two prior arguments are where you declare which variances are known
-#' and which are estimated, and that choice determines what comes back.
+#' The two prior arguments declare the between-group variances and the
+#' residual variance.
 #'
 #' \describe{
 #'   \item{\code{pfamily_list}}{One component per random-effect coefficient.
-#'     A \code{dNormal} component fixes the between-group variance
-#'     \eqn{\tau^2_k} at the supplied value; a
-#'     \code{dIndependent_Normal_Gamma} component estimates it, under a
-#'     Gamma prior on \eqn{1/\tau^2_k} truncated to
-#'     \code{[disp_lower, disp_upper]}.}
+#'     Every component must be \code{dNormal()}, which fixes the
+#'     between-group variance \eqn{\tau^2_k} at the supplied value.}
 #'   \item{\code{dispersion_ranef}}{The residual variance \eqn{\sigma^2}:
 #'     a fixed scalar, a pooled \code{dGamma()} prior to estimate one
 #'     common value, a \code{dGamma_list()} to estimate a separate
@@ -109,23 +106,10 @@
 #'   \code{\link[glmbayesCore]{pfamily}} objects, one per random-effect
 #'   coefficient (names must match the random-effect coefficient names, any
 #'   order).  Supplies the Block~2 hyperpriors (\code{mu}, \code{Sigma}) and
-#'   the Block~1 random-effect variances \eqn{\tau^2_k}.  \code{dNormal}
-#'   components treat \eqn{\tau^2_k} (the pfamily \code{dispersion}) as
-#'   known and make conjugate \eqn{\gamma_k} draws.
-#'   \code{dIndependent_Normal_Gamma} components place a Gamma prior on the
-#'   Block~2 precision \eqn{1/\tau^2_k}: Block~2 then makes a joint
-#'   \eqn{(\gamma_k, \tau^2_k)} draw via the likelihood-subgradient envelope
-#'   sampler (\code{\link[glmbayesCore]{rindepNormalGamma_reg}}), and the
-#'   sampled \eqn{\tau^2_k} feeds back into the Block~1 prior precision.
-#'   ING components must supply both truncation bounds: each
-#'   \eqn{\tau^2_k} draw is hard-truncated to
-#'   \code{[disp_lower, disp_upper]}, fixed across all inner Gibbs sweeps,
-#'   with \code{disp_lower} doubling as the conservative \eqn{\tau^2_k}
-#'   plug-in for the eigenvalue / TV calibration (smaller \eqn{\tau^2}
-#'   increases the contraction rate \eqn{\lambda^*}, so the bound holds
-#'   for every dispersion in the truncated support).  They must also
-#'   satisfy the prior-vs-data guard \eqn{n_{\mathrm{prior}} \le J}
-#'   (\code{pwt_dispersion} \eqn{\le 0.5}).  Typically built with
+#'   the Block~1 random-effect variances \eqn{\tau^2_k}.  Every component
+#'   must be \code{dNormal()}: \eqn{\tau^2_k} (the pfamily
+#'   \code{dispersion}) is treated as known and Block~2 makes conjugate
+#'   \eqn{\gamma_k} draws.  Typically built with
 #'   \code{\link[glmbayesCore:pfamily_list.Prior_Setup_GLMM]{pfamily_list}} from a
 #'   \code{\link{Prior_Setup_GLMM}} object.
 #' @param dispersion_ranef Observation-level measurement dispersion
@@ -170,16 +154,10 @@
 #'   see Details).  To certify the whole \code{n}-draw sample at level
 #'   \eqn{\alpha} pass \code{tv_tol = alpha / n}; the cost grows only
 #'   logarithmically in \code{1/tv_tol}.
-#' @param gap_tol Legacy mode--mean gap tolerance for the pilot stage when
-#'   any Block~2 component uses \code{dIndependent_Normal_Gamma} and
-#'   \code{tv_tol} is \code{NULL}.  When \code{tv_tol} is set (default),
-#'   the pilot chain count is chosen by cost optimization instead.  Set
-#'   \code{NULL} to skip the pilot unless \code{tv_tol} is set.  Ignored for
-#'   all-\code{dNormal} models.
-#' @param mode_gap_max Maximum per-coordinate mode--mean gap (in posterior
-#'   standard deviation units) used to calibrate pilot inner sweeps when ING
-#'   Block~2 components run a pilot stage (default \code{1.0}).  Ignored for
-#'   all-\code{dNormal} models.
+#' @param gap_tol Legacy mode--mean gap tolerance. Ignored when every
+#'   population component is \code{dNormal()}.
+#' @param mode_gap_max Pilot inner-sweep calibration. Ignored when every
+#'   population component is \code{dNormal()}.
 #' @param REML Logical; passed to \code{\link{model_setup}}.
 #' @param control \code{\link[lme4]{lmerControl}} settings; passed to \code{model_setup}.
 #' @param start Optional starting values; passed to \code{model_setup}.
@@ -200,13 +178,8 @@
 #' @param fixef Optional named list of hyper-parameter vectors (Block 2 state).
 #'   When \code{NULL} (default), iter-0 means are taken from the
 #'   \code{pfamily_list} prior means.
-#' @param diag_sweeps Temporary diagnostic flag (ING models with pilot).
-#'   Non-\code{dNormal} sampling already runs via
-#'   \code{lmebayesCore::run_sweep_outer_chains_v6()} (R sweep-outer;
-#'   pilot then main).  When \code{TRUE}, each stage auto-prints one combined
-#'   Block~2 chain-mean table when that stage finishes (same layout as
-#'   \code{print()} on \code{$sweep_history}).  \code{sweep_history} is
-#'   collected regardless.  Default \code{FALSE}.
+#' @param diag_sweeps Diagnostic flag passed to \code{\link{rlmerb}}.
+#'   Default \code{FALSE}.
 #' @param progbar Logical. Show text progress bars during sampling (passed to
 #'   \code{\link{rlmerb}}). Default \code{NULL}: \code{FALSE} when
 #'   \code{diag_sweeps = TRUE}, otherwise \code{TRUE}.
@@ -218,9 +191,7 @@
 #'   multivariate normal, and \code{"DEFAULT"} draws directly, iid, from that
 #'   closed form (no Gibbs sweeps, no burn-in, no autocorrelation between
 #'   draws); \code{"TWO_BLOCK_GIBBS"} forces the two-block Gibbs sampler
-#'   described above instead. Every other model (any
-#'   \code{dIndependent_Normal_Gamma} component, or a sampled/estimated
-#'   variance component, or per-group residual dispersion) only has the
+#'   described above instead. Per-group residual dispersion uses the
 #'   two-block Gibbs engine, so both values behave identically there.
 #'   Pooled \code{dGamma()} residual dispersion with known between-group
 #'   variances uses the independent marginal sampler. See
@@ -285,10 +256,9 @@
 #'       Average over \code{draw} within each group for posterior
 #'       means (see Examples).  \code{NULL} when \code{simulate = FALSE}.}
 #'     \item{\code{popef.dispersion}}{\eqn{n \times p_{\mathrm{re}}} matrix of
-#'       the between-group variances \eqn{\tau^2_k} at each stored draw:
-#'       sampled values for \code{dIndependent_Normal_Gamma} components,
-#'       constant columns for \code{dNormal} components, where the value was
-#'       treated as known.  \code{NULL} when \code{simulate = FALSE}.}
+#'       the between-group variances \eqn{\tau^2_k} at each stored draw.
+#'       Each column is constant at the known \code{dNormal} value.
+#'       \code{NULL} when \code{simulate = FALSE}.}
 #'     \item{\code{popef.dispersion.mean}}{Named vector of posterior means of
 #'       \eqn{\tau^2_k} (\code{colMeans(fixef.dispersion)}).  \code{NULL} when
 #'       \code{simulate = FALSE}.}
@@ -307,16 +277,12 @@
 #'     \item{\code{fixef.iters}}{\eqn{n \times p_{\mathrm{re}}} matrix of the
 #'       total number of Block~2 candidates generated per stored draw,
 #'       summed over the \code{m_convergence} inner sweeps.
-#'       \code{dIndependent_Normal_Gamma} components count envelope
-#'       accept-reject candidates until acceptance (as \code{iters} in
-#'       \pkg{glmbayes} samplers); \code{dNormal} components count exactly
-#'       one conjugate draw per sweep.  \code{NULL} when
-#'       \code{simulate = FALSE}.}
+#'       \code{dNormal} components count exactly one conjugate draw per
+#'       sweep.  \code{NULL} when \code{simulate = FALSE}.}
 #'     \item{\code{fixef.iters.mean}}{Named vector of average candidates per
 #'       accepted Block~2 draw
 #'       (\code{colMeans(fixef.iters)/m_convergence}; equals 1 for
-#'       \code{dNormal} components, and approximately the reciprocal
-#'       acceptance rate of the ING envelope sampler otherwise).
+#'       \code{dNormal} components).
 #'       \code{NULL} when \code{simulate = FALSE}.}
 #'     \item{\code{fixef.mu}}{Numeric matrix \code{p_re x J} of Block 1 prior
 #'       means at the final Gibbs state (from
@@ -335,7 +301,7 @@
 #' @example inst/examples/Ex_lmerb.R
 #' @seealso \code{\link{Prior_Setup_GLMM}}, \code{\link{model_setup}},
 #'   \code{build_mu_all()} and \code{lmerb_posterior_mean()} in \pkg{glmbayesCore},
-#'   \code{\link[lmebayesCore]{two_block_rNormal_reg}},
+#'   \code{\link[glmbayesCore]{rLMMNormal_reg}},
 #'   \code{\link[glmbayesCore]{rNormal_reg_group}},
 #'   \code{\link{lmb}}, \code{\link{glmb}}
 #' @param digits Number of significant digits to use when printing.
@@ -383,6 +349,7 @@ lmerb <- function(
       call. = FALSE
     )
   }
+  .lmebayes_require_dnormal(pfamily_list, "lmerb")
   if (missing(dispersion_ranef)) {
     stop(
       "'dispersion_ranef' is required for lmerb(). Typically ",

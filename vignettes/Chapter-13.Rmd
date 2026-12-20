@@ -129,12 +129,9 @@ centered parameterization (Chapter 02).
 knitr::kable(ch13$varcomp, digits = 4)
 ```
 
-`lmer()` gives one number per component. In Chapter 07 those same
-components got full posteriors, with credible intervals that were
-noticeably wide — 18 subjects is little information about how subjects
-vary. A REML point estimate does not carry that uncertainty forward into
-the fixed-effect standard errors; the Bayesian fit does, which is the main
-practical reason to prefer it here.
+`lmer()` gives one number per component. `lmerb()` holds those same
+between-group variances fixed at the prior values, so the comparison here
+is about the coefficient draws rather than a posterior for \(\tau^2_k\).
 
 # Choosing
 
@@ -190,6 +187,5 @@ is a required argument, not an option (Chapter 03).
 # See also
 
 - **Chapter 02** — why the restrictions exist.
-- **Chapter 07** — variance components with real uncertainty.
 - `vignette("Chapter-B02", package = "lmebayesCore")` — the convergence
   theory behind the certified-draw claim.
