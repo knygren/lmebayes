@@ -12,7 +12,8 @@
 #' \code{n} is the smallest number of further draws for which the ESS of the
 #' ridge importance weights of the pooled draws reaches \code{target_ess}
 #' with probability at least \code{prob}; see
-#' \code{\link[lmebayesCore]{rglmerb_topup}}.
+#' \code{rglmerb_topup()} in \pkg{glmbayesCore} for a known-variance fit and
+#' in \pkg{lmebayesCore} for an estimated-variance fit.
 #'
 #' @param fit A \code{glmerb} fit with ridge importance weights (a
 #'   non-Gaussian family with \code{dNormal} population priors).
@@ -40,13 +41,23 @@ glmerb_topup <- function(fit, n = NULL, target_ess = NULL, prob = 0.95,
   if (!inherits(fit, "glmerb")) {
     stop("'fit' must be a glmerb fit.", call. = FALSE)
   }
-  n <- lmebayesCore:::.lmebayes_topup_n(fit, n, target_ess, prob)
+  known <- !isTRUE(fit$prior$any_non_normal)
+  n <- if (known) {
+    glmbayesCore:::.lmebayes_topup_n(fit, n, target_ess, prob)
+  } else {
+    lmebayesCore:::.lmebayes_topup_n(fit, n, target_ess, prob)
+  }
   if (n == 0L) {
     message(sprintf("'fit' already reaches an ESS of %g; no top-up drawn.",
                     target_ess))
     return(invisible(NULL))
   }
-  sampler <- lmebayesCore:::.lmebayes_rglmerb_topup_run(
+  topup_run <- if (known) {
+    glmbayesCore:::.lmebayes_rglmerb_topup_run
+  } else {
+    lmebayesCore:::.lmebayes_rglmerb_topup_run
+  }
+  sampler <- topup_run(
     fit, n,
     design  = fit$model_setup,
     cl      = cl,

@@ -199,7 +199,7 @@ the demos listed below.
 
 ## Priors and GLM families
 
-Formula-based iid priors (`Prior_Setup`, `pfamily`, `dNormal`, …) are re-exported from **glmbayesCore**; `glmb()` / `lmb()` are re-exported directly from **glmbayes** (see `R/reexports_glmbayes.R`) and called per block by `lmbBlock()` / `glmbBlock()`. Mixed-model Block~2 setup (`Prior_Setup_GLMM`, `pfamily_list`, `model_setup`) and matrix samplers (`rlmerb`, `rglmerb`) are implemented in **lmebayesCore** and re-exported here. **lmebayes** adds row-block priors via `Prior_SetupGroup()` and formula drivers `lmerb()` / `glmerb()`.
+Formula-based iid priors (`Prior_Setup`, `pfamily`, `dNormal`, …) are re-exported from **glmbayesCore**; `glmb()` / `lmb()` are re-exported directly from **glmbayes** (see `R/reexports_glmbayes.R`) and called per block by `lmbBlock()` / `glmbBlock()`. Mixed-model Block~2 setup (`Prior_Setup_GLMM`, `pfamily_list`, `model_setup`) and the matrix sampler `rlmerb()` are implemented in **glmbayesCore** and re-exported here. `rglmerb()` sends known-variance calls to **glmbayesCore** and estimated-variance calls to **lmebayesCore**. **lmebayes** adds row-block priors via `Prior_SetupGroup()` and formula drivers `lmerb()` / `glmerb()`.
 
 See `?Prior_Setup`, `?Prior_Setup_GLMM`, `?pfamily_list`, and **glmbayes** `vignette("Chapter-04", package = "glmbayes")`.
 

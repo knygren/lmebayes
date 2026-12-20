@@ -158,16 +158,20 @@ that hypothetical multivariate normal approximation -- a lower bound
 for the true (non-normal) posterior, not a guarantee.}
 
 \item{rwt}{Ridge weight in \code{(0, 1]}, default \code{0.01}. Passed to
-\code{\link[lmebayesCore]{rglmerb}}. The value stored on the returned
+\code{\link{rglmerb}}. The value stored on the returned
 object is the weight used: for a non-Gaussian family it is raised above
 this value when \code{lambda*_ridge} at it exceeds \code{rwt_lambda_max},
-up to option \code{lmebayesCore.rwt_max} (default \code{0.5}). It sets
-the main-stage sweep count. The likelihood draw is unchanged.}
+up to option \code{glmbayesCore.rwt_max} for a known-variance fit and
+\code{lmebayesCore.rwt_max} for an estimated-variance fit (default
+\code{0.5}). It sets the main-stage sweep count. The likelihood draw is
+unchanged.}
 
 \item{rwt_lambda_max}{Cap on \code{lambda*_ridge} in \code{(0, 1)}.
-\code{NULL} (default) reads option \code{lmebayesCore.rwt_lambda_max}
-(default \code{0.99}; \code{options(lmebayesCore.rwt_lambda_max = NULL)}
-turns the raise off). A number overrides the option for this call.
+\code{NULL} (default) reads option \code{glmbayesCore.rwt_lambda_max}
+for a known-variance fit and \code{lmebayesCore.rwt_lambda_max} for an
+estimated-variance fit (default \code{0.99}). Setting the matching
+option to \code{NULL} turns the raise off. A number overrides the option
+for this call.
 \code{NA} keeps the supplied \code{rwt}. Ignored for a Gaussian family
 and when \code{simulate = FALSE}.}
 
@@ -224,7 +228,7 @@ identically there.}
 
 \item{gradient, newton, mc_alpha, mc_target_pct}{Monte Carlo certificate
 for the non-Gaussian main-stage sweep count, passed to
-\code{\link[lmebayesCore]{rglmerb}}. \code{gradient = TRUE} runs the
+\code{\link{rglmerb}}. \code{gradient = TRUE} runs the
 possibly shorter count certified as \code{TV <= tv_tol} with
 confidence \code{1 - mc_alpha}; \code{newton = TRUE} (the default)
 implies it and first takes one Newton step from the joint posterior
@@ -284,7 +288,7 @@ the ridged draws to the \code{rwt = 0} posterior, one per draw, with
 the gap \code{h}, raw and normalized weights, Pareto-smoothed
 \code{psis_log_weights} and the \code{tv}, \code{ess} and \code{k_hat}
 diagnostics; \code{NULL} when no ridge term is used; see
-\code{\link[lmebayesCore]{rglmerb}}), \code{gradient}, \code{newton},
+\code{\link{rglmerb}}), \code{gradient}, \code{newton},
 \code{mc_alpha} and \code{mc_target_pct} (the Monte Carlo certificate
 arguments as used; \code{gradient} is \code{TRUE} when \code{newton}
 is). When a top-up ran (see \code{topup}), the draws, means,
