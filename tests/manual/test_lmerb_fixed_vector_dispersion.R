@@ -25,8 +25,8 @@ form <- Reaction ~ Days + (Days || Subject)
 grp_levels <- levels(dat$Subject)
 J <- length(grp_levels)
 
-ps <- Prior_Setup_GLMM(form, data = dat, pwt = 0.01)
-pooled_sigma2 <- as.numeric(ps$dispersion_ranef)
+ps <- Prior_Setup_GLMM(form, data = dat, pop.pwt = 0.01)
+pooled_sigma2 <- as.numeric(ps$group.dispersion)
 
 set.seed(42L)
 disp_vec <- stats::setNames(
@@ -150,8 +150,8 @@ cat("\n=== 4. Sanity check: Block~2 fixef posterior mean vs lmer() reference ===
 lmer_fit <- lme4::lmer(form, data = dat, REML = TRUE)
 lmer_fe  <- lme4::fixef(lmer_fit)
 
-post_mean_intercept <- mean(fit$fixef.means[["(Intercept)"]])
-post_mean_days       <- mean(fit$fixef.means[["Days"]])
+post_mean_intercept <- mean(fit$popef.means[["(Intercept)"]])
+post_mean_days       <- mean(fit$popef.means[["Days"]])
 
 cat(sprintf(
   paste0(
