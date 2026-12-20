@@ -79,7 +79,7 @@ summary.lmerb <- function(object, groups = NULL, digits = max(3L, getOption("dig
 summary.glmerb <- function(object, groups = NULL,
                            digits = max(3L, getOption("digits") - 3L),
                            ridge_weights = c("psis", "raw", "none"), ...) {
-  rw <- lmebayesCore:::.lmebayes_resolve_ridge_weights(object, ridge_weights)
+  rw <- glmbayesCore:::.lmebayes_resolve_ridge_weights(object, ridge_weights)
   .lmerb_summary_build(object, groups = groups, w = rw$w,
                        weighting = rw$weighting)
 }
@@ -664,7 +664,7 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
   re_names  <- object$model_setup$groupef.names
   mer_label <- if (inherits(object, "glmerb")) "glmer" else "lmer"
   mer_vc    <- tryCatch(
-    lmebayesCore:::.lmebayes_extract_reference_variance_components(
+    glmbayesCore:::.lmebayes_extract_reference_variance_components(
       .lmerb_reference_fit(object),
       groupef.names = re_names,
       group_name    = object$model_setup$group_name
@@ -759,7 +759,7 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
   ## envelope; used to back out the implied per-group effective prior sample
   ## size n_prior under the Prior_Setup() default k = 1 calibration
   ## (shape_ING = (n_prior + k + p)/2), i.e. the same convention used by
-  ## lmebayesCore:::.ing_n_prior_from_shape().
+  ## glmbayesCore:::.ing_n_prior_from_shape().
   p_re <- length(object$model_setup$groupef.names)
   n_data_group <- table(object$model_setup$group)
 
@@ -1018,7 +1018,7 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
   mer_label  <- if (inherits(object, "glmerb")) "glmer" else "lmer"
   pooled_fit <- if (inherits(object, "glmerb")) object$glmer else object$lmer
   mer_vc    <- tryCatch(
-    lmebayesCore:::extract_mer_variance_components(
+    glmbayesCore:::extract_mer_variance_components(
       pooled_fit,
       groupef.names = re_names
     ),

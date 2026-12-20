@@ -27,15 +27,15 @@
 #' @seealso \code{\link{glmerb}}, \code{\link{glmerb_topup}}
 #' @export
 glmerb_combine <- function(...) {
-  fits <- lmebayesCore:::.lmebayes_combine_args(...)
-  lmebayesCore:::.lmebayes_combine_check(fits, "model_setup", "glmerb")
-  out <- lmebayesCore:::.lmebayes_combine_draws(fits)
+  fits <- glmbayesCore:::.lmebayes_combine_args(...)
+  glmbayesCore:::.lmebayes_combine_check(fits, "model_setup", "glmerb")
+  out <- glmbayesCore:::.lmebayes_combine_draws(fits)
   N <- nrow(as.matrix(out$popef[[1L]]))
   if (!is.null(out$call) && !is.null(out$call$n)) {
     out$call$n <- N
   }
   if (!is.null(out$DIC)) {
-    rw <- lmebayesCore:::.lmebayes_resolve_ridge_weights(out, "psis")
+    rw <- glmbayesCore:::.lmebayes_resolve_ridge_weights(out, "psis")
     dic <- .glmerb_dic(out, w = rw$w)
     if (!is.null(dic)) {
       out[names(dic)] <- dic

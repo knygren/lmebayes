@@ -47,10 +47,10 @@
   }
 
   coef_raw <- as.data.frame(
-    lmebayesCore:::.lmebayes_reference_coef(mer_fit)[[grp_col]][, re_names, drop = FALSE]
+    glmbayesCore:::.lmebayes_reference_coef(mer_fit)[[grp_col]][, re_names, drop = FALSE]
   )
   grp_levs <- rownames(coef_raw)
-  fe_mer   <- lmebayesCore:::.lmebayes_reference_fixef(mer_fit)
+  fe_mer   <- glmbayesCore:::.lmebayes_reference_fixef(mer_fit)
   anchor   <- .mer_coef_anchor(re_names, fe_mer, .lmerb_popef_mode(fit))
 
   mer_full <- matrix(
@@ -165,7 +165,7 @@ print_mer_bayes_re_compare <- function(
 
   mer_full <- .mer_re_reference_full(fit)
   mer_fit  <- .lmerb_reference_fit(fit)
-  fe_mer   <- lmebayesCore:::.lmebayes_reference_fixef(mer_fit)
+  fe_mer   <- glmbayesCore:::.lmebayes_reference_fixef(mer_fit)
   anchor   <- .mer_coef_anchor(re_names, fe_mer, .lmerb_popef_mode(fit))
   grp_levs <- rownames(mer_full)
 
@@ -212,7 +212,7 @@ print_mer_bayes_re_compare <- function(
     }
   } else {
     coef_raw_df <- as.data.frame(
-      lmebayesCore:::.lmebayes_reference_coef(mer_fit)[[grp_col]][, re_names, drop = FALSE]
+      glmbayesCore:::.lmebayes_reference_coef(mer_fit)[[grp_col]][, re_names, drop = FALSE]
     )
     mu_mat      <- .lmerb_popef_mu(fit)
 
@@ -766,7 +766,7 @@ BLOCK2_FIXEF_SE_ING <- list(
   re_names <- fit$model_setup$groupef.names
   grp_col  <- fit$model_setup$group_name
   grp_levs <- rownames(
-    lmebayesCore:::.lmebayes_reference_coef(.lmerb_reference_fit(fit))[[grp_col]]
+    glmbayesCore:::.lmebayes_reference_coef(.lmerb_reference_fit(fit))[[grp_col]]
   )
   J        <- length(grp_levs)
   icm_b    <- .lmerb_groupef_mode(fit)
@@ -853,7 +853,7 @@ BLOCK2_FIXEF_SE_ING <- list(
   re_names <- fit$model_setup$groupef.names
   grp_col  <- fit$model_setup$group_name
   grp_levs <- rownames(
-    lmebayesCore:::.lmebayes_reference_coef(.lmerb_reference_fit(fit))[[grp_col]]
+    glmbayesCore:::.lmebayes_reference_coef(.lmerb_reference_fit(fit))[[grp_col]]
   )
   J        <- length(grp_levs)
   icm_b    <- .lmerb_groupef_mode(fit)

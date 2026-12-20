@@ -115,7 +115,7 @@
 #'   \code{ceiling((qnorm(0.975) / gap_tol)^2)} (default \code{gap_tol = 0.0196}
 #'   gives \code{n_pilot = 10000}). When \code{tv_tol} is set (default),
 #'   \code{n_pilot} is instead chosen by
-#'   \code{\link[lmebayesCore]{two_block_optimize_pilot_cost}} to minimize total
+#'   \code{two_block_optimize_pilot_cost()} in \pkg{glmbayesCore} to minimize total
 #'   inner-sweep cost. Set \code{NULL} to skip the pilot unless \code{tv_tol}
 #'   is set. Ignored for \code{gaussian()} without ING Block~2 components.
 #' @param tv_tol Total variation tolerance per stored draw, in (0, 1)
@@ -126,8 +126,8 @@
 #'   calibration is applied to the \emph{local-Gaussian approximation of the
 #'   posterior at its mode}: per-observation likelihood precisions are
 #'   evaluated at the ICM posterior mode
-#'   (\code{two_block_mode_weights()} in \pkg{lmebayesCore}) and fed to
-#'   \code{\link[lmebayesCore]{two_block_rate_from_pfamily_list}}.  The derived sweep count is
+#'   (\code{two_block_mode_weights()} in \pkg{glmbayesCore}) and fed to
+#'   \code{\link[glmbayesCore]{two_block_rate_from_pfamily_list}}.  The derived sweep count is
 #'   then the \emph{minimum} number of iterations required to converge to
 #'   that hypothetical multivariate normal approximation -- a lower bound
 #'   for the true (non-normal) posterior, not a guarantee.
@@ -253,7 +253,7 @@
 #' Jones, G. L. and Hobert, J. P. (2001). Honest exploration of intractable
 #' probability distributions via Markov chain Monte Carlo.
 #' \emph{Statistical Science} \bold{16}, 312--334.
-#' @seealso \code{\link{lmerb}}, \code{\link[lmebayesCore]{glmerb_posterior_mode}},
+#' @seealso \code{\link{lmerb}}, \code{glmerb_posterior_mode()} in \pkg{glmbayesCore},
 #'   \code{\link{glmb}}; \code{\link[utils]{demo}} for the full sampling workflow
 #'   (\code{demo("Ex_14_glmerb_airbnb_small", package = "lmebayes")}).
 #' @param digits Number of significant digits to use when printing.
@@ -332,7 +332,7 @@ glmerb <- function(
       !is.finite(tv_tol) || tv_tol <= 0 || tv_tol >= 1) {
     stop("'tv_tol' must be a single value in (0, 1).", call. = FALSE)
   }
-  sim_method <- lmebayesCore:::.rLMM_validate_sim_method(sim_method, fn_name = "glmerb")
+  sim_method <- glmbayesCore:::.rLMM_validate_sim_method(sim_method, fn_name = "glmerb")
   setup_args <- list(
     formula = formula,
     data = data,
@@ -347,10 +347,10 @@ glmerb <- function(
 
   ## Dispersion mode only (for dispformula / glmmTMB). Full prior unpacking
   ## lives inside rglmerb().
-  gd <- lmebayesCore:::.lmebayes_dispprior_list_as_group_dispersion(
+  gd <- glmbayesCore:::.lmebayes_dispprior_list_as_group_dispersion(
     dispersion_ranef
   )
-  disp_mode <- lmebayesCore:::.lmebayes_resolve_group_dispersion(
+  disp_mode <- glmbayesCore:::.lmebayes_resolve_group_dispersion(
     group.dispersion = gd,
     family           = family,
     design           = design,
@@ -364,7 +364,7 @@ glmerb <- function(
     disp_mode   = disp_mode
   )
 
-  mer_optional_args <- lmebayesCore:::.lmebayes_mer_optional_args(
+  mer_optional_args <- glmbayesCore:::.lmebayes_mer_optional_args(
     start = start,
     subset = subset,
     weights = weights,
@@ -521,7 +521,7 @@ glmerb <- function(
     out$tau2.mode <- sampler$tau2.mode
     out$group.dispersion.mode <- sampler$group.dispersion.mode
   }
-  rw  <- lmebayesCore:::.lmebayes_resolve_ridge_weights(out, "psis")
+  rw  <- glmbayesCore:::.lmebayes_resolve_ridge_weights(out, "psis")
   dic <- .glmerb_dic(out, w = rw$w)
   if (!is.null(dic)) {
     out[names(dic)] <- dic

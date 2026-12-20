@@ -5,7 +5,7 @@
 ![License: GPL-3](https://img.shields.io/badge/license-GPL--3-blue.svg)
 
 **lmebayes** provides near-independent posterior samples for Bayesian linear and generalized linear
-**mixed-effects** models via **two-block Gibbs sampling** (sampling engines in **lmebayesCore**).
+**mixed-effects** models via **two-block Gibbs sampling** (known-variance engines in **glmbayesCore**; estimated-variance engines in **lmebayesCore**).
 Its primary interfaces, `lmerb()` and `glmerb()`, are Bayesian analogues of **lme4** `lmer()` and
 `glmer()`, supporting Gaussian, Poisson, binomial, and Gamma response families under log-concave
 likelihoods. Row-block BY-style fits use `lmbBlock()` and `glmbBlock()`; matrix-level block samplers
@@ -14,14 +14,13 @@ include `rNormal_reg_group()` and `rNormalGLM_reg_group()`.
 Priors, `pfamily` objects, and iid GLM sampling within blocks come from **glmbayes** /
 **glmbayesCore** (re-exported here; `Prior_Setup`, `pfamily` constructors, and default
 calibration come from **glmbayesCore** specifically).
-Mixed-model setup, Block~2 priors, matrix samplers, and sweep-history diagnostics come from
-**lmebayesCore** (also re-exported here).
+Mixed-model setup, Block~2 priors, `rlmerb()`, and sweep-history diagnostics come from
+**glmbayesCore** (also re-exported here). Known-variance `rglmerb()` calls go to **glmbayesCore**; estimated-variance calls stay in **lmebayesCore**.
 Mixed-model methodology and background vignettes are in **glmbayes** (Chapters 17 and 18 for LMMs and
 GLMMs). **lmebayes** does not ship vignettes yet; use function help, this README, and the package
 demos. For Gaussian models, inner Gibbs sweep counts can be calibrated from a total-variation
 tolerance (`tv_tol`); non-Gaussian GLMMs may run a pilot stage when `gap_tol` is set (see `?glmerb`).
-Non-Gaussian **`glmerb()`** / **`rglmerb()`** use **`lmebayesCore::rGLMM_reg()`** (sweep-outer
-driver) only; legacy **`rglmerb_v5()`** / C++ short-chain code has been removed (see [NEWS.md](NEWS.md)).
+Known-variance non-Gaussian **`glmerb()`** / **`rglmerb()`** use the **glmbayesCore** GLMM sweep. Estimated-variance calls still use **`lmebayesCore::rGLMM_reg()`**. Legacy **`rglmerb_v5()`** / C++ short-chain code has been removed (see [NEWS.md](NEWS.md)).
 
 This repository is **0.1.0** in development.
 The [GitHub](https://github.com/knygren/lmebayes) repository holds the source;
@@ -98,33 +97,32 @@ Row-block wrappers `lmbBlock()` and `glmbBlock()` call these per block.
 | `Prior_Setup()` | Default prior calibration for a GLM/LM formula (Zellner-style `mu`, `Sigma`, dispersion, conjugate components). |
 | `dNormal()`, `dNormal_Gamma()`, `dIndependent_Normal_Gamma()`, `dGamma()` | `pfamily` constructors passed to `lmb()`, `glmb()`, and block samplers. |
 
-#### From **lmebayesCore** — mixed-model setup and matrix samplers
+#### From **glmbayesCore** — mixed-model setup and known-variance samplers
 
 | Function | Role |
 |----------|------|
-| `pfamily_list()` | Generic plus `Prior_Setup_GLMM` method (`?lmebayesCore::pfamily_list.Prior_Setup_GLMM`): build Block~2 `pfamily` objects from `Prior_Setup_GLMM()`. |
+| `pfamily_list()` | Generic plus `Prior_Setup_GLMM` method (`?glmbayesCore::pfamily_list.Prior_Setup_GLMM`): build Block~2 `pfamily` objects from `Prior_Setup_GLMM()`. |
 | `plot_mean_convergence()`, `plot_var_convergence()` | Claim 1 / Claim 3 sweep-history diagnostics (e.g. on `fit$sweep_history$main`). |
 | `model_setup()` | Parse an `lme4`-style formula into design matrices and variance components (single grouping factor). |
 | `Prior_Setup_GLMM()` | Calibrate Block~2 hyperpriors from a reference `lmer` / `glmer` fit. |
 | `rlmerb()` | Matrix-level Gaussian LMM sampler (two-block Gibbs; replicate chains). |
-| `rglmerb()` | Matrix-level GLMM sampler: Gaussian → `rLMMNormal_reg()` / ING; other families → `rGLMM_reg()` sweep-outer. |
+| `rglmerb()` | Matrix-level GLMM sampler. Known-variance calls use **glmbayesCore**; any `dIndependent_Normal_Gamma()` component uses **lmebayesCore**. |
 
 ICM / mode helpers (`lmerb_posterior_mean()`, `glmerb_posterior_mode()`,
-`build_mu_all()`, `normalize_group()`) are documented Core internals,
-called via `lmebayesCore:::` from `lmerb()` / `glmerb()` / `lmbBlock`
-paths (or inside exported Core engines). When `simulate = TRUE`,
-re-exported `rlmerb()` / `rglmerb()` run ICM/mode and `build_mu_all` prep
-internally.
+`build_mu_all()`, `normalize_group()`) are **glmbayesCore** internals.
+Known-variance `lmerb()` / `glmerb()` setup calls those helpers through
+`glmbayesCore:::`. When `simulate = TRUE`, re-exported `rlmerb()` and
+known-variance `rglmerb()` run ICM/mode and `build_mu_all` prep internally.
 
-Engines such as `rGLMM_reg()` and `rLMMNormal_reg()` are **indirect only** — listed under
-**lmebayesCore-only exports** in Core `inst/R_EXPORTED_AND_DOCUMENTED.md`.
+Known-variance engines such as `rLMMNormal_reg()` live in **glmbayesCore**.
+Estimated-variance `rGLMM_reg()` stays in **lmebayesCore**.
 
 After a sampling run, inspect inner Gibbs convergence with `print(fit$sweep_history$main)` or
 `plot_mean_convergence()` / `plot_var_convergence()` (see demos `Ex_16_glmerb_book_banning`,
 `Ex_21_lmerb_ING_BigWordClub`, `Ex_22_glmerb_book_banning_ING`).
 
 See **glmbayes** README sections *Supported families, links, and pfamilies* and *Prior_Setup* for wiring details.
-Internal lme4 design utilities (`get_lme4_components`, `extract_re_hyper_matrices`, …) live in **lmebayesCore** only.
+Internal lme4 design utilities (`get_lme4_components`, `extract_re_hyper_matrices`, …) live in **glmbayesCore**.
 
 For the full simulation and envelope map, see **glmbayes** vignettes
 [Chapter A05](https://knygren.r-universe.dev/articles/glmbayes/Chapter-A05.html) and

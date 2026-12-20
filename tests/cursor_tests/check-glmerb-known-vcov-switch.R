@@ -12,6 +12,31 @@ stopifnot(grepl(
   paste(deparse(body(rglmerb)), collapse = "\n"),
   fixed = TRUE
 ))
+stopifnot(grepl(
+  "lmebayesCore::rglmerb",
+  paste(deparse(body(rglmerb)), collapse = "\n"),
+  fixed = TRUE
+))
+stopifnot(grepl(
+  "glmbayesCore:::.lmebayes_resolve_group_dispersion",
+  paste(deparse(body(glmerb)), collapse = "\n"),
+  fixed = TRUE
+))
+stopifnot(grepl(
+  "glmbayesCore:::.lmebayes_resolve_group_dispersion",
+  paste(deparse(body(lmerb)), collapse = "\n"),
+  fixed = TRUE
+))
+stopifnot(!grepl(
+  "lmebayesCore:::",
+  paste(deparse(body(glmerb)), collapse = "\n"),
+  fixed = TRUE
+))
+stopifnot(!grepl(
+  "lmebayesCore:::",
+  paste(deparse(body(lmerb)), collapse = "\n"),
+  fixed = TRUE
+))
 
 data(sleepstudy, package = "lme4", envir = environment())
 dat <- sleepstudy
@@ -41,6 +66,10 @@ stopifnot(inherits(fit_fixed, "glmerb"))
 stopifnot(identical(fit_fixed$draw_engine, fit_lmer$draw_engine))
 stopifnot(identical(fit_fixed$sim_method_used, fit_lmer$sim_method_used))
 stopifnot(all(is.finite(unlist(fit_fixed$popef))))
+sum_fixed <- summary(fit_fixed)
+sum_lmer <- summary(fit_lmer)
+stopifnot(inherits(sum_fixed, "summary.lmerb"))
+stopifnot(inherits(sum_lmer, "summary.lmerb"))
 
 rejected <- tryCatch(
   glmbayesCore::rglmerb(
@@ -100,5 +129,6 @@ fit_est <- glmerb(
 stopifnot(inherits(fit_est, "glmerb"))
 stopifnot(isTRUE(fit_est$prior$any_non_normal))
 stopifnot(all(is.finite(unlist(fit_est$popef))))
+stopifnot(inherits(summary(fit_est), "summary.lmerb"))
 
 cat("known-variance glmerb switch checks passed\n")

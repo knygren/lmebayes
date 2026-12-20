@@ -1,8 +1,8 @@
 #' Human-readable sampler-engine label for \code{print()}/\code{summary()} headers
 #'
 #' \code{sim_method_used} is \code{"DEFAULT"} exactly when the exact-iid
-#' engine ran (\code{\link[lmebayesCore]{rLMMNormal_reg_known_vcov_iid}} /
-#' \code{\link[lmebayesCore]{rLMMNormal_joint_iid}}), and
+#' engine ran (\code{\link[glmbayesCore]{rLMMNormal_reg_known_vcov_iid}} /
+#' \code{rLMMNormal_joint_iid()} in \pkg{glmbayesCore}), and
 #' \code{"TWO_BLOCK_GIBBS"} whenever the two-block Gibbs engine ran instead
 #' (either because \code{sim_method = "TWO_BLOCK_GIBBS"} was requested, or
 #' because the model has no iid engine at all -- e.g. any
@@ -61,7 +61,7 @@
     group_levels           = group_levels,
     n                      = n
   )
-  lmebayesCore:::.two_block_as_staged_names(
+  glmbayesCore:::.two_block_as_staged_names(
     x,
     fixef_mode = fixef_mode,
     fixef_init = fixef_init

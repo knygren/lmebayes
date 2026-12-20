@@ -158,7 +158,7 @@ variance component, or per-group residual dispersion) only has the
 two-block Gibbs engine, so both values behave identically there.
 Pooled \code{dGamma()} residual dispersion with known between-group
 variances uses the independent marginal sampler. See
-\code{\link[lmebayesCore]{rLMMNormal_reg_known_vcov}}.}
+\code{\link[glmbayesCore]{rLMMNormal_reg_known_vcov}}.}
 
 \item{simulate}{Logical (default \code{TRUE}). Passed through to
 \code{\link[glmbayesCore]{rlmerb}}. When \code{TRUE} the two-block Gibbs
@@ -254,7 +254,7 @@ inside \code{lmerb} from \code{formula} and \code{data}.}
 \item{\code{popef.mode}}{Named list of exact posterior mode (= mean,
 since the joint posterior is Gaussian) vectors for the level-2 fixed
 effects \eqn{\gamma_k}, computed by
-\code{\link[lmebayesCore]{lmerb_posterior_mean}} (ICM).}
+\code{lmerb_posterior_mean()} in \pkg{glmbayesCore} (ICM).}
 \item{\code{groupef.mode}}{\eqn{J \times p_{\mathrm{re}}} numeric matrix
 of exact posterior mode random effects from ICM.  Rows are group
 levels (\code{levels(design$group)}); columns are
@@ -307,7 +307,7 @@ acceptance rate of the ING envelope sampler otherwise).
 \code{NULL} when \code{simulate = FALSE}.}
 \item{\code{fixef.mu}}{Numeric matrix \code{p_re x J} of Block 1 prior
 means at the final Gibbs state (from
-\code{\link[lmebayesCore]{build_mu_all}}).}
+\code{build_mu_all()} in \pkg{glmbayesCore}).}
 \item{\code{convergence}}{List describing the sweep-count calibration:
 \code{method} (\code{"exact"}, \code{"exact_iid"} when
 \code{sim_method_used = "DEFAULT"}, or \code{"local_gaussian_mode"}
@@ -330,7 +330,7 @@ returning posterior draws. It is the mixed-model counterpart of
 
 \code{lmerb} builds the design with \code{\link{model_setup}}, embeds the
 companion \code{\link[lme4]{lmer}} fit for reference, and passes both to
-the \pkg{lmebayesCore} sampler. Priors are supplied as
+the \pkg{glmbayesCore} sampler. Priors are supplied as
 \code{pfamily_list} (population level) and \code{dispersion_ranef}
 (residual variance), normally built from one
 \code{\link{Prior_Setup_GLMM}} object.
@@ -472,9 +472,8 @@ probability distributions via Markov chain Monte Carlo.
 }
 \seealso{
 \code{\link{Prior_Setup_GLMM}}, \code{\link{model_setup}},
-\code{\link[lmebayesCore]{build_mu_all}},
+\code{build_mu_all()} and \code{lmerb_posterior_mean()} in \pkg{glmbayesCore},
 \code{\link[lmebayesCore]{two_block_rNormal_reg}},
-\code{\link[lmebayesCore]{lmerb_posterior_mean}},
-\code{\link[lmebayesCore]{rNormal_reg_group}},
+\code{\link[glmbayesCore]{rNormal_reg_group}},
 \code{\link{lmb}}, \code{\link{glmb}}
 }

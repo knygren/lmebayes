@@ -23,7 +23,7 @@
 #' @param family A \code{\link[stats]{family}} object.
 #' @param disp_mode `"none"`, `"fixed"`, `"gamma"`, `"gamma_list"`, or
 #'   `"fixed_vector"` (from
-#'   `lmebayesCore:::.lmebayes_resolve_group_dispersion()` on the
+#'   `glmbayesCore:::.lmebayes_resolve_group_dispersion()` on the
 #'   normalized `dispersion_ranef` / `dispprior_list`).
 #' @return `"pooled"` or `"group"`.
 #' @noRd
@@ -87,7 +87,7 @@
 #' \code{x$dispersion_fit} and is only fit when \code{dispformula} requests
 #' per-group dispersion (see \code{\link{.lmebayes_validate_dispformula}}).
 #'
-#' Thin wrapper around lmebayesCore's
+#' Thin wrapper around glmbayesCore's
 #' \code{.lmebayes_fit_glmmtmb_reference()} (the same helper
 #' \code{Prior_Setup_GLMM()} uses to calibrate priors when
 #' \code{dispformula} requests per-group dispersion), so \code{lmerb()} only
@@ -101,7 +101,7 @@
     formula, data, family, dispformula, REML, mer_optional_args = list(), ...
 ) {
   do.call(
-    lmebayesCore:::.lmebayes_fit_glmmtmb_reference,
+    glmbayesCore:::.lmebayes_fit_glmmtmb_reference,
     c(
       list(
         formula     = formula,

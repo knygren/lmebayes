@@ -125,7 +125,7 @@ the plain \code{\link[lme4]{glmer}} fit regardless of \code{dispformula}.}
 \code{ceiling((qnorm(0.975) / gap_tol)^2)} (default \code{gap_tol = 0.0196}
 gives \code{n_pilot = 10000}). When \code{tv_tol} is set (default),
 \code{n_pilot} is instead chosen by
-\code{\link[lmebayesCore]{two_block_optimize_pilot_cost}} to minimize total
+\code{two_block_optimize_pilot_cost()} in \pkg{glmbayesCore} to minimize total
 inner-sweep cost. Set \code{NULL} to skip the pilot unless \code{tv_tol}
 is set. Ignored for \code{gaussian()} without ING Block~2 components.}
 
@@ -151,8 +151,8 @@ sweeps per stored draw is calibrated exactly as in \code{\link{lmerb}}
 calibration is applied to the \emph{local-Gaussian approximation of the
 posterior at its mode}: per-observation likelihood precisions are
 evaluated at the ICM posterior mode
-(\code{two_block_mode_weights()} in \pkg{lmebayesCore}) and fed to
-\code{\link[lmebayesCore]{two_block_rate_from_pfamily_list}}.  The derived sweep count is
+(\code{two_block_mode_weights()} in \pkg{glmbayesCore}) and fed to
+\code{\link[glmbayesCore]{two_block_rate_from_pfamily_list}}.  The derived sweep count is
 then the \emph{minimum} number of iterations required to converge to
 that hypothetical multivariate normal approximation -- a lower bound
 for the true (non-normal) posterior, not a guarantee.}
@@ -446,7 +446,7 @@ probability distributions via Markov chain Monte Carlo.
 \emph{Statistical Science} \bold{16}, 312--334.
 }
 \seealso{
-\code{\link{lmerb}}, \code{\link[lmebayesCore]{glmerb_posterior_mode}},
+\code{\link{lmerb}}, \code{glmerb_posterior_mode()} in \pkg{glmbayesCore},
 \code{\link{glmb}}; \code{\link[utils]{demo}} for the full sampling workflow
 (\code{demo("Ex_14_glmerb_airbnb_small", package = "lmebayes")}).
 }

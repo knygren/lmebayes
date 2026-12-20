@@ -47,7 +47,7 @@ An object of class \code{"summary.sigma2.lmerb"} with components
 \code{percentiles} are always \code{NULL} for \code{"fixed_vector"}),
 \code{group_name}, \code{n_groups}, \code{simulated}, \code{mode}, and
 \code{mer_label}.  When \code{window_diagnostics} were attached by
-\code{\link[lmebayesCore]{dGamma_list}()}, the prior table includes
+\code{\link[glmbayesCore]{dGamma_list}()}, the prior table includes
 \code{blup_infl}, \code{R_lo}, \code{R_hi}, and \code{asymmetric_window}.
 }
 \description{

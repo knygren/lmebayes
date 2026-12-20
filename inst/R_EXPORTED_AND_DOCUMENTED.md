@@ -43,11 +43,11 @@ Mixed-model setup (`model_setup`, `Prior_Setup_GLMM`, lme4 design utilities,
 |------|----------------|---------|
 | `reexports_glmbayes.R` | **glmbayes** | `lmb()`, `glmb()`, `directional_tail()` |
 | `reexports_glmbayesCore.R` | **glmbayesCore** | `Prior_Setup()`, `Prior_SetupGroup()`, `pfamily_list()` (generic), `dNormal()`, `dNormal_Gamma()`, `dIndependent_Normal_Gamma()`, `dGamma()` |
-| `reexports_lmebayesCore.R` | **lmebayesCore** | `dGamma_list()`, `plot_mean_convergence()`, `plot_var_convergence()`, `model_setup()`, `Prior_Setup_GLMM()`, `rlmerb()`, `rglmerb()` |
+| `reexports_lmebayesCore.R` | **glmbayesCore** | `dGamma_list()`, `plot_mean_convergence()`, `plot_var_convergence()`, `model_setup()`, `Prior_Setup_GLMM()`, `rlmerb()` |
+| `reexports_lmebayesCore.R` | **lmebayes** dispatcher | `rglmerb()` sends known-variance calls to **glmbayesCore** and estimated-variance calls to **lmebayesCore** |
 
-S3 `print.Prior_SetupGroup`, `print.pfamily_list`, and `pfamily_list.Prior_SetupGroup` register in **glmbayesCore**.
-`pfamily_list.Prior_Setup_GLMM` and mixed-model print methods register in **lmebayesCore** (`import(lmebayesCore)`).
-Method help: `?lmebayesCore::pfamily_list.Prior_Setup_GLMM`.
+S3 `print.Prior_SetupGroup`, `print.pfamily_list`, `pfamily_list.Prior_SetupGroup`, and `pfamily_list.Prior_Setup_GLMM` register in **glmbayesCore**.
+Method help: `?glmbayesCore::pfamily_list.Prior_Setup_GLMM`.
 
 ---
 
