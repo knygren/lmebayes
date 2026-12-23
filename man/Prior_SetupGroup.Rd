@@ -140,4 +140,12 @@ After calibration, convert to sampler-ready \code{\link[glmbayesCore]{pfamily}} 
 \code{\link[glmbayesCore]{normalize_group}}, \code{\link[glmbayesCore]{pfamily_list}},
 \code{\link[glmbayesCore]{rNormal_reg_group}}, \code{\link[glmbayesCore]{rNormalGLM_reg_group}},
 \code{\link[glmbayesCore]{Prior_Setup_GLMM}}
+
+Mixed-Model Setup Functions
+\code{\link[glmbayesCore]{Prior_Setup_GLMM}()},
+\code{\link[glmbayesCore]{check_identifiability}()},
+\code{\link[glmbayesCore]{dGamma_list}()},
+\code{\link[glmbayesCore]{model_setup}()},
+\code{\link[glmbayesCore]{normalize_group}()},
+\code{\link[glmbayesCore]{pfamily_list.Prior_Setup_GLMM}()}
 }

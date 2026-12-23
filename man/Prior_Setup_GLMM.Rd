@@ -277,7 +277,8 @@ not groups).  See \code{group.dispersion.pwt}.}
 \code{0.01}, or \code{NULL} to disable.  Gaussian models with per-group
 \code{dispformula} only: target percentage of posterior \code{beta_j}
 draws allowed to fall outside the per-group Mahalanobis/log-concavity
-ellipsoid of \code{inst/BLOCK_GIBBS_ERGODICITY_ING.md} Section 16.6.
+ellipsoid derived in Section 16.6 of the estimated-variance notes in the
+\pkg{lmebayesCore} sources (\file{BLOCK_GIBBS_ERGODICITY_ING.md}).
 This is a different quantity from \code{group.dispersion.pwt}: \code{group.dispersion.pwt}
 is the Gamma prior \emph{weight} (an input to the prior), while
 \code{group.alpha_target} is a target \emph{violation rate} (an
@@ -463,7 +464,8 @@ truncation window \code{disp_lower} / \code{disp_upper}: the
 quantiles of the \emph{limiting posterior}
 \eqn{\Gamma((J+1)/2,\; \hat\tau^2_k (J-1)/2)} -- the weak-prior
 (\eqn{n_0 \to 0}) limit of the Block~2 posterior Gamma for the
-precision (lmebayesCore Chapter A12, Theorem 2; inverted to a
+precision (\code{vignette("Core-10", package = "glmbayesCore")},
+Theorem 2; inverted to a
 \eqn{\tau^2} interval).  This window is identical for all
 \eqn{n_0}, covers \eqn{\ge} \eqn{2 \times \mathrm{pop.max\_disp\_perc} - 1}
 of the exact posterior for every prior strength, and keeps the
@@ -649,4 +651,12 @@ if (requireNamespace("bayesrules", quietly = TRUE)) {
 \code{\link[glmbayesCore]{model_setup}}, \code{\link[glmbayesCore]{Prior_Setup}},
 \code{build_mu_all()},
 \code{\link[glmbayesCore]{pfamily_list}}, \code{\link[glmbayesCore]{dGamma_list}}
+
+Mixed-Model Setup Functions
+\code{\link[glmbayesCore]{Prior_SetupGroup}()},
+\code{\link[glmbayesCore]{check_identifiability}()},
+\code{\link[glmbayesCore]{dGamma_list}()},
+\code{\link[glmbayesCore]{model_setup}()},
+\code{\link[glmbayesCore]{normalize_group}()},
+\code{\link[glmbayesCore]{pfamily_list.Prior_Setup_GLMM}()}
 }

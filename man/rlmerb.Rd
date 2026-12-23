@@ -65,16 +65,16 @@ calibration line. Default \code{TRUE}.}
 table. The convergence calibration line from the Core sampler still follows
 \code{verbose}. Default \code{TRUE}.}
 
-\item{gap_tol}{Legacy mode--mean gap tolerance for the pilot stage when
-any population component uses \code{dIndependent_Normal_Gamma} and
-\code{tv_tol} is \code{NULL}. Ignored for all-\code{dNormal} models.
+\item{gap_tol}{Legacy mode--mean gap tolerance for the pilot stage.
+Ignored when every population component is \code{dNormal} and residual
+dispersion is fixed or one pooled \code{dGamma()} prior.
 Ignored when \code{simulate = FALSE}.}
 
-\item{mode_gap_max}{Pilot inner-sweep calibration for ING population models
-(default \code{1.0}). Ignored for all-\code{dNormal} models.
-Ignored when \code{simulate = FALSE}.}
+\item{mode_gap_max}{Pilot inner-sweep calibration
+(default \code{1.0}). Used when residual dispersion is a per-group
+\code{dGamma_list()} prior. Ignored when \code{simulate = FALSE}.}
 
-\item{diag_sweeps}{Diagnostic flag for ING population models with a pilot stage.
+\item{diag_sweeps}{Diagnostic flag for routes that run a pilot stage.
 When \code{TRUE}, auto-print one combined population chain-mean table per
 stage when each stage finishes; \code{sweep_history} is always stored on
 the fit. Default \code{FALSE}. Ignored when \code{simulate = FALSE}.}
@@ -86,13 +86,13 @@ known-variance-components route (scalar or per-group fixed
 draws directly from the exact multivariate-normal posterior via
 \code{\link[glmbayesCore]{rLMMNormal_reg_known_vcov_iid}} (no Gibbs sweeps, no
 burn-in); \code{"TWO_BLOCK_GIBBS"} forces two-block Gibbs sampling
-(\code{\link[glmbayesCore]{rLMMNormal_reg_known_vcov_two_bg}}) instead. Every other
-route (\code{dGamma()}/\code{dIndependent_Normal_Gamma} components,
-variance components estimated, including per-group \code{dGamma_list()}
-residual dispersion) only supports two-block Gibbs, so both
-values behave identically there. Pooled \code{dGamma()} residual
+(\code{\link[glmbayesCore]{rLMMNormal_reg_known_vcov_two_bg}}) instead. Per-group
+\code{dGamma_list()} residual dispersion only supports two-block Gibbs,
+so both values behave identically there. Pooled \code{dGamma()} residual
 dispersion with all \code{dNormal} population priors uses the
 independent marginal sampler and ignores \code{sim_method}.
+Every population component must be \code{dNormal}. Estimated
+between-group variances stay in \pkg{lmebayesCore}.
 Ignored when \code{simulate = FALSE}.}
 
 \item{simulate}{Logical (default \code{TRUE}). When \code{TRUE}, draw

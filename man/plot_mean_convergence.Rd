@@ -4,7 +4,7 @@
 \name{plot_mean_convergence}
 \alias{plot_mean_convergence}
 \alias{plot_mean_convergence.glmerb}
-\title{Combined mean-convergence plot for Block~2 fixed effects (Claim 1)}
+\title{Plotting population mean convergence}
 \usage{
 plot_mean_convergence(hist, ...)
 
@@ -52,20 +52,22 @@ when \code{hist} is a \code{glmerb} fit.}
 \code{hist} invisibly.
 }
 \description{
-Tracks convergence of the Block~2 fixed-effects (hyperparameter) posterior
-\emph{mean} across inner Gibbs sweeps as a single combined chart (all
-traces overlaid on one axis), the mean-side counterpart of
-\code{\link[glmbayesCore]{plot_var_convergence}}'s variance-side Claim~3 chart. Per the
-two-block Gibbs ergodicity result's Claim~1, the cross-chain mean bias
-\eqn{E[\gamma^{(l)}] - \gamma^*} decays like \eqn{A^l} (linear in \code{l},
-vs. Claim~3's \eqn{A^{2l}} for variance). Each coefficient's per-sweep
-deviation from its reference mean is standardized by that same sweep's
-cross-chain SD, \eqn{Z(l) = (\mathrm{mean}(l) - \mathrm{mean}_{ref}) /
-\mathrm{sd}(l)}, so coefficients on very different scales can be overlaid
-on one chart and \code{Z(l)} is expected to shrink toward 0 as \code{l}
-grows.
+\code{plot_mean_convergence} plots the replicate-chain means of the
+population effects across inner Gibbs sweeps. At each sweep, every
+population coefficient is shown as its gap from a reference mean,
+divided by the cross-chain standard deviation at that sweep. A settled
+run has traces scattered around zero with no trend.
 }
 \details{
+\subsection{Rate}{
+
+This is the mean-side counterpart of \code{\link[glmbayesCore]{plot_var_convergence}}.
+Per Claim~1 of the two-block Gibbs ergodicity result, the cross-chain
+mean bias \eqn{E[\gamma^{(l)}] - \gamma^*} decays like \eqn{A^l}, while
+the variance decays like \eqn{A^{2l}}. The standardized deviation
+\eqn{Z(l)} is therefore expected to shrink toward 0 as \code{l} grows.
+}
+
 \subsection{What is plotted}{
 
 The x-axis is the inner Gibbs sweep index \eqn{l}, and each point is a
@@ -121,8 +123,8 @@ begins at zero on Gaussian fits with fixed variance components: expect a
 flat chart from sweep 1 there.  Read a non-flat one as evidence that
 something upstream --- an estimated variance component, or a start at the
 mode rather than the mean --- has moved the starting point off the target
-mean.  The lmebayesCore vignette Chapter-B02 derives
-the two rates.
+mean.  \code{vignette("Core-27", package = "glmbayesCore")} derives the
+two rates.
 }
 
 \subsection{When there is nothing to plot}{
@@ -136,5 +138,14 @@ how to obtain \code{n_chains} from a fitted object.
 }
 \seealso{
 \code{\link[glmbayesCore]{plot_var_convergence}},
-\code{\link[glmbayesCore]{lmerb_posterior_mean}}
+\code{\link[glmbayesCore]{lmerb_posterior_mean}},
+\code{\link[glmbayesCore]{print.two_block_sweep_history}}, \code{\link[glmbayesCore]{rlmerb}},
+\code{\link[glmbayesCore]{rglmerb}}.
+
+Vignette: \code{vignette("Core-28-S03", package = "glmbayesCore")}.
+
+Two-Block Gibbs Convergence Tools
+\code{\link[glmbayesCore]{plot_var_convergence}()},
+\code{\link[glmbayesCore]{two_block_rate}()},
+\code{\link[glmbayesCore]{two_block_tv_bound}()}
 }

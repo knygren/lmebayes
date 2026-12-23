@@ -4,7 +4,7 @@
 \name{plot_var_convergence}
 \alias{plot_var_convergence}
 \alias{plot_var_convergence.glmerb}
-\title{Combined variance-convergence plot for Block~2 fixed effects (Claim 3)}
+\title{Plotting population variance convergence}
 \usage{
 plot_var_convergence(hist, ...)
 
@@ -26,12 +26,9 @@ plot_var_convergence(hist, ...)
 \code{\link[glmbayesCore]{print.two_block_sweep_history}}). For \code{whitened = TRUE},
 \code{hist} must also carry \code{cov_by_sweep}/\code{coef_index}, which
 are only populated by sweeps-outer/chains-inner engines -- i.e. every
-engine driven by \code{\link[glmbayesCore]{rGLMM_sweep}}: the \verb{_run_with_pilot()}
-family (\code{rLMMNormal_reg_estimated_vcov()},
-\code{rLMMindepNormalGamma_reg_known_vcov()},
-\code{rLMMindepNormalGamma_reg_estimated_vcov()}) and, as of the
-\code{rGLMM_sweep()}-based rewrite of its engine,
-\code{rLMMNormal_reg_known_vcov(sim_method = "TWO_BLOCK_GIBBS")} as well.}
+engine driven by \code{\link[glmbayesCore]{rGLMM_sweep}}:
+\code{rLMMindepNormalGamma_reg_known_vcov()} and
+\code{rLMMNormal_reg_known_vcov(sim_method = "TWO_BLOCK_GIBBS")}.}
 
 \item{...}{Passed to methods (e.g. \code{coef_focus}, \code{design},
 \code{whitened}, \code{n_chains}, ...; see below). Ignored by
@@ -47,14 +44,15 @@ fixed-effects/hyperparameter series described above. \code{"precision"}
 instead plots the estimated random-effects \emph{precision}
 (\eqn{1/\tau^2_k}, i.e. the diagonal of \eqn{\Sigma_{ranef}^{-1}}) for
 every ING (\code{dIndependent_Normal_Gamma}) Block~2 component --
-requires \code{hist$disp_table} (populated whenever at least one
-Block~2 component has an estimated, not fixed, variance -- see
-\code{fit$any_non_normal}); errors if that is empty (e.g. a
-known-vcov fit) or if \code{whitened = TRUE} (only the cross-chain
+requires \code{hist$disp_table}. glmbayesCore mixed-model fits keep
+every population component \code{dNormal}, so this component is empty
+there. Estimated between-group variances stay in \pkg{lmebayesCore}.
+Errors if \code{disp_table} is empty or if \code{whitened = TRUE}
+(only the cross-chain
 \emph{variance} of each component's precision is captured so far, not
 its covariance with other components/fixed effects, so whitening is
-not yet possible -- see \code{inst/BLOCK_GIBBS_ERGODICITY.md} for the
-deferred extension). Precision is plotted (not the variance
+not yet possible; the extension is described in the notes on estimated
+variance components in the \pkg{lmebayesCore} sources). Precision is plotted (not the variance
 \eqn{\tau^2_k} itself) because \eqn{E[1/\tau^2_k]} stays well-defined
 under a weak/vague prior where \eqn{E[\tau^2_k]} need not be. This is
 a distinct quantity from the observation-level dispersion estimated by
@@ -132,20 +130,25 @@ omitted \code{n_chains} is the number of chains of that stage.}
 \code{hist} invisibly.
 }
 \description{
-Tracks convergence of the Block~2 fixed-effects (hyperparameter) posterior
-variance across inner Gibbs sweeps as a single combined chart (all traces
-overlaid on one axis, following \code{lmebayes::Ex_16}'s style), per the
-two-block Gibbs ergodicity result (Claim~3 of the package's ergodicity
-reference, \code{inst/BLOCK_GIBBS_ERGODICITY.md}): after \code{l} sweeps,
-the cross-chain covariance \eqn{\Sigma^{(l)}_{11}} satisfies
+\code{plot_var_convergence} plots the replicate-chain variances of the
+population effects across inner Gibbs sweeps. At each sweep, every
+population coefficient is shown as the ratio of its cross-chain variance
+to a reference variance. A settled run has traces flattening near 1.
+}
+\details{
+\subsection{Rate}{
+
+After \code{l} sweeps, the two-block Gibbs ergodicity result
+(Claim~3 of (Nygren 2020), reproduced in
+\code{vignette("Core-27", package = "glmbayesCore")}) gives
 \deqn{
   \Sigma_{11}^{-1/2} \Sigma^{(l)}_{11} \Sigma_{11}^{-1/2} = I - A^{2l}
 }
-for a convergent (symmetric, eigenvalues in \eqn{[0, 1)}) matrix \eqn{A}.
-\code{Var(l) / Var_ref} ratios are therefore bounded above by 1 and
-increase toward it as \code{l} grows.
+for the cross-chain covariance \eqn{\Sigma^{(l)}_{11}} and a convergent
+matrix \eqn{A}. The ratios \code{Var(l) / Var_ref} are therefore bounded
+above by 1 and increase toward it as \code{l} grows.
 }
-\details{
+
 \subsection{What is plotted}{
 
 The x-axis is the inner Gibbs sweep index \eqn{l}, not the stored-draw
@@ -203,8 +206,7 @@ history also carries two alternative counts, drawn as vertical lines and
 reported in the subtitle next to the certified count (the last sweep).
 The dashed line (\code{adm}) is the count for a start known to lie in the
 admissible set, \eqn{D = \sqrt{p/(1-\rho)}} (Corollary 4.1(3) of
-\file{Gibbs_Convergence_LogConcave_Hierarchical_v2_Main.md} in
-lmebayesCore's \file{inst} directory).  The
+\code{vignette("Core-29", package = "glmbayesCore")}).  The
 dot-dash line (\code{ctr}) uses the centre of that set, the posterior
 mean \eqn{\bar\gamma}: the cross term vanishes there, so the expected
 squared distance from the start to a draw is at most
@@ -228,8 +230,9 @@ converged in spread but not in location.
 
 Because every chain starts at the posterior mean, the mean chart is flat
 from sweep 1 on well-behaved Gaussian fits, leaving the variance chart to
-carry the information.  The lmebayesCore vignette Chapter-B02 derives
-the two rates.
+carry the information.
+\code{vignette("Core-27", package = "glmbayesCore")} derives the two
+rates.
 }
 
 \subsection{When there is nothing to plot}{
@@ -260,11 +263,20 @@ which requires at least one ING Block 2 component.
 supplied from the fitted object that produced it: for the main-stage
 history (\code{fit$sweep_history}) use \code{nrow(fit$popef[[k]])} for
 any RE component \code{k} (all have the same number of rows, the \code{n}
-passed to the \verb{_run_with_pilot()} call); for the pilot-stage history
+passed to the sampler call); for the pilot-stage history
 (\code{fit$pilot$draws$sweep_history}) use \code{fit$pilot$n}.
 }
 }
 \seealso{
 \code{\link[glmbayesCore]{plot_mean_convergence}},
-\code{\link[glmbayesCore]{lmerb_posterior_covariance}}
+\code{\link[glmbayesCore]{lmerb_posterior_covariance}},
+\code{\link[glmbayesCore]{print.two_block_sweep_history}}, \code{\link[glmbayesCore]{rlmerb}},
+\code{\link[glmbayesCore]{rglmerb}}.
+
+Vignette: \code{vignette("Core-28-S03", package = "glmbayesCore")}.
+
+Two-Block Gibbs Convergence Tools
+\code{\link[glmbayesCore]{plot_mean_convergence}()},
+\code{\link[glmbayesCore]{two_block_rate}()},
+\code{\link[glmbayesCore]{two_block_tv_bound}()}
 }

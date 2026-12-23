@@ -306,4 +306,12 @@ if (requireNamespace("bayesrules", quietly = TRUE)) {
 \seealso{
 \code{\link[glmbayesCore]{check_identifiability}},
 \code{\link[glmbayesCore]{extract_re_hyper_matrices}}
+
+Mixed-Model Setup Functions
+\code{\link[glmbayesCore]{Prior_SetupGroup}()},
+\code{\link[glmbayesCore]{Prior_Setup_GLMM}()},
+\code{\link[glmbayesCore]{check_identifiability}()},
+\code{\link[glmbayesCore]{dGamma_list}()},
+\code{\link[glmbayesCore]{normalize_group}()},
+\code{\link[glmbayesCore]{pfamily_list.Prior_Setup_GLMM}()}
 }

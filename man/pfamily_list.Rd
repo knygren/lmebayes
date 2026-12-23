@@ -64,4 +64,12 @@ single \code{\link[glmbayesCore]{dGamma}} built from
 \code{\link[glmbayesCore]{pfamily}},
 \code{\link[glmbayesCore]{dNormal}}, \code{\link[glmbayesCore]{dNormal_Gamma}},
 \code{\link[glmbayesCore]{dIndependent_Normal_Gamma}}
+
+Mixed-Model Setup Functions
+\code{\link[glmbayesCore]{Prior_SetupGroup}()},
+\code{\link[glmbayesCore]{Prior_Setup_GLMM}()},
+\code{\link[glmbayesCore]{check_identifiability}()},
+\code{\link[glmbayesCore]{dGamma_list}()},
+\code{\link[glmbayesCore]{model_setup}()},
+\code{\link[glmbayesCore]{normalize_group}()}
 }

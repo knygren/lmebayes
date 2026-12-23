@@ -90,7 +90,7 @@ a non-Gaussian family it sets the main-stage
 sweep count, certified for a start at the joint posterior mode
 (Corollaries 4.7 and 4.8 with the offsets of Propositions F.2 and F.3,
 Lemma 4.5 and Corollary 4.6 of
-\file{inst/Gibbs_Convergence_LogConcave_Hierarchical_v2_Main.md}). When
+\code{vignette("Core-29", package = "glmbayesCore")}). When
 that holds and no population prior is ING, the pilot only times the run.
 When every population prior is
 \code{dNormal} (compiled sweep), the group likelihood in both stages is
