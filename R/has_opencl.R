@@ -1,4 +1,4 @@
-#' OpenCL compile-time status for \pkg{lmebayes}
+#' Checking OpenCL support
 #'
 #' @description
 #' Returns whether **this** \pkg{lmebayes} installation was built with OpenCL

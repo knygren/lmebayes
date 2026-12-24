@@ -1,4 +1,4 @@
-#' @title Fitting Blocked Bayesian Linear Models
+#' @title Fitting block-wise Bayesian linear models
 #'
 #' @description
 #' Fits one \code{\link[glmbayes]{lmb}} per observation block (SAS \code{BY}-style split on
@@ -10,7 +10,7 @@
 #'   (after \code{model.frame}), a column name in \code{data}, \code{l2_blocks}
 #'   counts, or a list of row index vectors (see \code{\link[glmbayesCore]{normalize_group}}).
 #' @name lmbBlock
-#' @family modelfuns
+#' @family blockfuns
 NULL
 
 #' @describeIn lmbBlock Gaussian \code{\link[glmbayes]{lmb}} fit per row block.

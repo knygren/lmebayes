@@ -63,7 +63,7 @@ NULL
   mu
 }
 
-#' Extract random effects from Bayesian mixed model fits
+#' Extract random effects
 #'
 #' @description
 #' Methods mirroring \code{\link[lme4]{ranef}} for \code{\link{lmerb}} and
@@ -71,7 +71,16 @@ NULL
 #' \eqn{b} stored in \code{fit$groupef} (posterior chain mean by default,
 #' or the exact ICM \code{fit$groupef.mode}).
 #'
-#' @param object An \code{lmerb} or \code{glmerb} object.
+#' The result has \code{print()}, \code{summary()} and \code{as.data.frame()}
+#' methods. \code{print()} uses the \pkg{lme4} layout; \code{as.data.frame()}
+#' gives the long format with columns \code{grpvar}, \code{term},
+#' \code{grp}, \code{condval} and \code{condsd} (when \code{postVar} is
+#' available); \code{summary()} prints that long format, optionally for
+#' selected groups, rounded to \code{digits}.
+#'
+#' @param object For \code{ranef()}, an \code{lmerb} or \code{glmerb}
+#'   object; for the \code{summary} method, an object of class
+#'   \code{"ranef.lmerb"}.
 #' @param condVar Logical; if \code{TRUE}, attach a \code{postVar} attribute
 #'   (posterior variance from stored draws, diagonal by RE term).
 #' @param drop Logical; if \code{TRUE}, convert single-column grouping
@@ -79,13 +88,21 @@ NULL
 #' @param type \code{"mean"} (default when draws are stored) or \code{"mode"}
 #'   (ICM / \code{groupef.mode}).  When \code{simulate = FALSE}, \code{"mean"}
 #'   falls back to \code{"mode"} with a warning.
+#' @param x An object of class \code{"ranef.lmerb"} (\code{print} and
+#'   \code{as.data.frame} methods).
+#' @param groups Optional character vector of grouping levels to show
+#'   (\code{summary} method).
+#' @param digits Number of digits for printing (\code{summary} method).
 #' @param \ldots Ignored.
-#' @return An object of class \code{"ranef.lmerb"}: a named list with one
-#'   \code{data.frame} per grouping factor (rows = levels, columns = RE terms).
-#'   Attributes include \code{type}, \code{n_draws}, and optionally
-#'   \code{postVar}.
+#' @return \code{ranef()}: an object of class \code{"ranef.lmerb"}, a named
+#'   list with one \code{data.frame} per grouping factor (rows = levels,
+#'   columns = RE terms). Attributes include \code{type}, \code{n_draws}, and
+#'   optionally \code{postVar}. \code{as.data.frame()}: the long-format
+#'   \code{data.frame}. \code{summary()}: that \code{data.frame}, invisibly.
+#'   \code{print()}: \code{x}, invisibly.
 #' @seealso \code{\link[lme4]{ranef}}, \code{\link{coef.lmerb}},
 #'   \code{\link{fixef.lmerb}}, \code{\link{lmerb}}.
+#' @family mixedmethods
 #' @importFrom lme4 fixef ranef VarCorr
 #' @importFrom stats coef
 #' @export
@@ -203,14 +220,7 @@ ranef.glmerb <- function(
   pv
 }
 
-#' Coerce \code{ranef.lmerb} objects to long \code{data.frame} format
-#'
-#' @param x An object of class \code{"ranef.lmerb"}.
-#' @param \ldots Ignored.
-#' @return A \code{data.frame} with columns \code{grpvar}, \code{term},
-#'   \code{grp}, \code{condval}, and \code{condsd} (when \code{postVar} is
-#'   available on \code{x}).
-#' @seealso \code{\link[lme4]{ranef}}.
+#' @rdname ranef.lmerb
 #' @export
 #' @method as.data.frame ranef.lmerb
 as.data.frame.ranef.lmerb <- function(x, ...) {
@@ -254,11 +264,7 @@ as.data.frame.ranef.lmerb <- function(x, ...) {
   out
 }
 
-#' Print random effects in \pkg{lme4} layout
-#'
-#' @param x An object of class \code{"ranef.lmerb"}.
-#' @param \ldots Ignored.
-#' @return \code{x}, invisibly.
+#' @rdname ranef.lmerb
 #' @export
 #' @method print ranef.lmerb
 print.ranef.lmerb <- function(x, ...) {
@@ -276,13 +282,7 @@ print.ranef.lmerb <- function(x, ...) {
   invisible(x)
 }
 
-#' Summarize \code{ranef.lmerb} objects
-#'
-#' @param object An object of class \code{"ranef.lmerb"}.
-#' @param groups Optional character vector of grouping levels to highlight.
-#' @param digits Number of digits for printing.
-#' @param \ldots Ignored.
-#' @return A \code{data.frame} (invisibly) with long-format random effects.
+#' @rdname ranef.lmerb
 #' @export
 #' @method summary ranef.lmerb
 summary.ranef.lmerb <- function(object, groups = NULL, digits = 4L, ...) {
@@ -297,18 +297,20 @@ summary.ranef.lmerb <- function(object, groups = NULL, digits = 4L, ...) {
   invisible(tab)
 }
 
-#' Extract combined coefficients (fixed + random) by group
+#' Extract group-level coefficients (fixed plus random effects)
 #'
 #' @description
 #' Mirrors \code{\link[lme4]{coef.merMod}}: Block~1 stored coefficients
 #' (\code{ranef.lmerb}) are already on the per-group coefficient scale used
 #' internally by the sampler (not lme4-style deviations).
 #'
+#' @param object An \code{lmerb} or \code{glmerb} object.
 #' @inheritParams ranef.lmerb
 #' @param \ldots Ignored.
 #' @return A named list (one element per grouping factor) of \code{data.frame}s
 #'   with the same layout as \code{coef(merMod)}.
 #' @seealso \code{\link[lme4]{coef.merMod}}, \code{\link{ranef.lmerb}}.
+#' @family mixedmethods
 #' @export
 #' @method coef lmerb
 coef.lmerb <- function(object, type = c("mean", "mode"), ...) {
@@ -345,7 +347,7 @@ coef.glmerb <- function(object, type = c("mean", "mode"), ...) {
   structure(stats::setNames(list(out_df), grp_col), class = "coef.lmerb")
 }
 
-#' Extract fixed effects from \code{lmerb} / \code{glmerb} fits
+#' Extract fixed-effects estimates
 #'
 #' @description
 #' By default returns \code{\link[lme4]{fixef}} from the reference
@@ -359,6 +361,7 @@ coef.glmerb <- function(object, type = c("mean", "mode"), ...) {
 #' @param \ldots Ignored.
 #' @return A named numeric vector.
 #' @seealso \code{\link[lme4]{fixef}}, \code{\link{coef.lmerb}}.
+#' @family mixedmethods
 #' @export
 #' @method fixef lmerb
 fixef.lmerb <- function(object, type = c("mer", "hyper", "hyper.mean"), ...) {

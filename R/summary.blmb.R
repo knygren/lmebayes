@@ -1,14 +1,24 @@
-#' Summarize blmb fits
+#' Summarizing block-wise model fits
 #'
 #' @description
-#' Summary method for row-block \code{\link[glmbayes]{lmb}} fits (class \code{"blmb"}).
+#' Summary methods for row-block fits: \code{\link[glmbayes]{lmb}} fits from
+#' \code{\link{lmbBlock}} (class \code{"blmb"}) and
+#' \code{\link[glmbayes]{glmb}} fits from \code{\link{glmbBlock}} (class
+#' \code{"bglmb"}). Each applies \code{\link[glmbayes]{summary.glmb}} to every
+#' block; the print methods follow \code{\link[glmbayes]{summary.mlmb}} with
+#' per-block sections.
 #'
-#' @param object An object of class \code{"blmb"} from \code{\link{lmbBlock}}.
-#' @param x An object of class \code{"summary.blmb"}.
+#' @param object An object of class \code{"blmb"} from \code{\link{lmbBlock}}
+#'   or \code{"bglmb"} from \code{\link{glmbBlock}}.
+#' @param x An object of class \code{"summary.blmb"} or \code{"summary.bglmb"}.
 #' @param digits Number of significant digits for printing.
 #' @param \ldots Passed to \code{\link[glmbayes]{summary.glmb}} or print methods.
+#' @return \code{summary.blmb} and \code{summary.bglmb} return a named list of
+#'   \code{"summary.glmb"} objects, one per block, with class
+#'   \code{"summary.blmb"} or \code{"summary.bglmb"}.
+#' @family blockfuns
 #' @name summary.blmb
-#' @aliases summary.blmb print.summary.blmb
+#' @aliases summary.blmb print.summary.blmb summary.bglmb print.summary.bglmb
 NULL
 
 #' @rdname summary.blmb

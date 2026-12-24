@@ -1,5 +1,19 @@
 # lmebayes (development version)
 
+* **Help pages reorganized.** Pages are grouped into families matching
+  glmbayesCore (modeling functions, methods for fitted mixed models,
+  mixed-model distribution and setup functions, two-block convergence tools,
+  block-wise models), with consistent titles. The `ranef()` print, summary
+  and `as.data.frame()` methods now share the `ranef.lmerb` page, and the
+  `lmbBlock()` and `glmbBlock()` summaries share one page. `glmb()`, `lmb()`,
+  `directional_tail()`, `Prior_Setup()` and the `pfamily` constructors are
+  still exported, but documented on the standard re-export page, which links
+  to their glmbayes and glmbayesCore help.
+
+* **Datasets removed.** AMI, BikeSharing, Boston_centered, carinsca and
+  Cleveland duplicated the datasets in glmbayes and are no longer shipped
+  with lmebayes; use `data(..., package = "glmbayes")`.
+
 * **Per-group sampled residual variances are not supported.** `lmerb()` and
   `glmerb()` now stop with an error when `dispersion_ranef` is a
   `dGamma_list()` prior. Drawing a separate residual variance per group needs

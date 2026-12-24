@@ -1,4 +1,4 @@
-data(AMI)
+data(AMI, package = "glmbayes")
 summary(AMI)
 mlm1 <- lm(cbind(TOT, AMI) ~ GEN + AMT + PR + DIAP + QRS, data = AMI)
 summary(mlm1)

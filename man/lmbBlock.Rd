@@ -3,7 +3,7 @@
 \name{lmbBlock}
 \alias{lmbBlock}
 \alias{print.blmb}
-\title{Fitting Blocked Bayesian Linear Models}
+\title{Fitting block-wise Bayesian linear models}
 \usage{
 lmbBlock(
   formula,
@@ -149,7 +149,8 @@ print(out_blmb)
 summary(out_blmb)
 }
 \seealso{
-glmbayes Modeling Functions
-\code{\link{glmbBlock}()}
+Block-Wise Models (No Pooling)
+\code{\link{glmbBlock}()},
+\code{\link{summary.bglmb}()}
 }
-\concept{modelfuns}
+\concept{blockfuns}

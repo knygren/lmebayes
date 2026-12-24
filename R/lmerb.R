@@ -2,7 +2,7 @@
 #'
 #' Fits a Bayesian linear mixed model from an \code{lmer}-style formula,
 #' returning posterior draws. It is the mixed-model counterpart of
-#' \code{\link{lmb}} for fixed-effects models.
+#' \code{\link[glmbayes]{lmb}} for fixed-effects models.
 #'
 #' \code{lmerb} builds the design with \code{\link{model_setup}}, embeds the
 #' companion \code{\link[lme4]{lmer}} fit for reference, and passes both to
@@ -143,7 +143,7 @@
 #'   \code{\link[lme4]{lmer}} fit regardless of \code{dispformula}; the
 #'   sampler route (pooled vs. per-group) already follows from
 #'   \code{dispersion_ranef}'s shape alone.
-#' @param n Number of iid draws per group (default \code{1000L}, as in \code{\link{lmb}}).
+#' @param n Number of iid draws per group (default \code{1000L}, as in \code{\link[glmbayes]{lmb}}).
 #' @param tv_tol Total variation tolerance per stored draw, in (0, 1)
 #'   (default \code{0.01}, the conventional threshold of the honest-burn-in
 #'   literature; Jones and Hobert 2001).  The number of inner Gibbs sweeps
@@ -196,7 +196,7 @@
 #'   \code{\link[glmbayesCore]{rLMMNormal_reg_known_vcov}}.
 #' @param ... Reserved for future use.
 #' @return Object of class \code{"lmerb"}: a list with the following
-#'   components (parallel to \code{\link{glmb}} and \code{\link{lmb}}).
+#'   components (parallel to \code{\link[glmbayes]{glmb}} and \code{\link[glmbayes]{lmb}}).
 #'
 #'   Every draw slot holds one row per replicate chain, taken at that
 #'   chain's final sweep, so the rows are mutually independent and can be
@@ -301,9 +301,10 @@
 #'   \code{build_mu_all()} and \code{lmerb_posterior_mean()} in \pkg{glmbayesCore},
 #'   \code{\link[glmbayesCore]{rLMMNormal_reg}},
 #'   \code{\link[glmbayesCore]{rNormal_reg_group}},
-#'   \code{\link{lmb}}, \code{\link{glmb}}
+#'   \code{\link[glmbayes]{lmb}}, \code{\link[glmbayes]{glmb}}
 #' @param digits Number of significant digits to use when printing.
-#' @title Fit a Bayesian linear mixed-effects model (LMM) to data, via two-Block Gibbs sampling
+#' @title Fitting Bayesian linear mixed-effects models
+#' @family modelfuns
 #' @aliases lmerb print.lmerb
 #' @export
 lmerb <- function(

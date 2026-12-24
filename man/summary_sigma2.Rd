@@ -6,7 +6,7 @@
 \alias{summary_sigma2.glmerb}
 \alias{print.summary.sigma2.lmerb}
 \alias{as.data.frame.summary.sigma2.lmerb}
-\title{Summarize per-group measurement dispersion (sigma^2)}
+\title{Summarizing per-group residual variances}
 \usage{
 summary_sigma2(object, ...)
 
@@ -81,4 +81,13 @@ and \code{percentiles} are \code{NULL}.
 }
 \seealso{
 \code{\link{summary.lmerb}}, \code{\link{lmerb}}.
+
+Methods for Fitted Mixed Models
+\code{\link{coef.lmerb}()},
+\code{\link{fixef.lmerb}()},
+\code{\link{glmerb_combine}()},
+\code{\link{glmerb_topup}()},
+\code{\link{ranef.lmerb}()},
+\code{\link{summary.lmerb}()}
 }
+\concept{mixedmethods}

@@ -3,7 +3,7 @@
 \name{fixef.lmerb}
 \alias{fixef.lmerb}
 \alias{fixef.glmerb}
-\title{Extract fixed effects from \code{lmerb} / \code{glmerb} fits}
+\title{Extract fixed-effects estimates}
 \usage{
 \method{fixef}{lmerb}(object, type = c("mer", "hyper", "hyper.mean"), ...)
 
@@ -28,4 +28,13 @@ summaries stored on the Bayesian fit.
 }
 \seealso{
 \code{\link[lme4]{fixef}}, \code{\link{coef.lmerb}}.
+
+Methods for Fitted Mixed Models
+\code{\link{coef.lmerb}()},
+\code{\link{glmerb_combine}()},
+\code{\link{glmerb_topup}()},
+\code{\link{ranef.lmerb}()},
+\code{\link{summary.lmerb}()},
+\code{\link{summary_sigma2}()}
 }
+\concept{mixedmethods}

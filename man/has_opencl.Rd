@@ -2,7 +2,7 @@
 % Please edit documentation in R/has_opencl.R
 \name{has_opencl}
 \alias{has_opencl}
-\title{OpenCL compile-time status for \pkg{lmebayes}}
+\title{Checking OpenCL support}
 \usage{
 has_opencl()
 }

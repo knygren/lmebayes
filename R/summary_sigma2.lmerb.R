@@ -1,4 +1,4 @@
-#' Summarize per-group measurement dispersion (sigma^2)
+#' Summarizing per-group residual variances
 #'
 #' @description
 #' Per-group observation-level \eqn{\sigma^2} summaries when
@@ -41,6 +41,7 @@
 #'   \code{\link[glmbayesCore]{dGamma_list}()}, the prior table includes
 #'   \code{blup_infl}, \code{R_lo}, \code{R_hi}, and \code{asymmetric_window}.
 #' @seealso \code{\link{summary.lmerb}}, \code{\link{lmerb}}.
+#' @family mixedmethods
 #' @export
 summary_sigma2 <- function(object, ...) {
   UseMethod("summary_sigma2")

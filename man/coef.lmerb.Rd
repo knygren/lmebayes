@@ -3,7 +3,7 @@
 \name{coef.lmerb}
 \alias{coef.lmerb}
 \alias{coef.glmerb}
-\title{Extract combined coefficients (fixed + random) by group}
+\title{Extract group-level coefficients (fixed plus random effects)}
 \usage{
 \method{coef}{lmerb}(object, type = c("mean", "mode"), ...)
 
@@ -29,4 +29,13 @@ internally by the sampler (not lme4-style deviations).
 }
 \seealso{
 \code{\link[lme4]{coef.merMod}}, \code{\link{ranef.lmerb}}.
+
+Methods for Fitted Mixed Models
+\code{\link{fixef.lmerb}()},
+\code{\link{glmerb_combine}()},
+\code{\link{glmerb_topup}()},
+\code{\link{ranef.lmerb}()},
+\code{\link{summary.lmerb}()},
+\code{\link{summary_sigma2}()}
 }
+\concept{mixedmethods}

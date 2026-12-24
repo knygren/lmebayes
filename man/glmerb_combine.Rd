@@ -2,7 +2,7 @@
 % Please edit documentation in R/glmerb_combine.R
 \name{glmerb_combine}
 \alias{glmerb_combine}
-\title{Combine glmerb fits of the same model}
+\title{Combining glmerb fits of the same model}
 \usage{
 glmerb_combine(...)
 }
@@ -38,4 +38,13 @@ and the sweep history are taken from the first fit.
 }
 \seealso{
 \code{\link{glmerb}}, \code{\link{glmerb_topup}}
+
+Methods for Fitted Mixed Models
+\code{\link{coef.lmerb}()},
+\code{\link{fixef.lmerb}()},
+\code{\link{glmerb_topup}()},
+\code{\link{ranef.lmerb}()},
+\code{\link{summary.lmerb}()},
+\code{\link{summary_sigma2}()}
 }
+\concept{mixedmethods}

@@ -1,4 +1,4 @@
-#' @title Fitting Blocked Bayesian Generalized Linear Models
+#' @title Fitting block-wise Bayesian generalized linear models
 #'
 #' @description
 #' Fits one \code{\link[glmbayes]{glmb}} per observation block. Same row partition as
@@ -8,7 +8,7 @@
 #'
 #' @inheritParams lmbBlock
 #' @name glmbBlock
-#' @family modelfuns
+#' @family blockfuns
 NULL
 
 #' @describeIn glmbBlock \code{\link[glmbayes]{glmb}} fit per row block.

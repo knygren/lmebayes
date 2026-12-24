@@ -4,10 +4,14 @@
 \name{lmebayes-package}
 \alias{lmebayes-package}
 \alias{lmebayes}
-\title{lmebayes: Bayesian Linear Mixed-Effects Models via Two-Block Gibbs Sampling}
+\title{lmebayes: Bayesian linear and generalized linear mixed-effects models}
 \description{
-Two-block Gibbs samplers for Bayesian linear and generalized linear mixed-effects
-models, following \pkg{lme4} notation. Builds on \pkg{glmbayes} for iid GLM
+Posterior sampling for Bayesian linear and generalized linear mixed-effects
+models with known between-group variances, following \pkg{lme4} notation.
+Gaussian models are sampled exactly by default; generalized linear mixed
+models use a two-block Gibbs sampler whose run length is certified for a
+ridge-modified posterior, with importance weights carrying the draws to
+the true posterior. Builds on \pkg{glmbayes} for iid GLM
 sampling within blocks.
 }
 \details{
@@ -95,7 +99,7 @@ summary(rglmb.D93)
 \seealso{
 \code{\link{lmerb}}, \code{\link{model_setup}}, \code{\link{lmbBlock}}, \code{\link{glmbBlock}};
 \code{\link[glmbayesCore]{simfunction}}, \code{\link[glmbayesCore]{EnvelopeBuild}};
-\code{\link{lmb}} and \code{\link{glmb}} for fixed-effects-only Bayesian
+\code{\link[glmbayes]{lmb}} and \code{\link[glmbayes]{glmb}} for fixed-effects-only Bayesian
 linear and generalized linear models;
 \code{\link[glmbayesCore]{rlmb}} and \code{\link[glmbayesCore]{rglmb}} for iid
 posterior draws.

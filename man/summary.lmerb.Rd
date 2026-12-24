@@ -4,7 +4,7 @@
 \alias{summary.lmerb}
 \alias{summary.glmerb}
 \alias{print.summary.lmerb}
-\title{Summarize Bayesian linear mixed model fits}
+\title{Summarizing Bayesian mixed-effects model fits}
 \usage{
 \method{summary}{lmerb}(object, groups = NULL, digits = max(3L, getOption("digits") - 3L), ...)
 
@@ -96,4 +96,13 @@ multi-response structure of \code{\link[glmbayes]{summary.mlmb}}.
 \code{\link{lmerb}}, \code{\link{glmerb}}, \code{\link{print.lmerb}},
 \code{\link{summary_sigma2}}, \code{\link[glmbayes]{summary.glmb}},
 \code{\link[glmbayes]{summary.mlmb}}
+
+Methods for Fitted Mixed Models
+\code{\link{coef.lmerb}()},
+\code{\link{fixef.lmerb}()},
+\code{\link{glmerb_combine}()},
+\code{\link{glmerb_topup}()},
+\code{\link{ranef.lmerb}()},
+\code{\link{summary_sigma2}()}
 }
+\concept{mixedmethods}

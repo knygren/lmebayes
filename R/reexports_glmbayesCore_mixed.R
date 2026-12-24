@@ -1,6 +1,7 @@
 ## Re-export mixed-model setup and matrix samplers from glmbayesCore.
 
 #' @inherit glmbayesCore::dGamma_list title description details params return seealso examples
+#' @family mixedsetup
 #' @export
 dGamma_list <- glmbayesCore::dGamma_list
 
@@ -9,15 +10,17 @@ dGamma_list <- glmbayesCore::dGamma_list
 #'   by a fitted object's \code{sweep_history} (see
 #'   \code{\link[glmbayesCore]{print.two_block_sweep_history}}).
 #' @order 1
+#' @family twoblockfuncs
 #' @export
 plot_mean_convergence <- glmbayesCore::plot_mean_convergence
 
 #' @inherit glmbayesCore::plot_var_convergence title description details params return seealso
 #' @order 1
+#' @family twoblockfuncs
 #' @export
 plot_var_convergence <- glmbayesCore::plot_var_convergence
 
-#' Matrix-level Gaussian mixed-model sampler
+#' The Bayesian Linear Mixed-Effects Model Distribution
 #'
 #' Draws from the posterior of a Bayesian linear mixed model. In
 #' \pkg{lmebayes}, every population component must be \code{dNormal()}.
@@ -28,6 +31,7 @@ plot_var_convergence <- glmbayesCore::plot_var_convergence
 #' @return An object of class \code{c("rlmerb", "list")}, as returned by
 #'   \code{\link[glmbayesCore]{rlmerb}}.
 #' @seealso \code{\link{lmerb}}, \code{\link[glmbayesCore]{rlmerb}}
+#' @family mixedmodelfuns
 #' @export
 rlmerb <- function(
     n,
@@ -54,7 +58,7 @@ rlmerb <- function(
   eval(cl, envir = parent.frame())
 }
 
-#' Matrix-level GLMM sampler
+#' The Bayesian Generalized Linear Mixed-Effects Model Distribution
 #'
 #' Draws from the posterior of a Bayesian generalized linear mixed model.
 #' In \pkg{lmebayes}, every population component must be \code{dNormal()}.
@@ -68,6 +72,7 @@ rlmerb <- function(
 #' @return An object of class \code{c("rglmerb", "list")}, as returned by
 #'   \code{\link[glmbayesCore]{rglmerb}}.
 #' @seealso \code{\link{glmerb}}, \code{\link[glmbayesCore]{rglmerb}}
+#' @family mixedmodelfuns
 #' @export
 rglmerb <- function(
     n,
@@ -102,9 +107,11 @@ rglmerb <- function(
 }
 
 #' @inherit glmbayesCore::model_setup title description details params return seealso examples
+#' @family mixedsetup
 #' @export
 model_setup <- glmbayesCore::model_setup
 
 #' @inherit glmbayesCore::Prior_Setup_GLMM title description details params return seealso examples
+#' @family mixedsetup
 #' @export
 Prior_Setup_GLMM <- glmbayesCore::Prior_Setup_GLMM

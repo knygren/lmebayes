@@ -1,4 +1,4 @@
-data(carinsca)
+data(carinsca, package = "glmbayes")
 carinsca$Merit <- ordered(carinsca$Merit)
 carinsca$Class <- factor(carinsca$Class)
 oldopt <- options(contrasts = c("contr.treatment", "contr.treatment"))

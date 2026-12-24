@@ -2,7 +2,7 @@
 % Please edit documentation in R/glmerb_topup.R
 \name{glmerb_topup}
 \alias{glmerb_topup}
-\title{Top up a glmerb fit with further draws}
+\title{Adding draws to a glmerb fit}
 \usage{
 glmerb_topup(fit, n = NULL, target_ess = NULL, prob = 0.95, progbar = TRUE)
 }
@@ -50,4 +50,13 @@ with probability at least \code{prob}; see
 }
 \seealso{
 \code{\link{glmerb}}, \code{\link{glmerb_combine}}
+
+Methods for Fitted Mixed Models
+\code{\link{coef.lmerb}()},
+\code{\link{fixef.lmerb}()},
+\code{\link{glmerb_combine}()},
+\code{\link{ranef.lmerb}()},
+\code{\link{summary.lmerb}()},
+\code{\link{summary_sigma2}()}
 }
+\concept{mixedmethods}

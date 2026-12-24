@@ -1,4 +1,4 @@
-#' Combine glmerb fits of the same model
+#' Combining glmerb fits of the same model
 #'
 #' Pools the posterior draws of two or more \code{\link{glmerb}} fits that
 #' differ only in the number of draws \code{n}, for example a main run and a
@@ -25,6 +25,7 @@
 #'   \code{DIC} are recomputed, and \code{call$n} is \code{N}. All other
 #'   components are those of the first fit.
 #' @seealso \code{\link{glmerb}}, \code{\link{glmerb_topup}}
+#' @family mixedmethods
 #' @export
 glmerb_combine <- function(...) {
   fits <- glmbayesCore:::.lmebayes_combine_args(...)

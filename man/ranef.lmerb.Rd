@@ -3,14 +3,25 @@
 \name{ranef.lmerb}
 \alias{ranef.lmerb}
 \alias{ranef.glmerb}
-\title{Extract random effects from Bayesian mixed model fits}
+\alias{as.data.frame.ranef.lmerb}
+\alias{print.ranef.lmerb}
+\alias{summary.ranef.lmerb}
+\title{Extract random effects}
 \usage{
 \method{ranef}{lmerb}(object, condVar = FALSE, drop = FALSE, type = c("mean", "mode"), ...)
 
 \method{ranef}{glmerb}(object, condVar = FALSE, drop = FALSE, type = c("mean", "mode"), ...)
+
+\method{as.data.frame}{ranef.lmerb}(x, ...)
+
+\method{print}{ranef.lmerb}(x, ...)
+
+\method{summary}{ranef.lmerb}(object, groups = NULL, digits = 4L, ...)
 }
 \arguments{
-\item{object}{An \code{lmerb} or \code{glmerb} object.}
+\item{object}{For \code{ranef()}, an \code{lmerb} or \code{glmerb}
+object; for the \code{summary} method, an object of class
+\code{"ranef.lmerb"}.}
 
 \item{condVar}{Logical; if \code{TRUE}, attach a \code{postVar} attribute
 (posterior variance from stored draws, diagonal by RE term).}
@@ -22,21 +33,47 @@
 (ICM / \code{groupef.mode}).  When \code{simulate = FALSE}, \code{"mean"}
 falls back to \code{"mode"} with a warning.}
 
+\item{x}{An object of class \code{"ranef.lmerb"} (\code{print} and
+\code{as.data.frame} methods).}
+
+\item{groups}{Optional character vector of grouping levels to show
+(\code{summary} method).}
+
+\item{digits}{Number of digits for printing (\code{summary} method).}
+
 \item{\ldots}{Ignored.}
 }
 \value{
-An object of class \code{"ranef.lmerb"}: a named list with one
-\code{data.frame} per grouping factor (rows = levels, columns = RE terms).
-Attributes include \code{type}, \code{n_draws}, and optionally
-\code{postVar}.
+\code{ranef()}: an object of class \code{"ranef.lmerb"}, a named
+list with one \code{data.frame} per grouping factor (rows = levels,
+columns = RE terms). Attributes include \code{type}, \code{n_draws}, and
+optionally \code{postVar}. \code{as.data.frame()}: the long-format
+\code{data.frame}. \code{summary()}: that \code{data.frame}, invisibly.
+\code{print()}: \code{x}, invisibly.
 }
 \description{
 Methods mirroring \code{\link[lme4]{ranef}} for \code{\link{lmerb}} and
 \code{\link{glmerb}} fits.  Values summarize Block~1 random-effects draws
 \eqn{b} stored in \code{fit$groupef} (posterior chain mean by default,
 or the exact ICM \code{fit$groupef.mode}).
+
+The result has \code{print()}, \code{summary()} and \code{as.data.frame()}
+methods. \code{print()} uses the \pkg{lme4} layout; \code{as.data.frame()}
+gives the long format with columns \code{grpvar}, \code{term},
+\code{grp}, \code{condval} and \code{condsd} (when \code{postVar} is
+available); \code{summary()} prints that long format, optionally for
+selected groups, rounded to \code{digits}.
 }
 \seealso{
 \code{\link[lme4]{ranef}}, \code{\link{coef.lmerb}},
 \code{\link{fixef.lmerb}}, \code{\link{lmerb}}.
+
+Methods for Fitted Mixed Models
+\code{\link{coef.lmerb}()},
+\code{\link{fixef.lmerb}()},
+\code{\link{glmerb_combine}()},
+\code{\link{glmerb_topup}()},
+\code{\link{summary.lmerb}()},
+\code{\link{summary_sigma2}()}
 }
+\concept{mixedmethods}

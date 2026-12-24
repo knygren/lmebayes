@@ -3,7 +3,7 @@
 \name{lmerb}
 \alias{lmerb}
 \alias{print.lmerb}
-\title{Fit a Bayesian linear mixed-effects model (LMM) to data, via two-Block Gibbs sampling}
+\title{Fitting Bayesian linear mixed-effects models}
 \usage{
 lmerb(
   formula,
@@ -90,7 +90,7 @@ to calibrate. \code{lmer} is always the plain
 sampler route (pooled vs. per-group) already follows from
 \code{dispersion_ranef}'s shape alone.}
 
-\item{n}{Number of iid draws per group (default \code{1000L}, as in \code{\link{lmb}}).}
+\item{n}{Number of iid draws per group (default \code{1000L}, as in \code{\link[glmbayes]{lmb}}).}
 
 \item{tv_tol}{Total variation tolerance per stored draw, in (0, 1)
 (default \code{0.01}, the conventional threshold of the honest-burn-in
@@ -182,7 +182,7 @@ how many inner sweeps are shown per stage.}
 }
 \value{
 Object of class \code{"lmerb"}: a list with the following
-components (parallel to \code{\link{glmb}} and \code{\link{lmb}}).
+components (parallel to \code{\link[glmbayes]{glmb}} and \code{\link[glmbayes]{lmb}}).
 
 Every draw slot holds one row per replicate chain, taken at that
 chain's final sweep, so the rows are mutually independent and can be
@@ -289,7 +289,7 @@ Bayesian linear mixed-effects model fit
 \details{
 Fits a Bayesian linear mixed model from an \code{lmer}-style formula,
 returning posterior draws. It is the mixed-model counterpart of
-\code{\link{lmb}} for fixed-effects models.
+\code{\link[glmbayes]{lmb}} for fixed-effects models.
 
 \code{lmerb} builds the design with \code{\link{model_setup}}, embeds the
 companion \code{\link[lme4]{lmer}} fit for reference, and passes both to
@@ -439,5 +439,9 @@ probability distributions via Markov chain Monte Carlo.
 \code{build_mu_all()} and \code{lmerb_posterior_mean()} in \pkg{glmbayesCore},
 \code{\link[glmbayesCore]{rLMMNormal_reg}},
 \code{\link[glmbayesCore]{rNormal_reg_group}},
-\code{\link{lmb}}, \code{\link{glmb}}
+\code{\link[glmbayes]{lmb}}, \code{\link[glmbayes]{glmb}}
+
+Modeling Functions
+\code{\link{glmerb}()}
 }
+\concept{modelfuns}

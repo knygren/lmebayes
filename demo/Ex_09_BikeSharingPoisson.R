@@ -1,4 +1,4 @@
-data("BikeSharing")
+data("BikeSharing", package = "glmbayes")
 
 # Center continuous predictors
 cont_vars <- c("temp", "atemp", "hum", "windspeed", "hr_sin", "hr_cos", "mon_sin", "mon_cos")

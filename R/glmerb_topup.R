@@ -1,4 +1,4 @@
-#' Top up a glmerb fit with further draws
+#' Adding draws to a glmerb fit
 #'
 #' Draws further chains for a fitted \code{\link{glmerb}} model without
 #' repeating its setup: the \code{glmer} reference fit, the ICM posterior
@@ -33,6 +33,7 @@
 #'   to \code{glmerb_topup()}. \code{NULL}, with a message, when \code{fit}
 #'   already reaches \code{target_ess}.
 #' @seealso \code{\link{glmerb}}, \code{\link{glmerb_combine}}
+#' @family mixedmethods
 #' @export
 glmerb_topup <- function(fit, n = NULL, target_ess = NULL, prob = 0.95,
                          progbar = TRUE) {

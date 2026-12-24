@@ -1,6 +1,6 @@
 Package: lmebayes
 Type: Package
-Title: Bayesian Linear Mixed-Effects Models via Two-Block Gibbs Sampling
+Title: Bayesian Linear and Generalized Linear Mixed-Effects Models
 Version: 0.1.0
 Date: 2026-08-10
 Authors@R: c(
@@ -62,5 +62,4 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
 Config/testthat/edition: 3
-LazyData: true
 Language: en-US

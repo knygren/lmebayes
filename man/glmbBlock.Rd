@@ -3,7 +3,7 @@
 \name{glmbBlock}
 \alias{glmbBlock}
 \alias{print.bglmb}
-\title{Fitting Blocked Bayesian Generalized Linear Models}
+\title{Fitting block-wise Bayesian generalized linear models}
 \usage{
 glmbBlock(
   formula,
@@ -120,7 +120,8 @@ the summary method and \code{\link[glmbayesCore]{rNormalGLM_reg_group}} for Gibb
 
 }}
 \seealso{
-glmbayes Modeling Functions
-\code{\link{lmbBlock}()}
+Block-Wise Models (No Pooling)
+\code{\link{lmbBlock}()},
+\code{\link{summary.bglmb}()}
 }
-\concept{modelfuns}
+\concept{blockfuns}

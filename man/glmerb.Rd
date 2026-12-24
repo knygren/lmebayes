@@ -4,7 +4,7 @@
 \alias{glmerb}
 \alias{print.glmerb}
 \alias{extractAIC.glmerb}
-\title{Fit a Bayesian generalized linear mixed-effects model (GLMM) to data, via two-Block Gibbs sampling}
+\title{Fitting Bayesian generalized linear mixed-effects models}
 \usage{
 glmerb(
   formula,
@@ -101,7 +101,7 @@ per-group dispersion is directly user-supplied, not a prior to
 calibrate. \code{glmer} is always
 the plain \code{\link[lme4]{glmer}} fit regardless of \code{dispformula}.}
 
-\item{n}{Number of iid draws per group (default \code{1000L}, as in \code{\link{lmb}}).}
+\item{n}{Number of iid draws per group (default \code{1000L}, as in \code{\link[glmbayes]{lmb}}).}
 
 \item{gap_tol}{Legacy mode--mean gap tolerance. When \code{tv_tol} is
 \code{NULL}, the number of pilot chains is derived as
@@ -298,7 +298,7 @@ Bayesian generalized linear mixed-effects model fit
 \details{
 Draft entry point for \pkg{lmebayes} GLMM models with a \code{glmer}-like
 interface, analogous to \code{\link{lmerb}} for Gaussian responses and to
-\code{\link{glmb}} for fixed-effects GLMs.
+\code{\link[glmbayes]{glmb}} for fixed-effects GLMs.
 
 It takes the same arguments as \code{\link{lmerb}} plus \code{family}.
 With \code{family = gaussian()} it fits the same model as
@@ -421,6 +421,10 @@ probability distributions via Markov chain Monte Carlo.
 }
 \seealso{
 \code{\link{lmerb}}, \code{glmerb_posterior_mode()} in \pkg{glmbayesCore},
-\code{\link{glmb}}; \code{\link[utils]{demo}} for the full sampling workflow
+\code{\link[glmbayes]{glmb}}; \code{\link[utils]{demo}} for the full sampling workflow
 (\code{demo("Ex_14_glmerb_airbnb_small", package = "lmebayes")}).
+
+Modeling Functions
+\code{\link{lmerb}()}
 }
+\concept{modelfuns}

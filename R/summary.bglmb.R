@@ -1,25 +1,6 @@
-#' Summarize bglmb fits
-#'
-#' @description
-#' Summary method for row-block \code{\link[glmbayes]{glmb}} fits (class \code{"bglmb"}).
-#' \code{summary.bglmb} applies \code{\link[glmbayes]{summary.glmb}} to each block;
-#' \code{print.summary.bglmb} follows \code{\link[glmbayes]{summary.mlmb}} /
-#' \code{\link{summary.blmb}} with per-block sections.
-#'
-#' @param object An object of class \code{"bglmb"} from \code{\link{glmbBlock}}.
-#' @param x An object of class \code{"summary.bglmb"}.
-#' @param digits Number of significant digits for printing.
-#' @param \ldots Passed to \code{\link[glmbayes]{summary.glmb}} or print methods.
-#' @return \code{summary.bglmb} returns a named list of \code{"summary.glmb"}
-#'   objects with class \code{"summary.bglmb"}.
-#' @seealso \code{\link{glmbBlock}}, \code{\link{lmbBlock}},
-#'   \code{\link[glmbayes]{summary.mlmb}}, \code{\link{summary.blmb}},
-#'   \code{\link[glmbayes]{summary.glmb}}
-#' @name summary.bglmb
-#' @aliases summary.bglmb print.summary.bglmb
-NULL
+## Summary methods for glmbBlock() fits; documented with summary.blmb.
 
-#' @rdname summary.bglmb
+#' @rdname summary.blmb
 #' @export
 #' @method summary bglmb
 summary.bglmb <- function(object, ...) {
@@ -37,7 +18,7 @@ summary.bglmb <- function(object, ...) {
   res
 }
 
-#' @rdname summary.bglmb
+#' @rdname summary.blmb
 #' @export
 #' @method print summary.bglmb
 print.summary.bglmb <- function(

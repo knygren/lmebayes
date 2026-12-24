@@ -1,4 +1,4 @@
-#' Summarize Bayesian linear mixed model fits
+#' Summarizing Bayesian mixed-effects model fits
 #'
 #' @description
 #' Methods for \code{\link{lmerb}} fits.  \code{summary.lmerb} builds
@@ -58,6 +58,7 @@
 #' @seealso \code{\link{lmerb}}, \code{\link{glmerb}}, \code{\link{print.lmerb}},
 #'   \code{\link{summary_sigma2}}, \code{\link[glmbayes]{summary.glmb}},
 #'   \code{\link[glmbayes]{summary.mlmb}}
+#' @family mixedmethods
 #' @export
 #' @method summary lmerb
 summary.lmerb <- function(object, groups = NULL, digits = max(3L, getOption("digits") - 3L), ...) {
