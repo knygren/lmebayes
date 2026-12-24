@@ -35,7 +35,7 @@ design <- model_setup(form, data = dat)
 cat("\n=== model_setup ===\n\n")
 print(design)
 
-ps <- Prior_Setup_GLMM(form, data = dat, pwt = 0.01)
+ps <- Prior_Setup_GLMM(form, data = dat, pop.pwt = 0.01)
 cat("\n=== Prior_Setup_GLMM ===\n\n")
 print(ps)
 
@@ -43,7 +43,7 @@ fit <- lmerb(
   form,
   data             = dat,
   pfamily_list     = pfamily_list(ps),
-  dispersion_ranef = ps$dispersion_ranef,
+  dispersion_ranef = ps$group.dispersion,
   n                = 1000L
 )
 
@@ -54,10 +54,10 @@ lmebayes:::print_coef_means(fit)
 cat("\nlme4::fixef(fit$lmer):\n")
 print(lme4::fixef(fit$lmer))
 
-re_names <- fit$model_setup$re_coef_names
+re_names <- fit$model_setup$groupef.names
 grp_col  <- fit$model_setup$group_name
 grp_levs <- rownames(coef(fit$lmer)[[grp_col]])
-n_draws  <- nrow(fit$fixef[[re_names[1L]]])
+n_draws  <- nrow(fit$popef[[re_names[1L]]])
 
 ## --- Block 2 fixed effects: MCMC mean vs ICM posterior mean ------------------
 cat("\n=== Posterior means of fixed effects (from Block 2 draws) ===\n\n")
@@ -69,10 +69,10 @@ cat(sprintf("  %-18s  %-28s  %10s  %10s  %10s  %10s  %7s\n",
             strrep("-", 10L), strrep("-", 10L), strrep("-", 10L),
             strrep("-", 10L), strrep("-", 7L)))
 for (k in re_names) {
-  dm_k  <- fit$fixef.means[[k]]
-  sd_k  <- apply(fit$fixef[[k]], 2L, sd)
+  dm_k  <- fit$popef.means[[k]]
+  sd_k  <- apply(fit$popef[[k]], 2L, sd)
   se_k  <- sd_k / sqrt(n_draws)
-  icm_k <- fit$fixef.mode[[k]]
+  icm_k <- fit$popef.mode[[k]]
   for (nm in names(dm_k)) {
     z_val <- (dm_k[[nm]] - icm_k[[nm]]) / se_k[[nm]]
     flag  <- if (abs(z_val) > 2) " *" else "  "
@@ -85,15 +85,15 @@ cat("  (* |z| > 2: draws mean inconsistent with exact ICM posterior mean)\n\n")
 ## --- Random effects: MCMC mean vs ICM posterior mean -----------------------
 cat("=== Random effects: MCMC mean vs ICM posterior mean ===\n\n")
 re_draws_mean <- tapply(
-  seq_len(nrow(fit$coefficients)),
-  fit$coefficients[[grp_col]],
-  function(idx) colMeans(fit$coefficients[idx, re_names, drop = FALSE]),
+  seq_len(nrow(fit$groupef)),
+  fit$groupef[[grp_col]],
+  function(idx) colMeans(fit$groupef[idx, re_names, drop = FALSE]),
   simplify = FALSE
 )
 re_draws_sd <- tapply(
-  seq_len(nrow(fit$coefficients)),
-  fit$coefficients[[grp_col]],
-  function(idx) apply(fit$coefficients[idx, re_names, drop = FALSE], 2L, sd),
+  seq_len(nrow(fit$groupef)),
+  fit$groupef[[grp_col]],
+  function(idx) apply(fit$groupef[idx, re_names, drop = FALSE], 2L, sd),
   simplify = FALSE
 )
 
@@ -109,7 +109,7 @@ for (lev in grp_levs) {
   for (k in re_names) {
     mcmc_m <- re_draws_mean[[lev_chr]][[k]]
     mcmc_s <- re_draws_sd[[lev_chr]][[k]]
-    icm_m  <- fit$ranef.mode[lev_chr, k]
+    icm_m  <- fit$groupef.mode[lev_chr, k]
     se_val <- mcmc_s / sqrt(n_draws)
     z_val  <- (mcmc_m - icm_m) / se_val
     flag   <- if (abs(z_val) > 3) " *" else "  "

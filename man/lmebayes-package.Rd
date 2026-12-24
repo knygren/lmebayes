@@ -51,8 +51,8 @@ simulation.}
 \item{\code{vignette("Chapter-13")}}{Comparison with \pkg{lme4} and
 \pkg{glmmTMB}.}
 }
-Engine internals, derivations, and convergence theory are documented in
-the \code{Chapter-B*} vignettes of \pkg{lmebayesCore}; the iid GLM stack
+Engine internals, derivations and convergence theory are documented in
+the \pkg{glmbayesCore} vignettes Core 20 to Core 30; the iid GLM stack
 underneath is documented in \pkg{glmbayes}.
 }
 
@@ -61,9 +61,10 @@ underneath is documented in \pkg{glmbayes}.
 In interactive sessions, attaching the package with \code{library(lmebayes)}
 may emit a short \code{\link{packageStartupMessage}}
 when \code{has_opencl()} is \code{FALSE} (typical for CRAN binaries) but a
-GPU or OpenCL stack appears available on the host. OpenCL modelling paths
-require a source install with OpenCL at compile time;
-\code{has_opencl()} then reports whether that build succeeded.
+GPU or OpenCL stack appears available on the host. \pkg{lmebayes} has no
+compiled code; OpenCL modelling paths require \pkg{glmbayesCore} to be
+installed from source with OpenCL, and \code{has_opencl()} reports whether
+that build succeeded.
 Set \code{options(glmbayes.quiet_opencl_startup = TRUE)} to suppress attach
 notes (recommended for CI and \command{R CMD check}).
 }

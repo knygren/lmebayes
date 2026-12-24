@@ -57,7 +57,7 @@ design <- model_setup(form_lmer, data = dat)
 cat("\n=== model_setup ===\n\n")
 print(design)
 
-ps <- Prior_Setup_GLMM(form_lmer, data = dat, pwt = 0.01)
+ps <- Prior_Setup_GLMM(form_lmer, data = dat, pop.pwt = 0.01)
 cat("\n=== Prior_Setup_GLMM ===\n\n")
 print(ps)
 
@@ -68,7 +68,7 @@ fit <- lmerb(
   form_lmer,
   data = dat,
   pfamily_list = pfamily_list(ps),
-  dispersion_ranef = ps$dispersion_ranef,
+  dispersion_ranef = ps$group.dispersion,
   n = 1000L
 )
 
@@ -76,16 +76,16 @@ cat("\n=== summary(fit) ===\n\n")
 print(summary(fit))
 
 grp_col  <- fit$model_setup$group_name
-re_names <- fit$model_setup$re_coef_names
+re_names <- fit$model_setup$groupef.names
 grp_levs <- rownames(coef(fit$lmer)[[grp_col]])
 
 ## --- Posterior means of fixed effects from Block 2 draws -----------------
-## fit$fixef.means[[k]]: MCMC mean of the n Block 2 gamma_k draws.
+## fit$popef.means[[k]]: MCMC mean of the n Block 2 gamma_k draws.
 ## Directly comparable to lme4::fixef() (same parameter scale).
-## fit$fixef.mode: exact ICM posterior mean (used as H0 for z-test below).
+## fit$popef.mode: exact ICM posterior mean (used as H0 for z-test below).
 ## z = (draws mean - ICM mean) / (draws SD / sqrt(n)); flag |z| > 2 with *.
 cat("\n=== Posterior means of fixed effects (from Block 2 draws) ===\n\n")
-n_draws     <- nrow(fit$fixef[[re_names[1L]]])
+n_draws     <- nrow(fit$popef[[re_names[1L]]])
 cat(sprintf("  %-18s  %-28s  %10s  %10s  %10s  %10s  %7s\n",
             "RE component", "parameter", "draws mean", "draws SD", "SE(mean)", "ICM mean", "z"))
 cat(sprintf("  %-18s  %-28s  %10s  %10s  %10s  %10s  %7s\n",
@@ -93,10 +93,10 @@ cat(sprintf("  %-18s  %-28s  %10s  %10s  %10s  %10s  %7s\n",
             strrep("-", 10L), strrep("-", 10L), strrep("-", 10L),
             strrep("-", 10L), strrep("-", 7L)))
 for (k in re_names) {
-  dm_k  <- fit$fixef.means[[k]]
-  sd_k  <- apply(fit$fixef[[k]], 2L, sd)
+  dm_k  <- fit$popef.means[[k]]
+  sd_k  <- apply(fit$popef[[k]], 2L, sd)
   se_k  <- sd_k / sqrt(n_draws)
-  icm_k <- fit$fixef.mode[[k]]
+  icm_k <- fit$popef.mode[[k]]
   for (nm in names(dm_k)) {
     z_val <- (dm_k[[nm]] - icm_k[[nm]]) / se_k[[nm]]
     flag  <- if (abs(z_val) > 2) " *" else "  "
@@ -108,7 +108,7 @@ cat("  (* |z| > 2: draws mean inconsistent with exact ICM posterior mean)\n")
 cat("\n")
 
 ## --- Z-test: MCMC mean vs ICM posterior mean for random effects -------------
-## fit$ranef.mode: exact ICM posterior mean (J x p_re), rows = group levels.
+## fit$groupef.mode: exact ICM posterior mean (J x p_re), rows = group levels.
 ## MCMC mean computed as the per-group average of the n Block 1 draws.
 ## z = (MCMC mean - ICM mean) / (draws SD / sqrt(n))
 ## With J * p_re tests we expect a few |z| > 2 by chance; flag |z| > 3.
@@ -118,15 +118,15 @@ cat("=== Random effects: MCMC mean vs ICM posterior mean ===\n\n")
 ## Compute per-group MCMC means and SDs from the stored coefficients.
 ## simplify=FALSE forces a named list regardless of output length.
 re_draws_mean <- tapply(
-  seq_len(nrow(fit$coefficients)),
-  fit$coefficients[[grp_col]],
-  function(idx) colMeans(fit$coefficients[idx, re_names, drop = FALSE]),
+  seq_len(nrow(fit$groupef)),
+  fit$groupef[[grp_col]],
+  function(idx) colMeans(fit$groupef[idx, re_names, drop = FALSE]),
   simplify = FALSE
 )
 re_draws_sd <- tapply(
-  seq_len(nrow(fit$coefficients)),
-  fit$coefficients[[grp_col]],
-  function(idx) apply(fit$coefficients[idx, re_names, drop = FALSE], 2L, sd),
+  seq_len(nrow(fit$groupef)),
+  fit$groupef[[grp_col]],
+  function(idx) apply(fit$groupef[idx, re_names, drop = FALSE], 2L, sd),
   simplify = FALSE
 )
 n_re_draws <- n_draws   # same n as fixed effects
@@ -137,7 +137,7 @@ cat(sprintf("  %-6s  %-18s  %10s  %10s  %10s  %6s\n",
             strrep("-", 6L), strrep("-", 18L),
             strrep("-", 10L), strrep("-", 10L), strrep("-", 10L), strrep("-", 6L)))
 
-icm_b <- fit$ranef.mode   # J x p_re, rownames = group levels
+icm_b <- fit$groupef.mode   # J x p_re, rownames = group levels
 
 n_flagged <- 0L
 for (lev in grp_levs) {
@@ -166,8 +166,8 @@ lmebayes:::print_mer_bayes_re_compare(fit, detail = "full", digits = 3L)
 
 ## coda: one chain per factor level (10000 draws x p_re per school)
 coef_split <- split(
-  fit$coefficients,
-  factor(fit$coefficients[[grp_col]], levels = grp_levs)
+  fit$groupef,
+  factor(fit$groupef[[grp_col]], levels = grp_levs)
 )
 mcmc_by_level <- coda::mcmc.list(lapply(coef_split, function(d) {
   coda::mcmc(as.matrix(d[, re_names, drop = FALSE]))

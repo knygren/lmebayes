@@ -101,7 +101,7 @@ print_glmer_glmerb_fixed_compare <- function(glmerb_fit,
   if (is.null(glmer_fit)) {
     stop("Need a reference glmer fit (fit$glmer).", call. = FALSE)
   }
-  re_names <- glmerb_fit$model_setup$re_coef_names
+  re_names <- glmerb_fit$model_setup$groupef.names
   smb      <- summary(glmerb_fit)
   gtab     <- summary(glmer_fit)$coefficients
 
@@ -201,7 +201,7 @@ print_glmer_check(
 
 design <- model_setup(form_glmerb, data = dat, family = binomial())
 cat("\n=== model_setup (X_hyper per RE component) ===\n\n")
-for (k in design$re_coef_names) {
+for (k in design$groupef.names) {
   cat(k, ":\n")
   print(colnames(design$W[[k]]))
 }
@@ -215,7 +215,7 @@ ps <- Prior_Setup_GLMM(
   form_glmerb,
   data   = dat,
   family = binomial(),
-  pwt    = 0.01
+  pop.pwt    = 0.01
 )
 
 print(ps)
@@ -226,7 +226,11 @@ fit <- glmerb(
   data         = dat,
   family       = binomial(),
   pfamily_list = pfamily_list(ps),
-  n            = 3000L,
+  n            = 1000L,
+  ## rwt = 0.5: at the default 0.01 the weakly identified state effects
+  ## need ~640-700 sweeps per chain (1-2 h).  Check the [ridge] line
+  ## (ESS, Pareto k) for the PSIS reweighting to rwt = 0.
+  rwt          = 0.5,
   mode_gap_max = 1.0,
   progbar      = FALSE
 )

@@ -31,7 +31,7 @@ dat$neighborhood <- droplevels(factor(dat$neighborhood))
 form <- reviews ~ walk_c + rating_c + (1 + rating_c || neighborhood)
 
 ## Default hyperpriors calibrated from a reference glmer fit (weak prior).
-ps <- Prior_Setup_GLMM(form, data = dat, family = poisson(), pwt = 0.01)
+ps <- Prior_Setup_GLMM(form, data = dat, family = poisson(), pop.pwt = 0.01)
 
 ## Inflate tau^2 to stress-test convergence calibration (optional).
 #ps$Sigma_ranef <- ps$Sigma_ranef * 25
@@ -52,15 +52,15 @@ cat(sprintf(
 ))
 
 ## Overall centering diagnostics: posterior mean vs pilot mean and mode.
-re_names <- fit$model_setup$re_coef_names
-X <- do.call(cbind, lapply(re_names, function(k) fit$fixef[[k]]))
+re_names <- fit$model_setup$groupef.names
+X <- do.call(cbind, lapply(re_names, function(k) fit$popef[[k]]))
 cn <- unlist(lapply(re_names, function(k) {
-  paste0(k, "::", colnames(fit$fixef[[k]]))
+  paste0(k, "::", colnames(fit$popef[[k]]))
 }))
 colnames(X) <- cn
 beta_bar <- colMeans(X)
-theta_pilot <- unlist(lapply(re_names, function(k) fit$fixef.init[[k]]))
-theta_mode  <- unlist(lapply(re_names, function(k) fit$fixef.mode[[k]]))
+theta_pilot <- unlist(lapply(re_names, function(k) fit$popef.init[[k]]))
+theta_mode  <- unlist(lapply(re_names, function(k) fit$popef.mode[[k]]))
 names(theta_pilot) <- cn
 names(theta_mode)  <- cn
 

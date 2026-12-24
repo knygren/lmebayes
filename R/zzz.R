@@ -48,10 +48,10 @@
   }
 
   packageStartupMessage(
-    "Note: lmebayes provides full CPU capability in this session ",
-    "(block/multi Gibbs via glmbayes engines). GPU acceleration is recommended ",
-    "for bigger models and appears available. Reinstall glmbayes and/or lmebayes ",
-    "from source with OpenCL at compile time to enable it; see opencltools::diagnose_glmbayes()."
+    "Note: lmebayes provides full CPU capability in this session. GPU ",
+    "acceleration is recommended for bigger models and appears available. ",
+    "Reinstall glmbayesCore from source with OpenCL at compile time to enable ",
+    "it; see vignette(\"Core-11\", package = \"glmbayesCore\")."
   )
   invisible()
 }

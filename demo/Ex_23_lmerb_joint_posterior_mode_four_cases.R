@@ -9,7 +9,7 @@
 ## dispersion_ranef is dGamma(), else ICM at plug-ins).
 ##
 ## Known-variance subcases:
-##   1  fixed sigma^2, fixed tau^2     (dNormal Block~2, ps$dispersion_ranef)
+##   1  fixed sigma^2, fixed tau^2     (dNormal Block~2, ps$group.dispersion)
 ##   3  random sigma^2, fixed tau^2    (dGamma dispersion_ranef)
 ##
 ## Estimated-variance cases 2 and 4 are in
@@ -47,14 +47,14 @@ design <- model_setup(form_lmer, data = dat)
 cat("\n=== model_setup ===\n\n")
 print(design)
 
-ps <- Prior_Setup_GLMM(form_lmer, data = dat, pwt = 0.01)
+ps <- Prior_Setup_GLMM(form_lmer, data = dat, pop.pwt = 0.01)
 cat("\n=== Prior_Setup_GLMM ===\n\n")
 print(ps)
 
 pf <- pfamily_list(ps)
 
 ## Case 3: dGamma() on observation dispersion -- all hyperparameters from ps.
-m_disp <- ps$ing_prior_measurement
+m_disp <- ps$group.ing_prior
 disp_pf <- dGamma(
   shape          = m_disp$shape,
   rate           = m_disp$rate,
@@ -69,7 +69,7 @@ fit1 <- lmerb(
   form_lmer,
   data             = dat,
   pfamily_list     = pf,
-  dispersion_ranef = ps$dispersion_ranef,
+  dispersion_ranef = ps$group.dispersion,
   simulate         = FALSE
 )
 

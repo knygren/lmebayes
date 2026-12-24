@@ -40,16 +40,16 @@ form_lmer <- score_ppvt ~
   (1 + distracted_ppvt + distracted_a1 || school_id)
 
 design_all <- model_setup(form_lmer, data = dat)
-full_rank_schools <- names(design_all$re_rank)[design_all$re_rank]
+full_rank_schools <- names(design_all$groupef.rank)[design_all$groupef.rank]
 cat(sprintf(
   "\n=== Full-rank filter: %d of %d schools kept ===\n",
   length(full_rank_schools),
-  length(design_all$re_rank)
+  length(design_all$groupef.rank)
 ))
-if (length(full_rank_schools) < length(design_all$re_rank)) {
+if (length(full_rank_schools) < length(design_all$groupef.rank)) {
   cat(
     "  Dropped:",
-    paste(names(design_all$re_rank)[!design_all$re_rank], collapse = ", "),
+    paste(names(design_all$groupef.rank)[!design_all$groupef.rank], collapse = ", "),
     "\n"
   )
 }
@@ -71,15 +71,15 @@ if (length(drop)) {
 design <- model_setup(form_lmer, data = dat)
 cat("\n=== model_setup (full-rank schools only) ===\n\n")
 print(design)
-stopifnot(all(design$re_rank))
+stopifnot(all(design$groupef.rank))
 
-ps <- Prior_Setup_GLMM(form_lmer, data = dat, pwt = 0.01)
+ps <- Prior_Setup_GLMM(form_lmer, data = dat, pop.pwt = 0.01)
 cat("\n=== Prior_Setup_GLMM ===\n\n")
 print(ps)
 
 pf <- pfamily_list(ps)
 
-m_disp <- ps$ing_prior_measurement
+m_disp <- ps$group.ing_prior
 disp_pf <- dGamma(
   shape          = m_disp$shape,
   rate           = m_disp$rate,
@@ -100,7 +100,7 @@ cat(sprintf(
 ))
 
 grp_col      <- design$group_name
-re_names_ref <- design$re_coef_names
+re_names_ref <- design$groupef.names
 fe_lmer      <- lme4::fixef(fit_lmer)
 coef_raw     <- as.data.frame(coef(fit_lmer)[[grp_col]])
 cn_lmer      <- names(coef_raw)
@@ -166,7 +166,7 @@ coef_anchor <- vapply(re_names_ref, function(k) {
   }
 }, numeric(1L))
 
-mu_all_lmer <- build_mu_all(design, fixef_lmer)$mu_all
+mu_all_lmer <- glmbayesCore:::build_mu_all(design, fixef_lmer)$mu_all
 
 grp_levs  <- rownames(coef_raw)
 lmer_full <- matrix(
@@ -205,35 +205,26 @@ fit <- lmerb(
 
 stopifnot(identical(fit$prior$dispersion_mode, "gamma"))
 stopifnot(!isTRUE(fit$prior$any_non_normal))
-stopifnot(is.matrix(fit$fixef.dispersion))
+stopifnot(is.matrix(fit$popef.dispersion))
 stopifnot(
-  all(is.finite(fit$fixef.dispersion)), all(fit$fixef.dispersion > 0),
-  all(apply(fit$fixef.dispersion, 2L, stats::sd) == 0)
+  all(is.finite(fit$popef.dispersion)), all(fit$popef.dispersion > 0),
+  all(apply(fit$popef.dispersion, 2L, stats::sd) == 0)
 )
-stopifnot(!is.null(fit$pilot_chisq))
-stopifnot(fit$pilot_chisq$n_pilot > 0L)
-stopifnot(identical(fit$pilot_chisq$n_pilot, fit$convergence$n_pilot))
-stopifnot(is.finite(fit$pilot_chisq$p_value))
-stopifnot(!is.null(fit$sweep_history$main))
+## Pooled dGamma() sigma^2 is exact iid (accept-reject on sigma^2, then exact
+## Gaussian coefficients): no pilot stage, chi-squared check or sweep history.
 
 cat("\n=== summary(lmerb fit) ===\n\n")
 print(summary(fit))
 
-cat(sprintf(
-  "\nPilot vs mode (chi-squared): p = %.4g (n_pilot = %d, m_convergence_pilot = %d)\n",
-  fit$pilot_chisq$p_value,
-  fit$pilot_chisq$n_pilot,
-  fit$convergence$m_convergence_pilot
-))
 
-re_names <- fit$model_setup$re_coef_names
-n_draws  <- nrow(fit$fixef[[re_names[1L]]])
-stopifnot(identical(n_draws, 1000L))
+re_names <- fit$model_setup$groupef.names
+n_draws  <- nrow(fit$popef[[re_names[1L]]])
+stopifnot(n_draws >= 1000L)  # top-up can add draws
 
 cat("\n=== Block 2 fixed effects: draws mean vs ICM mean ===\n\n")
 for (k in re_names) {
-  dm_k  <- fit$fixef.means[[k]]
-  icm_k <- fit$fixef.mode[[k]]
+  dm_k  <- fit$popef.means[[k]]
+  icm_k <- fit$popef.mode[[k]]
   for (nm in names(dm_k)) {
     cat(sprintf("  %-28s  draws = %8.4f  ICM = %8.4f\n", nm, dm_k[[nm]], icm_k[[nm]]))
   }

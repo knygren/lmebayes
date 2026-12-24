@@ -35,7 +35,7 @@ dat$violent_i <- as.integer(
 form_book <- removed ~ violent + antifamily + language + (1 | state)
 form_glmerb <- removed_i ~ violent_i + (1 + violent_i || state)
 
-ps <- Prior_Setup_GLMM(form_glmerb, data = dat, family = binomial(), pwt = 0.01)
+ps <- Prior_Setup_GLMM(form_glmerb, data = dat, family = binomial(), pop.pwt = 0.01)
 
 print(ps)
 
@@ -44,7 +44,11 @@ fit <- glmerb(
   data         = dat,
   family       = binomial(),
   pfamily_list = pfamily_list(ps),
-  n            = 3000L,
+  n            = 1000L,
+  ## rwt = 0.5: at the default 0.01 the weakly identified state effects
+  ## need ~640-700 sweeps per chain (1-2 h).  Check the [ridge] line
+  ## (ESS, Pareto k) for the PSIS reweighting to rwt = 0.
+  rwt          = 0.5,
   mode_gap_max = 1.0,
   progbar = TRUE
 )
@@ -232,8 +236,8 @@ for (st in list(fit$sweep_history$pilot, fit$sweep_history$main)) {
 
 if (!is.null(fit$sweep_history$main)) {
   re_names_var <- fit$sweep_history$main$re_names
-  n_main_var <- if (!is.null(fit$fixef)) {
-    nrow(as.matrix(fit$fixef[[re_names_var[1L]]]))
+  n_main_var <- if (!is.null(fit$popef)) {
+    nrow(as.matrix(fit$popef[[re_names_var[1L]]]))
   } else {
     NULL
   }
@@ -369,7 +373,7 @@ if (!is.null(fit$sweep_history$main)) {
 ## --- Temporary: proxy D_l = (E[gamma|start] - mu)^T Sigma^{-1} (.) -----------
 ## Uses main-final cross-chain mean and covariance (n stored draws) as proxies
 ## for mu_1 and Sigma_11.  Pilot and main each get one plot vs inner sweep.
-## (Sweep-history tables supply cross-chain means; Sigma_hat from cov of fit$fixef.)
+## (Sweep-history tables supply cross-chain means; Sigma_hat from cov of fit$popef.)
 
 .ex16_stack_sweep_means <- function(tab, sweep, re_names, fixef_template) {
   v <- numeric(0L)
@@ -439,7 +443,7 @@ if (!is.null(fit$sweep_history$main)) {
     }
     ylim <- c(0, y_top * 1.05)
   }
-  sub <- "(ref: main-final mu, Sigma from fit$fixef)"
+  sub <- "(ref: main-final mu, Sigma from fit$popef)"
   if (!is.null(n_chains)) {
     sub <- paste0(sub, sprintf("; n = %d chains", as.integer(n_chains)))
   }
@@ -456,11 +460,11 @@ if (!is.null(fit$sweep_history$main)) {
   invisible(D)
 }
 
-if (!is.null(fit$sweep_history$main) && !is.null(fit$fixef)) {
+if (!is.null(fit$sweep_history$main) && !is.null(fit$popef)) {
   re_names <- fit$sweep_history$main$re_names
   G_main <- do.call(
     cbind,
-    lapply(re_names, function(k) as.matrix(fit$fixef[[k]]))
+    lapply(re_names, function(k) as.matrix(fit$popef[[k]]))
   )
   mu_hat <- colMeans(G_main)
   Sigma_inv <- solve(stats::cov(G_main))
@@ -469,10 +473,10 @@ if (!is.null(fit$sweep_history$main) && !is.null(fit$fixef)) {
   if (is.null(n_pilot) && !is.null(fit$convergence)) {
     n_pilot <- fit$convergence$n_pilot
   }
-  gamma_mode <- .ex16_stack_fixef_list(fit$fixef.mode, re_names, fit$fixef)
+  gamma_mode <- .ex16_stack_fixef_list(fit$popef.mode, re_names, fit$popef)
   D_mode <- .ex16_mahalanobis_sq(gamma_mode, mu_hat, Sigma_inv)
 
-  cat("\n--- Temporary proxy D_l (main-final mu, Sigma from fit$fixef) ---\n")
+  cat("\n--- Temporary proxy D_l (main-final mu, Sigma from fit$popef) ---\n")
   cat(sprintf(
     "  q = %d; mu_hat and Sigma_hat from n = %d main chains\n",
     ncol(G_main), n_main
@@ -487,13 +491,13 @@ if (!is.null(fit$sweep_history$main) && !is.null(fit$fixef)) {
   D_main_sweeps <- .ex16_proxy_D_by_sweep(
     fit$sweep_history$main$table,
     re_names,
-    fit$fixef,
+    fit$popef,
     mu_hat,
     Sigma_inv
   )
   D_main <- c(`-1` = D_mode, D_main_sweeps)
-  if (!is.null(fit$fixef.init)) {
-    gamma_pilot <- .ex16_stack_fixef_list(fit$fixef.init, re_names, fit$fixef)
+  if (!is.null(fit$popef.init)) {
+    gamma_pilot <- .ex16_stack_fixef_list(fit$popef.init, re_names, fit$popef)
     D_pilot_start <- .ex16_mahalanobis_sq(gamma_pilot, mu_hat, Sigma_inv)
     cat(sprintf("  D at pilot mean (main start): %.4g\n", D_pilot_start))
     D_main <- c(`-1` = D_mode, `0` = D_pilot_start, D_main_sweeps)
@@ -506,7 +510,7 @@ if (!is.null(fit$sweep_history$main) && !is.null(fit$fixef)) {
     D_pilot <- .ex16_proxy_D_by_sweep(
       fit$sweep_history$pilot$table,
       re_names,
-      fit$fixef,
+      fit$popef,
       mu_hat,
       Sigma_inv,
       min_sweep = 0L

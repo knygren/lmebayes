@@ -123,19 +123,54 @@ matrix-level samplers and convergence plots are implemented in
 
 ## Examples and demos
 
-Help-page examples (`example("lmerb")`, `example("glmerb")`) are quick and
-compute point estimates only. The demos run full sampling workflows:
+Use `example()` for quick help-page examples (setup and point estimates only;
+safe for `R CMD check`). Use `demo()` for full sampling workflows with stored
+draws (may take minutes). After sampling, the demos print tables comparing the
+**lme4** reference fit with the Bayesian posterior means of the random
+effects.
+
+For occasional sampler validation after major algorithm changes, see
+[`tests/manual/README.md`](tests/manual/README.md)
+(`Rscript tests/manual/run_all.R small`).
 
 ```r
-demo("Ex_14_lmerb_Sleepstudy", package = "lmebayes")     # small lme4-style LMM
-demo("Ex_12_lmerb_BigWordClub", package = "lmebayes")    # larger LMM
-demo("Ex_14_glmerb_airbnb_small", package = "lmebayes")  # small Poisson GLMM
-demo("Ex_13_glmerb_Airbnb", package = "lmebayes")        # larger Poisson GLMM
-demo("Ex_16_glmerb_book_banning", package = "lmebayes")  # binomial GLMM
-demo("Ex_24_lmerb_dGamma_BigWordClub", package = "lmebayes")  # sampled residual variance
+## Bayesian linear mixed-effects model (no simulation)
+example("lmerb")    ## big_word_club Gaussian LMM (small formula)
+
+## Small lme4-style model with simulation (sleepstudy)
+demo("Ex_14_lmerb_Sleepstudy", package = "lmebayes")
+
+## Bayesian generalized linear mixed-effects model (no simulation)
+example("glmerb")   ## airbnb_small Poisson GLMM
+
+## Same model with simulation
+demo("Ex_14_glmerb_airbnb_small", package = "lmebayes")
+
+## Larger lmerb model
+demo("Ex_12_lmerb_BigWordClub", package = "lmebayes")
+
+## Larger glmerb model
+demo("Ex_13_glmerb_Airbnb", package = "lmebayes")
+
+## Bayes Rules book_banning (binomial GLMM; requires bayesrules)
+demo("Ex_16_glmerb_book_banning", package = "lmebayes")
+## Minimal Ch. 18-style: violent_i + state RE / random slope
+
+demo("Ex_19_glmerb_book_banning_state_covariates", package = "lmebayes")
+## State covariates in X_hyper for the intercept RE
+
+demo("Ex_23_lmerb_joint_posterior_mode_four_cases", package = "lmebayes")
+## Gaussian LMM: known-variance routes at lmerb() (joint mode / ICM; no Gibbs)
+##   case 1 -> rLMMNormal_reg_known_vcov
+##   case 3 -> rLMMindepNormalGamma_reg_known_vcov
+
+demo("Ex_24_lmerb_dGamma_BigWordClub", package = "lmebayes")
+## Gaussian LMM, random sigma^2 (dGamma dispersion_ranef); fixed Block~2 tau^2
+##   -> rLMMindepNormalGamma_reg_known_vcov (Ex_23 case 3 with Gibbs)
+##   TEMP: full-rank schools only (see demo header)
 ```
 
-`demo(package = "lmebayes")` lists them all.
+`demo(package = "lmebayes")` lists all demos.
 
 ## Vignettes
 
@@ -204,9 +239,7 @@ likelihood-subgradient accept-reject samplers of Nygren and Nygren (2006).
 Inventories of exported and internal functions are in
 [inst/R_EXPORTED_AND_DOCUMENTED.md](inst/R_EXPORTED_AND_DOCUMENTED.md),
 [inst/R_INTERNAL_HELPERS.md](inst/R_INTERNAL_HELPERS.md) and
-[inst/R_FUNCTION_INVENTORY.md](inst/R_FUNCTION_INVENTORY.md). Sampler
-validation runs for use after algorithm changes are described in
-[tests/manual/README.md](tests/manual/README.md).
+[inst/R_FUNCTION_INVENTORY.md](inst/R_FUNCTION_INVENTORY.md).
 
 ## License
 

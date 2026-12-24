@@ -38,12 +38,9 @@ Imports:
     glmbayes (>= 0.9.76),
     stats,
     lme4,
-    Rcpp (>= 1.1.1),
-    RcppParallel,
     Rdpack (>= 0.11-0),
     opencltools (>= 0.8.0)
 RdMacros: Rdpack
-LinkingTo: Rcpp, RcppArmadillo, RcppParallel
 Depends: MASS, R (>= 3.5.0)
 Suggests:
     coda,
@@ -57,7 +54,9 @@ Suggests:
     knitr,
     rmarkdown
 VignetteBuilder: knitr
-SystemRequirements: Optional OpenCL support. If available, GPU acceleration will be used; otherwise, computation runs on CPU. 
+SystemRequirements: Optional OpenCL support through 'glmbayesCore'. If
+    available, GPU acceleration will be used; otherwise, computation runs on
+    CPU.
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3

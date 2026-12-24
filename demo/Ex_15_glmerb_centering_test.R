@@ -61,7 +61,7 @@ stopifnot(nlevels(dat$neighborhood) == 6L)
 
 form <- reviews ~ walk_c + rating_c + (1 + rating_c || neighborhood)
 
-ps <- Prior_Setup_GLMM(form, data = dat, family = poisson(), pwt = 0.01)
+ps <- Prior_Setup_GLMM(form, data = dat, family = poisson(), pop.pwt = 0.01)
 
 fit <- glmerb(
   form,
@@ -73,12 +73,12 @@ fit <- glmerb(
   mode_gap_max = 1.0,
 )
 
-re_names <- fit$model_setup$re_coef_names
+re_names <- fit$model_setup$groupef.names
 stopifnot(identical(re_names, c("(Intercept)", "rating_c")))
 
-n_draws <- nrow(fit$fixef[[re_names[1L]]])
-stopifnot(identical(n_draws, 10000L))
-stopifnot(!is.null(fit$fixef.init))
+n_draws <- nrow(fit$popef[[re_names[1L]]])
+stopifnot(n_draws >= 10000L)  # top-up can add draws
+stopifnot(!is.null(fit$popef.init))
 stopifnot(is.list(fit$convergence), is.finite(fit$convergence$m_convergence))
 stopifnot(fit$pilot_chisq$n_pilot > 0L)
 stopifnot(fit$pilot_chisq$n_pilot < 10000L)
@@ -87,16 +87,16 @@ stopifnot(identical(fit$convergence$n_pilot_source, "cost"))
 stopifnot(identical(fit$convergence$m_convergence_pilot, 9L))
 stopifnot(identical(fit$convergence$mode_gap_max, 1.0))
 
-X <- do.call(cbind, lapply(re_names, function(k) fit$fixef[[k]]))
+X <- do.call(cbind, lapply(re_names, function(k) fit$popef[[k]]))
 cn <- unlist(lapply(re_names, function(k) {
-  paste0(k, "::", colnames(fit$fixef[[k]]))
+  paste0(k, "::", colnames(fit$popef[[k]]))
 }))
 colnames(X) <- cn
 stopifnot(all(is.finite(X)))
 
 beta_bar <- colMeans(X)
-theta_pilot <- unlist(lapply(re_names, function(k) fit$fixef.init[[k]]))
-theta_mode  <- unlist(lapply(re_names, function(k) fit$fixef.mode[[k]]))
+theta_pilot <- unlist(lapply(re_names, function(k) fit$popef.init[[k]]))
+theta_mode  <- unlist(lapply(re_names, function(k) fit$popef.mode[[k]]))
 names(theta_pilot) <- cn
 names(theta_mode)  <- cn
 

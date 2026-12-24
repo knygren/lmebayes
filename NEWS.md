@@ -1,5 +1,10 @@
 # lmebayes (development version)
 
+* **No compiled code.** lmebayes is now a pure R package: all compiled code,
+  including the OpenCL paths, lives in glmbayesCore. `has_opencl()` now
+  reports whether the installed glmbayesCore was built with OpenCL. Rcpp and
+  RcppParallel are no longer dependencies.
+
 * **Help pages reorganized.** Pages are grouped into families matching
   glmbayesCore (modeling functions, methods for fitted mixed models,
   mixed-model distribution and setup functions, two-block convergence tools,

@@ -38,3 +38,5 @@
 ^legacy_code$
 ^inst/DESIGN_RGLM_BLOCKS\.md$
 ^references$
+^.*\.Rcheck$
+^lmebayes_.*\.tar\.gz$

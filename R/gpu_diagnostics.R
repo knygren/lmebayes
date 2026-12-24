@@ -1,13 +1,13 @@
 #' GPU and OpenCL diagnostics
 #'
 #' @description
-#' \pkg{lmebayes} reuses OpenCL host utilities from \pkg{opencltools} and
-#' compile-time probing via \code{\link{has_opencl}()}.
+#' \pkg{lmebayes} has no compiled code; all OpenCL work happens in
+#' \pkg{glmbayesCore}. It reuses host utilities from \pkg{opencltools}.
 #'
 #' @section Package-specific (\pkg{lmebayes}):
 #' \itemize{
-#'   \item \code{\link{has_opencl}()} --- \code{TRUE} if this \pkg{lmebayes}
-#'     build was compiled with OpenCL.
+#'   \item \code{\link{has_opencl}()} --- \code{TRUE} if the installed
+#'     \pkg{glmbayesCore} was compiled with OpenCL.
 #' }
 #'
 #' @section Host / runtime (\pkg{opencltools}):
@@ -21,10 +21,9 @@
 #'     \code{\link[opencltools:load_kernel_source]{load_kernel_library}()}
 #' }
 #'
-#' @section Modelling with OpenCL (\pkg{glmbayes}):
-#' Envelope and GLM sampling with \code{use_opencl = TRUE} use the
-#' \pkg{glmbayes} DLL; see \code{\link[glmbayes:gpu_diagnostics]{has_opencl}()}
-#' there for that build flag.
+#' @section Modelling with OpenCL (\pkg{glmbayesCore}):
+#' Envelope and GLM sampling with \code{use_opencl = TRUE} run in
+#' \pkg{glmbayesCore}; see \code{vignette("Core-11", package = "glmbayesCore")}.
 #'
 #' @keywords internal
 #' @name gpu_diagnostics

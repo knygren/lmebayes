@@ -1,20 +1,22 @@
 #' Checking OpenCL support
 #'
 #' @description
-#' Returns whether **this** \pkg{lmebayes} installation was built with OpenCL
-#' support (link-time / `USE_OPENCL`). This is independent of
-#' \code{\link[opencltools:gpu_diagnostics]{has_opencl}()} in \pkg{opencltools},
-#' which probes the host runtime (ICD, drivers, headers).
+#' Returns whether the installed \pkg{glmbayesCore}, which does all of the
+#' GPU work for \pkg{lmebayes}, was built with OpenCL support. \pkg{lmebayes}
+#' itself has no compiled code. Equivalent to
+#' \code{\link[glmbayesCore]{glmbayesCore_has_opencl}()}.
 #'
-#' For workstation diagnostics (drivers, PATH, ICD), use
+#' Binary packages are built without OpenCL. To enable it, install
+#' \pkg{glmbayesCore} from source on a system with OpenCL; see
+#' \code{vignette("Core-11", package = "glmbayesCore")}. For workstation
+#' diagnostics (drivers, PATH, ICD), use
 #' \code{\link[opencltools:gpu_diagnostics]{diagnose_glmbayes}()} from
-#' \pkg{opencltools}. For kernel loading from \code{inst/cl/}, use
-#' \code{\link[opencltools:load_kernel_source]{load_kernel_source}()} with the
-#' appropriate \code{package} argument once \pkg{opencltools} is installed.
+#' \pkg{opencltools}.
 #'
 #' @return Logical scalar.
 #' @export
-#' @seealso \pkg{opencltools}, \pkg{glmbayes}
+#' @seealso \code{\link[glmbayesCore]{glmbayesCore_has_opencl}},
+#'   \code{\link[glmbayesCore]{diagnose_glmbayes}}
 has_opencl <- function() {
-  .has_opencl_cpp()
+  isTRUE(glmbayesCore::glmbayesCore_has_opencl())
 }

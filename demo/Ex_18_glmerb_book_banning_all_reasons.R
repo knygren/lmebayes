@@ -89,7 +89,7 @@ print_glmer_glmerb_fixed_compare <- function(glmerb_fit,
   if (is.null(glmer_fit)) {
     stop("Need a reference glmer fit (fit$glmer).", call. = FALSE)
   }
-  re_names <- glmerb_fit$model_setup$re_coef_names
+  re_names <- glmerb_fit$model_setup$groupef.names
   smb      <- summary(glmerb_fit)
   gtab     <- summary(glmer_fit)$coefficients
 
@@ -191,7 +191,7 @@ form_book <- removed ~
 
 design <- model_setup(form_glmerb, data = dat, family = binomial())
 cat("\n=== model_setup (X_hyper per RE component) ===\n\n")
-for (k in design$re_coef_names) {
+for (k in design$groupef.names) {
   cat(k, ":\n")
   print(colnames(design$W[[k]]))
 }
@@ -201,7 +201,7 @@ ps <- tryCatch(
     form_glmerb,
     data   = dat,
     family = binomial(),
-    pwt    = 0.01
+    pop.pwt    = 0.01
   ),
   error = function(e) {
     cat("\nPrior_Setup_GLMM() stopped:\n  ",

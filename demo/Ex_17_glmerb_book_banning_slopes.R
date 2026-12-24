@@ -32,12 +32,12 @@ form_glmerb <- removed_i ~ violent_i + income_c + income_c:violent_i +
 
 design <- model_setup(form_glmerb, data = dat, family = binomial())
 cat("\n=== model_setup (X_hyper per RE component) ===\n\n")
-for (k in design$re_coef_names) {
+for (k in design$groupef.names) {
   cat(k, ":\n")
   print(colnames(design$W[[k]]))
 }
 
-ps <- Prior_Setup_GLMM(form_glmerb, data = dat, family = binomial(), pwt = 0.01)
+ps <- Prior_Setup_GLMM(form_glmerb, data = dat, family = binomial(), pop.pwt = 0.01)
 
 print(ps)
 
