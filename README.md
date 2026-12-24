@@ -1,347 +1,213 @@
 # lmebayes
 
-![GitHub release (latest by date)](https://img.shields.io/github/v/release/knygren/lmebayes?label=version)
-![R-universe](https://knygren.r-universe.dev/badges/lmebayes)
-![License: GPL-3](https://img.shields.io/badge/license-GPL--3-blue.svg)
+![License: GPL (>= 2)](https://img.shields.io/badge/license-GPL%20%28%3E%3D%202%29-blue.svg)
 
-**lmebayes** provides near-independent posterior samples for Bayesian linear and generalized linear
-**mixed-effects** models via **two-block Gibbs sampling** (known-variance engines in **glmbayesCore**).
-Its primary interfaces, `lmerb()` and `glmerb()`, are Bayesian analogues of **lme4** `lmer()` and
-`glmer()`, supporting Gaussian, Poisson, binomial, and Gamma response families under log-concave
-likelihoods. Row-block BY-style fits use `lmbBlock()` and `glmbBlock()`; matrix-level block samplers
-include `rNormal_reg_group()` and `rNormalGLM_reg_group()`.
+**lmebayes** fits Bayesian linear and generalized linear mixed-effects models
+with a single grouping factor. Its two model functions, `lmerb()` and
+`glmerb()`, take the same formulas as `lme4::lmer()` and `lme4::glmer()` and
+support Gaussian, Poisson, binomial and Gamma responses.
 
-Priors, `pfamily` objects, and iid GLM sampling within blocks come from **glmbayes** /
-**glmbayesCore** (re-exported here; `Prior_Setup`, `pfamily` constructors, and default
-calibration come from **glmbayesCore** specifically).
-Mixed-model setup, Block~2 priors, `rlmerb()`, and sweep-history diagnostics come from
-**glmbayesCore** (also re-exported here). `lmerb()`, `glmerb()`, `rlmerb()`, and `rglmerb()` require every population component to be `dNormal()`.
-Mixed-model methodology and background vignettes are in **glmbayes** (Chapters 17 and 18 for LMMs and
-GLMMs). **lmebayes** does not ship vignettes yet; use function help, this README, and the package
-demos. For Gaussian models, inner Gibbs sweep counts can be calibrated from a total-variation
-tolerance (`tv_tol`); non-Gaussian GLMMs may run a pilot stage when `gap_tol` is set (see `?glmerb`).
-Non-Gaussian **`glmerb()`** / **`rglmerb()`** use the **glmbayesCore** GLMM sweep. Legacy **`rglmerb_v5()`** / C++ short-chain code has been removed (see [NEWS.md](NEWS.md)).
+The between-group variances are treated as known, at values calibrated from a
+reference **lme4** fit. Under that assumption:
 
-This repository is **0.1.0** in development.
-The [GitHub](https://github.com/knygren/lmebayes) repository holds the source;
-[R-Universe](https://knygren.r-universe.dev/lmebayes) builds binaries from it.
-See [NEWS.md](https://github.com/knygren/lmebayes/blob/main/NEWS.md) for changes.
+- **Gaussian models** are sampled exactly: the draws are independent and come
+  from the posterior itself, with no Markov chain. This holds for a fixed
+  residual variance and for a single pooled residual variance with a Gamma
+  prior.
+- **Generalized linear mixed models** use a two-block Gibbs sampler started at
+  the joint posterior mode. Its run length is certified by explicit
+  convergence bounds for a ridge-modified posterior, and Pareto smoothed
+  importance weights carry the draws to the true posterior.
 
-## Function overview
+The sampling engines live in **glmbayesCore**; **lmebayes** provides the
+formula interface, the prior workflow and the methods for fitted models.
 
-The tables below list symbols exported from **lmebayes** (see `help(package = "lmebayes")`).
-Maintainer inventories: [inst/R_FUNCTION_INVENTORY.md](inst/R_FUNCTION_INVENTORY.md)
-([exports](inst/R_EXPORTED_AND_DOCUMENTED.md),
-[internal helpers](inst/R_INTERNAL_HELPERS.md)).
-They follow the same broad grouping used in **glmbayes** vignette
-[Chapter A01](https://knygren.r-universe.dev/articles/glmbayes/Chapter-A01.html):
-core formula interfaces, prior helpers, low-level samplers, diagnostics, and
-advanced simulation callbacks.
-
-### Functions defined in **lmebayes**
-
-#### Mixed-effects model fitting (`lme4`-style)
-
-| Function | Role |
-|----------|------|
-| `lmerb()` | Bayesian linear mixed-effects model (LMM); two-block Gibbs sampler. Bayesian analogue of `lme4::lmer()`. |
-| `glmerb()` | Bayesian generalized linear mixed-effects model (GLMM). Bayesian analogue of `lme4::glmer()`. |
-| `print()` / `summary()` | S3 methods for `"lmerb"` and `"glmerb"` objects (posterior summaries, sweep history). |
-
-Set `simulate = FALSE` on `lmerb()` / `glmerb()` for ICM posterior mean/mode only (no stored draws).
-
-#### Row-block models (SAS `BY`-style splits)
-
-| Function | Role |
-|----------|------|
-| `lmbBlock()` | One `lmb()` fit per row block (shared formula, block-specific priors). |
-| `glmbBlock()` | One `glmb()` fit per row block. |
-| `print()` / `summary()` | S3 methods for `"blmb"` and `"bglmb"` (lists of block fits). |
-
-#### Model setup and mixed-model priors
-
-| Function | Role |
-|----------|------|
-| `Prior_SetupGroup()` | Run `Prior_Setup()` independently on each row block (for `lmbBlock()` / `glmbBlock()`). |
-
-Typical workflow: `model_setup()` → `Prior_Setup_GLMM()` → `pfamily_list(ps)` → `lmerb()` / `glmerb()`.
-(`model_setup`, `Prior_Setup_GLMM`, `pfamily_list`, and their `print` methods are implemented in **glmbayesCore** and re-exported here.)
-
-#### Diagnostics and build utilities
-
-| Function | Role |
-|----------|------|
-| `has_opencl()` | Whether **this** **lmebayes** build was compiled with OpenCL (distinct from runtime GPU probes in **opencltools**). |
-
-### Re-exported functions
-
-Symbols below are implemented in **glmbayes** or **glmbayesCore** and
-re-exported so a single `library(lmebayes)` load covers mixed models and the iid GLM tools
-they build on.
-
-#### From **glmbayes** — iid Bayesian `lm` / `glm`
-
-| Function | Role |
-|----------|------|
-| `lmb()` | Bayesian linear model (iid draws). Analogue of `lm()`. |
-| `glmb()` | Bayesian GLM (iid draws). Analogue of `glm()`. |
-| `directional_tail()` | Directional tail diagnostic for prior–posterior disagreement (see **glmbayes** Chapter A04). |
-
-Row-block wrappers `lmbBlock()` and `glmbBlock()` call these per block.
-
-#### From **glmbayesCore** — prior families and default calibration
-
-| Function | Role |
-|----------|------|
-| `Prior_Setup()` | Default prior calibration for a GLM/LM formula (Zellner-style `mu`, `Sigma`, dispersion, conjugate components). |
-| `dNormal()`, `dNormal_Gamma()`, `dIndependent_Normal_Gamma()`, `dGamma()` | `pfamily` constructors passed to `lmb()`, `glmb()`, and block samplers. |
-
-#### From **glmbayesCore** — mixed-model setup and known-variance samplers
-
-| Function | Role |
-|----------|------|
-| `pfamily_list()` | Generic plus `Prior_Setup_GLMM` method (`?glmbayesCore::pfamily_list.Prior_Setup_GLMM`): build Block~2 `pfamily` objects from `Prior_Setup_GLMM()`. |
-| `plot_mean_convergence()`, `plot_var_convergence()` | Claim 1 / Claim 3 sweep-history diagnostics (e.g. on `fit$sweep_history$main`). |
-| `model_setup()` | Parse an `lme4`-style formula into design matrices and variance components (single grouping factor). |
-| `Prior_Setup_GLMM()` | Calibrate Block~2 hyperpriors from a reference `lmer` / `glmer` fit. |
-| `rlmerb()` | Matrix-level Gaussian LMM sampler (two-block Gibbs; replicate chains). |
-| `rglmerb()` | Matrix-level GLMM sampler. Every population component must be `dNormal()`. |
-
-ICM / mode helpers (`lmerb_posterior_mean()`, `glmerb_posterior_mode()`,
-`build_mu_all()`, `normalize_group()`) are **glmbayesCore** internals.
-Known-variance `lmerb()` / `glmerb()` setup calls those helpers through
-`glmbayesCore:::`. When `simulate = TRUE`, re-exported `rlmerb()` and
-known-variance `rglmerb()` run ICM/mode and `build_mu_all` prep internally.
-
-Known-variance engines such as `rLMMNormal_reg()` live in **glmbayesCore**.
-
-After a sampling run, inspect inner Gibbs convergence with `print(fit$sweep_history$main)` or
-`plot_mean_convergence()` / `plot_var_convergence()` (see demos `Ex_16_glmerb_book_banning`,
-`Ex_24_lmerb_dGamma_BigWordClub`).
-
-See **glmbayes** README sections *Supported families, links, and pfamilies* and *Prior_Setup* for wiring details.
-Internal lme4 design utilities (`get_lme4_components`, `extract_re_hyper_matrices`, …) live in **glmbayesCore**.
-
-For the full simulation and envelope map, see **glmbayes** vignettes
-[Chapter A05](https://knygren.r-universe.dev/articles/glmbayes/Chapter-A05.html) and
-[Chapter A08](https://knygren.r-universe.dev/articles/glmbayes/Chapter-A08.html).
-
-### Internal helpers (**lmebayes** `R/` only)
-
-Undocumented `@noRd` symbols defined in **lmebayes** (summary tables, row-block assembly, attach hooks) are in [inst/R_INTERNAL_HELPERS.md](inst/R_INTERNAL_HELPERS.md). Mixed-model sampling glue (`.priors_from_pfamily_list`, lme4 design utilities, two-block staging) lives in **glmbayesCore**.
+Version 0.1.0; requires **glmbayesCore** (>= 0.6.0).
 
 ## Installation
 
-**CRAN (release 0.9.5)**
+Install from CRAN:
 
 ```r
-install.packages("glmbayes")
+install.packages("lmebayes")
 ```
 
-**GitHub / R-Universe** (install from both CRAN and R-Universe repositories if you want R-Universe binaries or faster mirrors):
+This also installs the CRAN packages **lmebayes** builds on, including
+**glmbayesCore** (>= 0.6.0) and **glmbayes**.
+
+Binary packages run on the CPU. Optional OpenCL (GPU) acceleration of the
+envelope construction requires installing **glmbayesCore** from source on a
+system with OpenCL; see `vignette("Core-11", package = "glmbayesCore")`.
+
+## Minimal working example
+
+Requires the suggested package **bayesrules**.
 
 ```r
-install.packages("glmbayes",
-                 repos = c("https://cloud.r-project.org",
-                           "https://knygren.r-universe.dev"))
+library(lmebayes)
+
+data(big_word_club, package = "bayesrules")
+dat <- big_word_club
+dat$school_id <- factor(dat$school_id)
+dat <- subset(dat, !is.na(score_ppvt) & !is.na(invalid_ppvt) &
+                invalid_ppvt == 0L)
+dat <- dat[complete.cases(dat[, c("score_ppvt", "distracted_ppvt",
+                                  "free_reduced_lunch", "school_id")]), ]
+
+## Random intercept and random distracted_ppvt slope by school
+form <- score_ppvt ~ free_reduced_lunch + distracted_ppvt +
+  (1 + distracted_ppvt || school_id)
+
+## Priors calibrated from a reference lmer fit (prior weight 0.01)
+ps <- Prior_Setup_GLMM(form, data = dat, pop.pwt = 0.01)
+
+fit <- lmerb(
+  form,
+  data             = dat,
+  pfamily_list     = pfamily_list(ps),
+  dispersion_ranef = ps$group.dispersion
+)
+
+print(fit)
+summary(fit)
+lme4::ranef(fit)
 ```
 
-Prebuilt binaries from CRAN (0.9.5) and R-Universe are built **without OpenCL GPU
-support**. For the CRAN release, OpenCL requires installing **from source** on a
-system with OpenCL development files available. To set up GPU acceleration, follow
+With the residual variance fixed at `ps$group.dispersion`, every variance is
+known, so the 1,000 default draws are exact and independent. Set
+`simulate = FALSE` to get the exact posterior mean without drawing.
 
-**Chapter 16 — Large models: GPU acceleration using OpenCL**
-https://knygren.r-universe.dev/articles/glmbayes/Chapter-16.html
+## Specifying a model
 
-## Minimal Working Example
+A fit is built in three steps, each with its own help page:
 
-Requires the **bayesrules** package (`install.packages("bayesrules")`).
+1. `model_setup()` turns the formula into the design matrices for the two
+   blocks (group-level coefficients and population-level coefficients) and
+   checks identifiability.
+2. `Prior_Setup_GLMM()` calibrates the priors from a reference
+   `lmer()`/`glmer()` fit: the between-group variances and their priors, and
+   the residual variance for families that have one.
+3. `pfamily_list()` turns the calibration into one `dNormal()` prior per
+   random-effect coefficient, which `lmerb()` and `glmerb()` take as
+   `pfamily_list`.
 
-    library(lmebayes)
+`lmerb()` and `glmerb()` call `model_setup()` themselves; the priors are
+passed in as `pfamily_list` (step 3) and, for Gaussian models,
+`dispersion_ranef`.
 
-    data(big_word_club, package = "bayesrules")
-    dat <- subset(
-      big_word_club,
-      !is.na(score_ppvt) & !is.na(invalid_ppvt) & invalid_ppvt == 0L
-    )
-    dat$school_id <- factor(dat$school_id)
-    dat <- dat[complete.cases(dat[, c("score_ppvt", "distracted_ppvt",
-                                      "free_reduced_lunch", "school_id")]), ]
+For the residual variance in Gaussian models, `dispersion_ranef` can be:
 
-    form <- score_ppvt ~ free_reduced_lunch + distracted_ppvt +
-      (1 + distracted_ppvt || school_id)
+| Choice | Argument | Draws |
+|---|---|---|
+| Fixed, one value | a positive number, e.g. `ps$group.dispersion` | exact, independent |
+| Sampled, one value | a `dGamma()` prior | exact, independent |
+| Fixed, one value per group | a named numeric vector, with `dispformula = ~group` | exact, independent |
 
-    ## Classical lmer (reference fit embedded in lmerb)
-    lme4::lmer(form, data = dat)
+## Function overview
 
-    ## Bayesian lmerb — prior setup + ICM posterior mean/mode (no Gibbs draws)
-    ps <- Prior_Setup_GLMM(form, data = dat, pwt = 0.01)
-    fit <- lmerb(
-      form,
-      data             = dat,
-      pfamily_list     = pfamily_list(ps),
-      dispersion_ranef = ps$dispersion_ranef,
-      simulate         = FALSE
-    )
+| Group | Functions |
+|---|---|
+| Model fitting | `lmerb()`, `glmerb()` |
+| Methods for fitted models | `print()`, `summary()`, `fixef()`, `ranef()`, `coef()`, `summary_sigma2()`, `glmerb_combine()`, `glmerb_topup()` |
+| Model setup | `model_setup()`, `Prior_Setup_GLMM()`, `pfamily_list()`, `dGamma_list()`, `Prior_SetupGroup()` |
+| Matrix-level samplers | `rlmerb()`, `rglmerb()` |
+| Convergence diagnostics | `plot_mean_convergence()`, `plot_var_convergence()` |
+| Block-wise models (no pooling) | `lmbBlock()`, `glmbBlock()` |
+| Utilities | `has_opencl()` |
 
-    lmebayes:::print_coef_means(fit)
-    print(fit)
-    summary(fit)
+`fixef()` and `ranef()` are the **lme4** generics. The setup functions,
+matrix-level samplers and convergence plots are implemented in
+**glmbayesCore** and re-exported. `glmb()`, `lmb()`, `Prior_Setup()` and the
+`dNormal()` family of prior constructors are also re-exported, from
+**glmbayes** and **glmbayesCore**, for the block-wise models.
 
-`Prior_Setup_GLMM()` calibrates Block~2 hyperpriors from a weak-prior **lmer** fit;
-`lmerb(..., simulate = FALSE)` returns that reference fit plus exact **ICM** posterior
-mean/mode values (no stored draws). For iid Gibbs samples, set `simulate = TRUE` or run
-the demos listed below.
+## Examples and demos
 
-## Priors and GLM families
+Help-page examples (`example("lmerb")`, `example("glmerb")`) are quick and
+compute point estimates only. The demos run full sampling workflows:
 
-Formula-based iid priors (`Prior_Setup`, `pfamily`, `dNormal`, …) are re-exported from **glmbayesCore**; `glmb()` / `lmb()` are re-exported directly from **glmbayes** (see `R/reexports_glmbayes.R`) and called per block by `lmbBlock()` / `glmbBlock()`. Mixed-model Block~2 setup (`Prior_Setup_GLMM`, `pfamily_list`, `model_setup`) and the matrix samplers `rlmerb()` and `rglmerb()` are implemented in **glmbayesCore** and re-exported here. **lmebayes** adds row-block priors via `Prior_SetupGroup()` and formula drivers `lmerb()` / `glmerb()`. Every mixed-model population component must be `dNormal()`.
+```r
+demo("Ex_14_lmerb_Sleepstudy", package = "lmebayes")     # small lme4-style LMM
+demo("Ex_12_lmerb_BigWordClub", package = "lmebayes")    # larger LMM
+demo("Ex_14_glmerb_airbnb_small", package = "lmebayes")  # small Poisson GLMM
+demo("Ex_13_glmerb_Airbnb", package = "lmebayes")        # larger Poisson GLMM
+demo("Ex_16_glmerb_book_banning", package = "lmebayes")  # binomial GLMM
+demo("Ex_24_lmerb_dGamma_BigWordClub", package = "lmebayes")  # sampled residual variance
+```
 
-See `?Prior_Setup`, `?Prior_Setup_GLMM`, `?pfamily_list`, and **glmbayes** `vignette("Chapter-04", package = "glmbayes")`.
+`demo(package = "lmebayes")` lists them all.
 
-## Examples and Demos
+## Vignettes
 
-Use `example()` for quick help-page examples (ICM / setup only; safe for `R CMD check`).
-Use `demo()` for full Gibbs workflows with stored draws (may take minutes).
-After sampling, Gibbs demos print **`mer_full` vs chain-mean random-effects tables**
-(`lmer_full` / `lmerb` or `glmer_full` / `glmerb`) comparing the lme4 reference to
-Bayesian level-wise posterior means.
+`browseVignettes("lmebayes")` lists the chapters:
 
-For occasional sampler validation after major algorithm changes, see
-[`tests/manual/README.md`](tests/manual/README.md) (`Rscript tests/manual/run_all.R small`).
+- **Part 1 — Foundations:** Chapter 00 (introduction and roadmap),
+  Chapter 01 (getting started), Chapter 02 (from `lm` and `glm` to mixed
+  models).
+- **Part 2 — Specifying a model:** Chapter 03 (the prior workflow),
+  Chapter 04 (linear mixed models with `lmerb()`), Chapter 05 (reading the
+  output).
+- **Part 3 — Convergence and variance components:** Chapter 06
+  (convergence and `tv_tol`), Chapter 08 (observation dispersion).
+- **Part 4 — Generalized linear mixed models:** Chapter 09 (Poisson),
+  Chapter 10 (binomial), Chapter 11 (point estimates without simulation).
+- **Part 5 — Extensions and comparisons:** Chapter 12 (row-block models),
+  Chapter 13 (comparison with **lme4** and **glmmTMB**).
 
-    ## Bayesian Linear Mixed-effects model (no Simulation) 
-
-    example("lmerb")    ## big_word_club Gaussian LMM (small formula)
-
-    ## Small lme4-style model with simulation (sleepstudy)
-
-    demo("Ex_14_lmerb_Sleepstudy", package = "lmebayes")
-
-    ## Bayesian Generalized Linear Mixed-effects model (no Simulation) 
-
-    example("glmerb")   ## airbnb_small Poisson GLMM
-
-    ## Same model with simulation
-  
-    demo("Ex_14_glmerb_airbnb_small", package = "lmebayes")
-
-    ## Larger lmerb model
-
-    demo("Ex_12_lmerb_BigWordClub", package = "lmebayes")
-
-    ## Larger glmerb model
-
-    demo("Ex_13_glmerb_Airbnb", package = "lmebayes")
-
-    ## Bayes Rules book_banning (binomial GLMM; requires bayesrules)
-
-    demo("Ex_16_glmerb_book_banning", package = "lmebayes")
-    ## Minimal Ch. 18-style: violent_i + state RE / random slope
-
-    demo("Ex_19_glmerb_book_banning_state_covariates", package = "lmebayes")
-    ## State covariates in X_hyper for the intercept RE
-
-    demo("Ex_23_lmerb_joint_posterior_mode_four_cases", package = "lmebayes")
-    ## Gaussian LMM: known-variance routes at lmerb() (joint mode / ICM; no Gibbs)
-    ##   case 1 -> rLMMNormal_reg_known_vcov
-    ##   case 3 -> rLMMindepNormalGamma_reg_known_vcov
-
-    demo("Ex_24_lmerb_dGamma_BigWordClub", package = "lmebayes")
-    ## Gaussian LMM, random sigma^2 (dGamma dispersion_ranef); fixed Block~2 tau^2
-    ##   -> rLMMindepNormalGamma_reg_known_vcov (Ex_23 case 3 with Gibbs)
-    ##   TEMP: full-rank schools only (see demo header)
-
+The theory behind the samplers is in the **glmbayesCore** vignettes Core 27 to
+Core 30, for example `vignette("Core-29", package = "glmbayesCore")`.
 
 ## Methodology
 
-For generalized linear models where well known sampling methods are unavailable, sampling follows the
-framework from Nygren and Nygren (2006), using likelihood subgradients to construct enveloping functions for
-the posterior distribution. When the posterior is approximately normal, the expected number of draws per
-acceptance is bounded as per that paper and as discussed in the **glmbayes** vignettes.
-Dispersion can be sampled via `rGamma_reg()` (standalone) or jointly with coefficients via
-`rNormalGamma_reg()` and `rindepNormalGamma_reg()`.
+For Gaussian models with known variances the joint posterior is
+multivariate normal, and the draws are taken from it directly. With a pooled
+Gamma prior on the residual variance, the variance is drawn from its marginal
+posterior and the coefficients from the normal posterior given that value.
 
-## GPU Acceleration Using OpenCL
-
-The implemented algorithms tend to have acceptable performance on CPUs up to around 10-14 dimensions.
-For larger models, the envelope construction is embarrassingly parallel. To accelerate envelope construction
-in such cases, the package provides optional GPU acceleration using OpenCL. This requires that users have
-GPU enabled machines and an OpenCL installation. See `vignette("Chapter-16", package = "glmbayes")`
-and `vignette("Chapter-A10", package = "glmbayes")` in **glmbayes**.
-
-## Documentation
-
-**lmebayes** does not ship vignettes yet; use the [Function overview](#function-overview) above,
-`?lmebayes`, and function help pages here.
-For GLM/Gibbs sampler background and tutorials, see **glmbayes**: `browseVignettes("glmbayes")`
-or https://knygren.r-universe.dev/articles/glmbayes/index.html .
-Mixed-model methodology is covered in **glmbayes** Chapters 17 (LMMs) and 18 (GLMMs).
-
-**Maintainers:** `R/` symbols are split into
-[inst/R_EXPORTED_AND_DOCUMENTED.md](inst/R_EXPORTED_AND_DOCUMENTED.md) (exports and
-`man/` pages) and
-[inst/R_INTERNAL_HELPERS.md](inst/R_INTERNAL_HELPERS.md) (`@noRd` / undocumented
-helpers). Index: [inst/R_FUNCTION_INVENTORY.md](inst/R_FUNCTION_INVENTORY.md).
-
-## Feature Highlights
-
-- S3 interface mirroring the structure of base glm()
-- Posterior predictive checks via `pp_check()` from the 'bayesplot' package for fitted `glmb` objects
-- Accept-reject sampling for log-concave likelihoods
-- Samplers for both fixed and variable dispersion
-- Reuses **glmbayes** samplers and vignetted methodology (mixed-model vignettes planned for **lmebayes**)
-- Modular prior setup function
+When the exact route is not available, the two-block Gibbs sampler alternates
+between the group-level coefficients and the population-level coefficients.
+For Gaussian models its run length follows from the total-variation bounds of
+Nygren (2020). For generalized linear mixed models it follows from explicit
+convergence bounds for a ridge-modified posterior (Nygren 2026); Pareto
+smoothed importance sampling (Vehtari et al. 2024) then carries the draws to
+the true posterior. Group-level draws for non-Gaussian families use the
+likelihood-subgradient accept-reject samplers of Nygren and Nygren (2006).
 
 ## Limitations
 
-- Non-log-concave likelihoods are not currently supported
+- One grouping factor.
+- Between-group variances are treated as known; estimating them is not yet
+  supported.
+- A separate sampled residual variance for each group is not yet supported.
+- Likelihoods must be log-concave.
 
-## Future Plans
+## References
 
-- **Sweep-outer sampling and `sweep_history` on every `lmerb()` / `glmerb()` route:**
-  All two-block paths should use sweep-outer replication (as `rGLMM_sweep()` /
-  `rGLMM_reg_*` do today) so behaviour and RNG structure are consistent across
-  Gaussian and dGamma σ² configurations. Every fit with
-  `simulate = TRUE` should store **`$sweep_history`** (pilot and main when a pilot
-  runs) for inner-sweep convergence tables and `plot_mean_convergence()` /
-  `plot_var_convergence()`. Some
-  routes already do (e.g. `glmerb()` and dGamma σ²); **Gaussian §1-style
-  fixed-τ² LMM** still uses the v2 C++ batch driver without history.
-- **C++ inner-chain loops and within-block parallel sampling:**
-  Per-sweep replicate chains should move from R batch loops into C++ (`src/*.cpp`).
-  Parallel execution should be **within each block, across chains** at sweep `m`:
-  **Block~1** (random effects) parallel over chains (**higher priority**);
-  **Block~2** (fixed effects / τ²) parallel over chains where safe (**ideal**).
-  **lmebayes** stays on the matrix/formula wrappers (`rlmerb()`, `rglmerb()`,
-  `lmerb()`, `glmerb()`).
+- Nygren, K. N. and Nygren, L. M. (2006). Likelihood subgradient densities.
+  *Journal of the American Statistical Association*, 101(475), 1144–1156.
+  <https://doi.org/10.1198/016214506000000357>
+- Nygren, K. N. (2020). On the total variation distance between multivariate
+  normal densities with applications to two-block Gibbs samplers. Working
+  manuscript; results in `vignette("Core-27", package = "glmbayesCore")`.
+- Nygren, K. N. (2026). Explicit convergence bounds for two-block Gibbs
+  samplers in hierarchical models with log-concave likelihoods. Working paper;
+  results in `vignette("Core-29", package = "glmbayesCore")`.
+- Vehtari, A., Simpson, D., Gelman, A., Yao, Y. and Gabry, J. (2024). Pareto
+  smoothed importance sampling. *Journal of Machine Learning Research*,
+  25(72), 1–58.
+- Bates, D., Mächler, M., Bolker, B. and Walker, S. (2015). Fitting linear
+  mixed-effects models using lme4. *Journal of Statistical Software*, 67(1),
+  1–48. <https://doi.org/10.18637/jss.v067.i01>
 
-- **R Mathlib (`nmath`) usage from C:** Today the package vendors local copies of
-  selected R Mathlib routines and headers in `*.c` sources. The plan is to switch
-  to calling the **same `nmath` functions that ship with R**, via the supported
-  linking/API path, so maintenance tracks base R instead of duplicating sources.
-- **OpenCL / GPU code upstream:** Routines currently living under the
-  **openclport** and **nmathopencl** namespaces are slated to move into dedicated
-  upstream packages. **nmathopencl** is already available on
-  [R-Universe](https://knygren.r-universe.dev/nmathopencl); a **CRAN** release is targeted,
-  after which glmbayes can depend on that package for a substantial share of
-  OpenCL- and GPU-related functionality rather than carrying those implementations
-  here.
-- **Conjugate priors for intercept-only GLMs:** Add **pfamily** specifications
-  that supply conjugate priors for **intercept-only** `glm()`-style models (a
-  single mean structure / scalar linear predictor), complementing the existing
-  prior families for general designs.
-- **bayestestR integration:** Add methods or small wrappers so **bayestestR**
-  summaries and diagnostics can be used with **`glmb` / `lmb`** fits in the same
-  way as with other Bayesian modeling workflows.
+## For developers
 
-Further performance and algorithm work:
+Inventories of exported and internal functions are in
+[inst/R_EXPORTED_AND_DOCUMENTED.md](inst/R_EXPORTED_AND_DOCUMENTED.md),
+[inst/R_INTERNAL_HELPERS.md](inst/R_INTERNAL_HELPERS.md) and
+[inst/R_FUNCTION_INVENTORY.md](inst/R_FUNCTION_INVENTORY.md). Sampler
+validation runs for use after algorithm changes are described in
+[tests/manual/README.md](tests/manual/README.md).
 
-- Poisson speed (OpenCL and simulation): Precompute the log-factorial term `log(y!)`
-  once per observation and reuse it in both OpenCL envelope construction and
-  accept-reject simulation, since it depends only on the response, to reduce
-  redundant `lgamma` evaluation and improve performance for large Poisson models.
-- Grid selection (simulation): Precompute cumulative PLSD and use inverse CDF
-  sampling (e.g. binary search) to select the grid component per candidate
-  instead of scanning PLSD, improving the simulation loop when many candidates
-  are evaluated.
+## License
+
+GPL (>= 2)
