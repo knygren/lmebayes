@@ -1,5 +1,15 @@
 # lmebayes (development version)
 
+* **Per-group sampled residual variances are not supported.** `lmerb()` and
+  `glmerb()` now stop with an error when `dispersion_ranef` is a
+  `dGamma_list()` prior. Drawing a separate residual variance per group needs
+  a two-block Gibbs sampler for which no convergence bound is available yet;
+  that sampler remains in **lmebayesCore**. Fixed per-group values (a named
+  numeric vector with `dispformula = ~group`), a fixed scalar and a pooled
+  `dGamma()` prior are unchanged. `dGamma_list()` itself is still available
+  for inspecting the calibrated per-group priors. Chapter 08 now
+  demonstrates fixed per-group values.
+
 * **Known between-group variances only.** `lmerb()`, `glmerb()`,
   `rlmerb()`, and `rglmerb()` require every population component to be
   `dNormal()`. Estimated-variance demos, tests, and the Chapter 07

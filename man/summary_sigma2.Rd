@@ -52,12 +52,14 @@ An object of class \code{"summary.sigma2.lmerb"} with components
 }
 \description{
 Per-group observation-level \eqn{\sigma^2} summaries when
-\code{dispersion_ranef} is per-group: either a named list of
-\code{\link{dGamma}()} priors (\code{dispersion_mode == "gamma_list"}) or
-a named numeric vector of fixed, known values
-(\code{dispersion_mode == "fixed_vector"}).
+\code{dispersion_ranef} is a named numeric vector of fixed, known
+per-group values (\code{dispersion_mode == "fixed_vector"}).
 
-For \code{"gamma_list"}, the layout mirrors the Block~2 \eqn{\tau^2_k}
+\code{lmerb()} and \code{glmerb()} currently reject per-group
+\code{\link{dGamma_list}()} priors (no convergence bound is available yet
+for that sampler, which remains in \pkg{lmebayesCore}), so fits with
+\code{dispersion_mode == "gamma_list"} are not produced by this package.
+The summary for that mode is kept for such fits: its layout mirrors the Block~2 \eqn{\tau^2_k}
 tables in \code{\link{summary.lmerb}}: a prior reference table (with a
 common \code{lmer}/\code{glmer} residual column), an optional posterior
 overview from stored draws (including per-group \code{Cand/draw},

@@ -38,10 +38,12 @@ random-effect coefficient in \code{design$groupef.names} (same as
 
 \item{dispprior_list}{Block~1 observation-dispersion prior, in the same
 shapes accepted by the \code{rLMM*} engines: \code{list(dispersion = )}
-for fixed \eqn{\sigma^2} (scalar or per-group vector); a
-\code{\link[glmbayesCore]{dGamma}()} pfamily (pooled ING); or a named
-list of \code{dGamma()} pfamilies (per-group ING). A bare positive
-numeric scalar/vector is also accepted (treated as fixed dispersion).}
+for fixed \eqn{\sigma^2} (scalar or per-group vector), or a
+\code{\link[glmbayesCore]{dGamma}()} pfamily (pooled ING). A bare
+positive numeric scalar/vector is also accepted (treated as fixed
+dispersion). A named list of \code{dGamma()} pfamilies (per-group ING,
+from \code{\link[glmbayesCore]{dGamma_list}()}) is rejected with an error; that
+sampler stays in \pkg{lmebayesCore}.}
 
 \item{offset, weights}{Observation offset and prior weights, as in
 \code{\link[glmbayesCore]{rLMMNormal_reg}} (\code{offset = NULL}, \code{weights = 1}).
@@ -66,13 +68,14 @@ table. The convergence calibration line from the Core sampler still follows
 \code{verbose}. Default \code{TRUE}.}
 
 \item{gap_tol}{Legacy mode--mean gap tolerance for the pilot stage.
-Ignored when every population component is \code{dNormal} and residual
-dispersion is fixed or one pooled \code{dGamma()} prior.
-Ignored when \code{simulate = FALSE}.}
+Currently unused by \code{rlmerb()}: every supported route (fixed or
+pooled \code{dGamma()} residual dispersion, all population components
+\code{dNormal}) runs without a pilot.}
 
-\item{mode_gap_max}{Pilot inner-sweep calibration
-(default \code{1.0}). Used when residual dispersion is a per-group
-\code{dGamma_list()} prior. Ignored when \code{simulate = FALSE}.}
+\item{mode_gap_max}{Pilot inner-sweep calibration (default \code{1.0}).
+Currently unused by \code{rlmerb()}, for the same reason; it applied
+to the per-group \code{dGamma_list()} route, which stays in
+\pkg{lmebayesCore}.}
 
 \item{diag_sweeps}{Diagnostic flag for routes that run a pilot stage.
 When \code{TRUE}, auto-print one combined population chain-mean table per
@@ -86,9 +89,7 @@ known-variance-components route (scalar or per-group fixed
 draws directly from the exact multivariate-normal posterior via
 \code{\link[glmbayesCore]{rLMMNormal_reg_known_vcov_iid}} (no Gibbs sweeps, no
 burn-in); \code{"TWO_BLOCK_GIBBS"} forces two-block Gibbs sampling
-(\code{\link[glmbayesCore]{rLMMNormal_reg_known_vcov_two_bg}}) instead. Per-group
-\code{dGamma_list()} residual dispersion only supports two-block Gibbs,
-so both values behave identically there. Pooled \code{dGamma()} residual
+(\code{\link[glmbayesCore]{rLMMNormal_reg_known_vcov_two_bg}}) instead. Pooled \code{dGamma()} residual
 dispersion with all \code{dNormal} population priors uses the
 independent marginal sampler and ignores \code{sim_method}.
 Every population component must be \code{dNormal}. Estimated

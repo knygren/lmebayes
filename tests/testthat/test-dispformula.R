@@ -1,4 +1,4 @@
-test_that("lmerb reuses Prior_Setup_GLMM()'s glmmTMB fit instead of re-fitting it", {
+test_that("lmerb rejects a per-group dGamma_list() dispersion_ranef", {
   skip_on_cran()
   skip_if_not_installed("glmmTMB")
 
@@ -17,20 +17,19 @@ test_that("lmerb reuses Prior_Setup_GLMM()'s glmmTMB fit instead of re-fitting i
   disp_pf <- dGamma_list(ps, warn_asymmetric = FALSE)
   expect_identical(attr(disp_pf, "group.dispersion.fit"), ps$group.dispersion.fit)
 
-  set.seed(1L)
-  fit <- lmerb(
-    form,
-    data             = dat,
-    pfamily_list     = pfamily_list(ps),
-    dispersion_ranef = disp_pf,
-    dispformula      = ~Subject,
-    n                = 50L
+  ## Setup still works; the sampler path has no convergence bound yet and
+  ## stays in lmebayesCore.
+  expect_error(
+    lmerb(
+      form,
+      data             = dat,
+      pfamily_list     = pfamily_list(ps),
+      dispersion_ranef = disp_pf,
+      dispformula      = ~Subject,
+      n                = 2L
+    ),
+    "lmebayesCore"
   )
-
-  expect_identical(fit$prior$dispersion_mode, "gamma_list")
-  expect_s4_class(fit$lmer, "merMod")
-  ## Reused ps$dispersion_fit, not a second glmmTMB fit of the same model.
-  expect_identical(fit$dispersion_fit, ps$group.dispersion.fit)
 })
 
 test_that("dispformula validation rejects mismatched dispersion_ranef shapes", {
@@ -50,7 +49,7 @@ test_that("dispformula validation rejects mismatched dispersion_ranef shapes", {
       dispformula      = ~Subject,
       n                = 2L
     ),
-    "dGamma_list"
+    "named numeric vector"
   )
 
   skip_if_not_installed("glmmTMB")
@@ -71,7 +70,7 @@ test_that("dispformula validation rejects mismatched dispersion_ranef shapes", {
       dispformula      = ~1,
       n                = 2L
     ),
-    "dispformula"
+    "dGamma_list"
   )
 })
 

@@ -11,10 +11,12 @@
 #' `dispformula = ~1` (pooled) accepts `disp_mode` \code{"none"}, \code{"fixed"},
 #' or \code{"gamma"} (no dispersion parameter, a fixed scalar, or a single
 #' pooled \code{dGamma()}). `dispformula = ~<group_name>` (per-group) requires
-#' `disp_mode` to be `"gamma_list"` (a named list from
-#' \code{\link[glmbayesCore:dGamma_list.Prior_Setup_GLMM]{dGamma_list}()})
-#' or `"fixed_vector"` (a plain named numeric vector, one known fixed
-#' dispersion per group). No other `dispformula` or mode combination is
+#' `disp_mode` to be `"fixed_vector"` (a plain named numeric vector, one known
+#' fixed dispersion per group). `"gamma_list"` (a named list from
+#' \code{\link[glmbayesCore:dGamma_list.Prior_Setup_GLMM]{dGamma_list}()}) is
+#' rejected under either formula: no convergence bound is available yet for a
+#' sampler that draws a separate \eqn{\sigma^2_j} per group, and that sampler
+#' remains in lmebayesCore. No other `dispformula` or mode combination is
 #' accepted.
 #'
 #' @param dispformula One-sided formula: `~1` or `~<group_name>`.
@@ -35,6 +37,18 @@
       call. = FALSE
     )
   }
+  if (identical(disp_mode, "gamma_list")) {
+    stop(
+      "'dispersion_ranef' is a per-group dGamma_list() prior, which is not ",
+      "supported: no convergence bound is available yet for a sampler that ",
+      "draws a separate residual variance per group. Use a pooled dGamma() ",
+      "with dispformula = ~1, or fixed per-group values (a named numeric ",
+      "vector) with dispformula = ~", group_name, ". The per-group dGamma() ",
+      "sampler remains in lmebayesCore.",
+      call. = FALSE
+    )
+  }
+
   vars <- all.vars(dispformula)
   if (length(vars) == 0L) {
     kind <- "pooled"
@@ -59,16 +73,16 @@
         call. = FALSE
       )
     }
-    if (!disp_mode %in% c("gamma_list", "fixed_vector")) {
+    if (!identical(disp_mode, "fixed_vector")) {
       stop(
         "dispformula = ~", group_name, " requires 'dispersion_ranef' to be ",
-        "a dGamma_list(...) result or a named numeric vector (one value per ",
-        group_name, " level); got dispersion_ranef mode = '", disp_mode,
+        "a named numeric vector of fixed values (one per ", group_name,
+        " level); got dispersion_ranef mode = '", disp_mode,
         "'. Use dispformula = ~1 for a fixed scalar or a pooled dGamma().",
         call. = FALSE
       )
     }
-  } else if (disp_mode %in% c("gamma_list", "fixed_vector")) {
+  } else if (identical(disp_mode, "fixed_vector")) {
     stop(
       "'dispersion_ranef' is per-group (", disp_mode, "); this requires ",
       "dispformula = ~", group_name, ", not dispformula = ~1.",

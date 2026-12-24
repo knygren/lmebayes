@@ -46,9 +46,11 @@
 #'     between-group variance \eqn{\tau^2_k} at the supplied value.}
 #'   \item{\code{dispersion_ranef}}{The residual variance \eqn{\sigma^2}:
 #'     a fixed scalar, a pooled \code{dGamma()} prior to estimate one
-#'     common value, a \code{dGamma_list()} to estimate a separate
-#'     \eqn{\sigma^2_j} per group, or a named vector of fixed per-group
-#'     values. \code{dispformula} must agree with the shape supplied.}
+#'     common value, or a named vector of fixed per-group values.
+#'     \code{dispformula} must agree with the shape supplied. A
+#'     \code{dGamma_list()} prior, which would estimate a separate
+#'     \eqn{\sigma^2_j} per group, is not accepted: no convergence bound is
+#'     available yet for that sampler, which remains in \pkg{lmebayesCore}.}
 #' }
 #'
 #' When every variance is fixed, the posterior is exactly multivariate
@@ -56,9 +58,11 @@
 #' prior with every population component \code{dNormal} is also sampled
 #' exactly: \eqn{\sigma^2} is drawn from its marginal posterior and the
 #' coefficients are drawn from the Gaussian posterior at that
-#' \eqn{\sigma^2}. Estimating a between-group variance, or using a
-#' separate residual variance per group, makes the draws approximate in
-#' the sense described next.
+#' \eqn{\sigma^2}. Estimated between-group variances and a separate random
+#' residual variance per group are not supported. With fixed variances,
+#' \code{sim_method = "TWO_BLOCK_GIBBS"} runs the two-block Gibbs sampler
+#' instead of exact draws; its draws are approximate in the sense described
+#' next.
 #'
 #' ## What the returned draws are
 #'
@@ -116,32 +120,26 @@
 #'   \eqn{\sigma^2} for Block~1.  One of: a positive scalar (treated as
 #'   known; typically \code{Prior_Setup_GLMM(...)$dispersion_ranef}), a
 #'   single \code{\link[glmbayesCore]{dGamma}()} \code{pfamily} (pooled
-#'   \eqn{\sigma^2} across groups), a named list of \code{dGamma()}
-#'   objects (one per group level) from
-#'   \code{\link[glmbayesCore:dGamma_list.Prior_Setup_GLMM]{dGamma_list}(Prior_Setup_GLMM(...))},
-#'   or a named numeric vector of positive, fixed per-group values (names
-#'   must match the random-effects grouping factor's levels exactly; each
-#'   group's \eqn{\sigma^2_j} is then treated as known, like the pooled
-#'   scalar case but allowed to vary by group). Which of these four shapes
-#'   is accepted depends on \code{dispformula} (see below).
+#'   \eqn{\sigma^2} across groups), or a named numeric vector of positive,
+#'   fixed per-group values (names must match the random-effects grouping
+#'   factor's levels exactly; each group's \eqn{\sigma^2_j} is then treated
+#'   as known, like the pooled scalar case but allowed to vary by group).
+#'   Which of these shapes is accepted depends on \code{dispformula} (see
+#'   below). A named list of \code{dGamma()} objects from
+#'   \code{\link[glmbayesCore:dGamma_list.Prior_Setup_GLMM]{dGamma_list}()}
+#'   is rejected with an error: per-group \code{dGamma_list()} priors are not accepted: drawing a
+#'   separate random \eqn{\sigma^2_j} per group needs a two-block Gibbs
+#'   sampler for which no convergence bound is available yet, and that
+#'   sampler remains in \pkg{lmebayesCore}.
 #' @param dispformula One-sided formula selecting the measurement-dispersion
 #'   structure: \code{~1} (default, pooled) requires \code{dispersion_ranef}
 #'   to be a fixed scalar or a single (pooled) \code{dGamma()};
 #'   \code{~<group_name>}, matching the random-effects grouping factor
-#'   exactly, requires \code{dispersion_ranef} to be a \code{dGamma_list(...)}
-#'   (one \code{dGamma()} per group level) or a named numeric vector (one
-#'   fixed value per group level). Any other formula is an error. \code{~1}
-#'   never fits an extra reference model. \code{~<group_name>} with a
-#'   \code{dGamma_list(...)} additionally requires a \code{glmmTMB} reference
-#'   fit (\pkg{glmmTMB} must be installed), stored as \code{dispersion_fit};
-#'   \code{~<group_name>} with a fixed numeric vector never fits one, since
-#'   the per-group dispersion is directly user-supplied, not a prior to
-#'   calibrate. When \code{dispersion_ranef = dGamma_list(Prior_Setup_GLMM(...,
-#'   dispformula = dispformula))}, that call already fit the glmmTMB
-#'   reference model to calibrate the priors, and \code{lmerb()} reuses it
-#'   here rather than fitting \code{glmmTMB} a second time; keep
-#'   \code{dispformula} identical between the two calls, since it is not
-#'   re-validated against the reused fit. \code{lmer} is always the plain
+#'   exactly, requires \code{dispersion_ranef} to be a named numeric vector
+#'   (one fixed value per group level). Any other formula is an error.
+#'   Neither choice fits an extra reference model here: with a fixed numeric
+#'   vector the per-group dispersion is directly user-supplied, not a prior
+#'   to calibrate. \code{lmer} is always the plain
 #'   \code{\link[lme4]{lmer}} fit regardless of \code{dispformula}; the
 #'   sampler route (pooled vs. per-group) already follows from
 #'   \code{dispersion_ranef}'s shape alone.

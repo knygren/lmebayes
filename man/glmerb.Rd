@@ -75,10 +75,13 @@ must be \code{dNormal()}: \eqn{\tau^2_k} (the pfamily
 \item{dispersion_ranef}{Observation-level measurement dispersion, treated
 as known during sampling.  For families with a dispersion parameter
 (e.g. \code{gaussian()}): a positive scalar, a single pooled
-\code{dGamma()}, or (with \code{dispformula = ~<group_name>}) a
-\code{dGamma_list(...)} or a named numeric vector of positive, fixed
-per-group values (names must match the random-effects grouping factor's
-levels exactly).  Must be \code{NULL} (default) for \code{poisson()} and
+\code{dGamma()}, or (with \code{dispformula = ~<group_name>}) a named
+numeric vector of positive, fixed per-group values (names must match the
+random-effects grouping factor's levels exactly). A
+\code{dGamma_list(...)} is rejected with an error: per-group \code{dGamma_list()} priors are not accepted: drawing a
+separate random \eqn{\sigma^2_j} per group needs a two-block Gibbs
+sampler for which no convergence bound is available yet, and that
+sampler remains in \pkg{lmebayesCore}.  Must be \code{NULL} (default) for \code{poisson()} and
 \code{binomial()}.  Typically \code{Prior_Setup_GLMM(...)$dispersion_ranef}.
 Which shapes are accepted depends on \code{dispformula} (see below). The
 fixed numeric vector shape currently only takes effect for
@@ -91,18 +94,11 @@ other dispersion families (\code{Gamma()}, \code{quasipoisson()},
 structure: \code{~1} (default, pooled) requires \code{dispersion_ranef}
 to be a fixed scalar, \code{NULL}, or a single (pooled) \code{dGamma()};
 \code{~<group_name>}, matching the random-effects grouping factor
-exactly, requires \code{dispersion_ranef} to be a \code{dGamma_list(...)}
-or a named numeric vector, and errors for families without a dispersion
-parameter. \code{~1} never fits an extra reference model.
-\code{~<group_name>} with a \code{dGamma_list(...)} additionally
-requires a \code{glmmTMB} reference fit (\pkg{glmmTMB} must be
-installed), stored as \code{dispersion_fit} (reused from
-\code{dispersion_ranef}'s \code{"dispersion_fit"} attribute when
-\code{dispersion_ranef} was built via
-\code{dGamma_list(Prior_Setup_GLMM(..., dispformula = dispformula))},
-rather than re-fitting \code{glmmTMB}); \code{~<group_name>} with a fixed
-numeric vector never fits one, since the per-group dispersion is
-directly user-supplied, not a prior to calibrate. \code{glmer} is always
+exactly, requires \code{dispersion_ranef} to be a named numeric vector,
+and errors for families without a dispersion parameter. Neither choice
+fits an extra reference model: with a fixed numeric vector the
+per-group dispersion is directly user-supplied, not a prior to
+calibrate. \code{glmer} is always
 the plain \code{\link[lme4]{glmer}} fit regardless of \code{dispformula}.}
 
 \item{n}{Number of iid draws per group (default \code{1000L}, as in \code{\link{lmb}}).}

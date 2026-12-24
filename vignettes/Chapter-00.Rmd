@@ -85,8 +85,9 @@ sampler of @Nygren2006 requires.
 - **Chapter 06 — Convergence and `tv_tol`.** What `m_convergence` means,
   how it is derived, and how to check it empirically with
   `plot_mean_convergence()` and `plot_var_convergence()`.
-- **Chapter 08 — Observation dispersion.** Scalar `sigma^2`, per-group
-  dispersion with `dGamma_list()`, and `dispformula`.
+- **Chapter 08 — Observation dispersion.** Fixed and sampled scalar
+  `sigma^2`, fixed per-group values with `dispformula`, and the per-group
+  priors from `dGamma_list()` (calibration only; not yet sampled).
 
 ### Part 4 — Generalized linear mixed models
 
