@@ -58,8 +58,8 @@ of Chapter 06 is a theorem; for a Poisson likelihood it is evaluated at
 IRLS-style curvature weights taken at the posterior mode, which makes it a
 good practical guide rather than a certificate. The engine compensates by
 always running a pilot stage. The distinction is spelled out in
-`vignette("Chapter-B02", package = "lmebayesCore")`, under "Beyond the
-Gaussian case".
+`vignette("Core-29", package = "glmbayesCore")` (convergence bounds
+for log-concave group likelihoods) and `vignette("Core-30", package = "glmbayesCore")`.
 
 Log-concavity is what makes the Block 1 draw possible at all. The Poisson
 log-likelihood with a log link is log-concave in the linear predictor, so
@@ -196,13 +196,13 @@ means the envelope is doing real work.
 Practical consequences: develop with small `n` and raise it for the final
 run; prefer `tv_tol` at its default rather than tightening it (each extra
 sweep is a full pass over all groups and chains); and remember that
-`glmbayes` `Chapter-A10` documents optional OpenCL offload for envelope
-construction, which this package inherits.
+**glmbayesCore** Core 08 and Core 11 document optional OpenCL offload for
+envelope construction, which this package inherits.
 
 # See also
 
 - **Chapter 10** — the binomial case, where the same machinery applies.
 - **Chapter 11** — `simulate = FALSE`, when you only want the mode.
-- `vignette("Chapter-A05", package = "glmbayes")` — likelihood subgradient
+- `vignette("Core-03", package = "glmbayesCore")` — likelihood subgradient
   densities, the basis of the Block 1 draw.
 - `?glmerb`

@@ -84,7 +84,7 @@ learns nothing from its data in that direction. A failed *level-2* check is
 not: the population parameter \(\gamma\) is then unidentified by every
 data-bearing group, and the chain is null recurrent in that direction even
 with a proper prior. Both conditions are derived in
-`vignette("Chapter-B08", package = "lmebayesCore")`.
+`vignette("Core-20-S01", package = "glmbayesCore")`.
 
 The object itself carries the matrices:
 

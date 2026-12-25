@@ -50,9 +50,9 @@ starts.
 The machinery is @Nygren2020: for a two-block Gibbs sampler on a Gaussian
 target, the total-variation distance after \(l\) sweeps has a closed-form
 bound in the eigenvalues of a rate matrix. Inverting that bound gives the
-sweep count. `vignette("Chapter-B02", package = "lmebayesCore")` derives
-the bound and `vignette("Chapter-B03", package = "lmebayesCore")` shows how
-it is inverted.
+sweep count. Core 27 (Gaussian) and Core 29 (other families) in
+**glmbayesCore** derive the bound; Core 28-S02 and Core 30 show how it is
+inverted.
 
 # When sweeps are needed at all
 
@@ -193,7 +193,9 @@ it is the more informative of the two plots for this sampler.
 
 Both functions take a sweep-history object, not a fit — pass
 `fit$sweep_history$main` or `$pilot`. Details in
-`vignette("Chapter-B10", package = "lmebayesCore")`.
+`vignette("Core-28-S03", package = "glmbayesCore")`, and
+`demo("Ex_25_glmerb_convergence_plots", package = "lmebayes")` plots them
+for a certified run.
 
 # Verifying the certificate empirically
 
@@ -228,8 +230,8 @@ component being driven toward zero.
 
 # See also
 
-- `vignette("Chapter-B02", package = "lmebayesCore")` — the ergodicity
-  theory.
-- `vignette("Chapter-B03", package = "lmebayesCore")` — from the rate to a
-  sweep count.
+- `vignette("Core-27", package = "glmbayesCore")` and `vignette("Core-29", package = "glmbayesCore")` — the
+  convergence theory.
+- `vignette("Core-28-S02", package = "glmbayesCore")` and `vignette("Core-30", package = "glmbayesCore")` —
+  from the rate to a sweep count.
 - `?plot_mean_convergence`, `?plot_var_convergence`

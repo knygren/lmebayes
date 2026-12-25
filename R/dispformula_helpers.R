@@ -15,8 +15,7 @@
 #' fixed dispersion per group). `"gamma_list"` (a named list from
 #' \code{\link[glmbayesCore:dGamma_list.Prior_Setup_GLMM]{dGamma_list}()}) is
 #' rejected under either formula: no convergence bound is available yet for a
-#' sampler that draws a separate \eqn{\sigma^2_j} per group, and that sampler
-#' remains in lmebayesCore. No other `dispformula` or mode combination is
+#' sampler that draws a separate \eqn{\sigma^2_j} per group. No other `dispformula` or mode combination is
 #' accepted.
 #'
 #' @param dispformula One-sided formula: `~1` or `~<group_name>`.
@@ -43,8 +42,7 @@
       "supported: no convergence bound is available yet for a sampler that ",
       "draws a separate residual variance per group. Use a pooled dGamma() ",
       "with dispformula = ~1, or fixed per-group values (a named numeric ",
-      "vector) with dispformula = ~", group_name, ". The per-group dGamma() ",
-      "sampler remains in lmebayesCore.",
+      "vector) with dispformula = ~", group_name, ".",
       call. = FALSE
     )
   }

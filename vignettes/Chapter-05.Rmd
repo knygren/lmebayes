@@ -206,7 +206,7 @@ c(mean = mean(draws_int),
 
 No effective-sample-size correction, no thinning. That is the payoff of the
 replicate-chain design described in
-`vignette("Chapter-B01", package = "lmebayesCore")`.
+`vignette("Core-25", package = "glmbayesCore")`.
 
 ```{r groupef-draws}
 head(fit$groupef)

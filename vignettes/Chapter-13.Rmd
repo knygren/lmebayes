@@ -187,5 +187,5 @@ is a required argument, not an option (Chapter 03).
 # See also
 
 - **Chapter 02** — why the restrictions exist.
-- `vignette("Chapter-B02", package = "lmebayesCore")` — the convergence
+- `vignette("Core-29", package = "glmbayesCore")` — the convergence
   theory behind the certified-draw claim.

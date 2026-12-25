@@ -68,7 +68,7 @@ Small groups (small \(n_j\)) and tight population distributions (small
 \(\tau^2\)) shrink more. That expression is not an analogy: it is
 *literally* the convergence rate \(\lambda^*\) of the two-block Gibbs
 sampler for the balanced random-intercept model, derived in
-`vignette("Chapter-B02", package = "lmebayesCore")`. Models that shrink
+`vignette("Core-27", package = "glmbayesCore")`. Models that shrink
 hard are exactly the models whose sampler mixes slowly, because in both
 cases the group coefficients and the population mean are tightly coupled.
 
@@ -178,7 +178,7 @@ With a single grouping factor the parameter vector splits cleanly into
 are conditionally independent given the population level. Crossed factors
 destroy that: a given observation belongs to two groups at once, so the
 Block 1 conditional no longer factorizes and the rate matrix of
-`Chapter-B02` is no longer block-diagonal by group.
+**glmbayesCore** Core 27 is no longer block-diagonal by group.
 
 ## Uncorrelated random effects: `||` not `|`
 
@@ -257,7 +257,7 @@ the non-Gaussian cases.
 
 - **Chapter 03** — the prior workflow.
 - **Chapter 04** — group-level covariates and cross-level moderation.
-- `vignette("Chapter-B00", package = "lmebayesCore")` — the same notation,
+- `vignette("Core-28", package = "glmbayesCore")` — the same notation,
   stated formally.
-- `vignette("Chapter-B02", package = "lmebayesCore")` — where the shrinkage
+- `vignette("Core-27", package = "glmbayesCore")` — where the shrinkage
   ratio reappears as a convergence rate.

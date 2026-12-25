@@ -1,15 +1,15 @@
-## Re-export glmbayes model-fitting entry points. Documented on the standard
-## re-export page ("Objects exported from other packages"), which links to
-## the glmbayes help pages rather than copying them.
+## Re-export glmbayes model-fitting entry points.  Each keeps a full help
+## page inherited from glmbayes, so help(glmb) opens it directly when only
+## lmebayes is attached.
 
-#' @importFrom glmbayes lmb
+#' @inherit glmbayes::lmb title description details params return seealso references examples
 #' @export
-glmbayes::lmb
+lmb <- glmbayes::lmb
 
-#' @importFrom glmbayes glmb
+#' @inherit glmbayes::glmb title description details params return seealso references examples
 #' @export
-glmbayes::glmb
+glmb <- glmbayes::glmb
 
-#' @importFrom glmbayes directional_tail
+#' @inherit glmbayes::directional_tail title description details params return seealso references examples
 #' @export
-glmbayes::directional_tail
+directional_tail <- glmbayes::directional_tail

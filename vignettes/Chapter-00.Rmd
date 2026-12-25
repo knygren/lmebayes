@@ -37,7 +37,8 @@ That single design decision shapes everything else in this series. There
 is no trace-plot ritual, no R-hat, no effective sample size: the `n` draws
 a fit returns are mutually independent, each within `tv_tol` of the exact
 joint posterior. The convergence theory that makes this possible is due to
-@Nygren2020 and is derived in the **lmebayesCore** appendices.
+@Nygren2020 and is derived in the **glmbayesCore** vignettes Core 27 and
+Core 29.
 
 ## What this package covers
 
@@ -113,26 +114,25 @@ vignette series.
 | Series | Package | What it covers |
 |---|---|---|
 | `Chapter-00` … `Chapter-13` | **lmebayes** | This curriculum |
-| `Chapter-B00` … `Chapter-B10` | **lmebayesCore** | Engine internals, ergodicity theory, derivations |
-| `Chapter-00` … `Chapter-18`, `A01`–`A12` | **glmbayes** | The iid GLM stack everything is built from |
+| `Core-01` … `Core-30` | **glmbayesCore** | The sampling engine: iid GLM samplers and envelopes (Core 01–11), mixed-model setup (Core 20), two-block samplers and their convergence theory (Core 25–30) |
+| `Chapter-00` … `Chapter-18` and appendices | **glmbayes** | The iid GLM modelling layer everything is built from |
 
 If mixed models are new to you, read Chapters 01–04 here and stop. If you
-want to know *why* a fit reports the `m_convergence` it does, read
-`Chapter-B02` and `Chapter-B03` in **lmebayesCore**:
+want to know *why* a fit reports the `m_convergence` it does, read the
+convergence theory in Core 27 (Gaussian) and Core 29 (other families), and
+how the samplers turn it into a sweep count in Core 28-S02 and Core 30:
 
 ```r
-if (requireNamespace("lmebayesCore", quietly = TRUE)) {
-  vignette("Chapter-B02", package = "lmebayesCore")
-  vignette("Chapter-B03", package = "lmebayesCore")
-}
+vignette("Core-29", package = "glmbayesCore")
+vignette("Core-30", package = "glmbayesCore")
 ```
 
 If the accept-reject machinery behind every non-Gaussian draw is
-unfamiliar, read **glmbayes** `Chapter-A05` (likelihood subgradient
-densities) and `Chapter-A08` (envelope functions):
+unfamiliar, read **glmbayesCore** Core 03 (likelihood subgradient
+densities) and Core 06 (envelope functions):
 
-- <https://knygren.r-universe.dev/articles/glmbayes/Chapter-A05.html>
-- <https://knygren.r-universe.dev/articles/glmbayes/Chapter-A08.html>
+- `vignette("Core-03", package = "glmbayesCore")`
+- `vignette("Core-06", package = "glmbayesCore")`
 
 ## A first look
 
@@ -200,5 +200,5 @@ vignettes still knit without **bayesrules** installed.
 
 - **Chapter 01** — getting started.
 - `?lmerb`, `?glmerb` — the function references.
-- `vignette("Chapter-B00", package = "lmebayesCore")` — the engine's own
-  roadmap.
+- `vignette("Core-28", package = "glmbayesCore")` — the sampling engine's
+  model and routes.

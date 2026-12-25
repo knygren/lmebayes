@@ -72,10 +72,9 @@ as known, like the pooled scalar case but allowed to vary by group).
 Which of these shapes is accepted depends on \code{dispformula} (see
 below). A named list of \code{dGamma()} objects from
 \code{\link[glmbayesCore:dGamma_list.Prior_Setup_GLMM]{dGamma_list}()}
-is rejected with an error: per-group \code{dGamma_list()} priors are not accepted: drawing a
-separate random \eqn{\sigma^2_j} per group needs a two-block Gibbs
-sampler for which no convergence bound is available yet, and that
-sampler remains in \pkg{lmebayesCore}.}
+is rejected with an error: drawing a separate random
+\eqn{\sigma^2_j} per group needs a two-block Gibbs sampler for which no
+convergence bound is available yet.}
 
 \item{dispformula}{One-sided formula selecting the measurement-dispersion
 structure: \code{~1} (default, pooled) requires \code{dispersion_ranef}
@@ -336,7 +335,7 @@ common value, or a named vector of fixed per-group values.
 \code{dispformula} must agree with the shape supplied. A
 \code{dGamma_list()} prior, which would estimate a separate
 \eqn{\sigma^2_j} per group, is not accepted: no convergence bound is
-available yet for that sampler, which remains in \pkg{lmebayesCore}.}
+available yet for that sampler.}
 }
 
 When every variance is fixed, the posterior is exactly multivariate

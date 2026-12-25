@@ -48,8 +48,8 @@ All three give exact, independent draws. A fourth option — one *sampled*
 \(\sigma^2_j\) per group — is not available in lmebayes. It would need a
 two-block Gibbs sampler that also draws every \(\sigma^2_j\), and the
 convergence bounds this package uses to set run lengths assume the
-variances are known, so they do not cover that sampler. It remains in
-the development package lmebayesCore until a bound is available.
+variances are known, so they do not cover that sampler, and it is not
+supported until a bound is available.
 
 # The default: one fixed variance
 
@@ -149,7 +149,7 @@ dGamma_list(ps)
 
 These priors describe the calibration, but `lmerb()` does not accept them
 as `dispersion_ranef`, for the reason given at the start of the chapter:
-passing `dl` stops with an error that points to lmebayesCore.
+passing `dl` stops with an error.
 
 # Sampling a single scalar
 

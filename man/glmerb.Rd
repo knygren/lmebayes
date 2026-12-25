@@ -78,10 +78,9 @@ as known during sampling.  For families with a dispersion parameter
 \code{dGamma()}, or (with \code{dispformula = ~<group_name>}) a named
 numeric vector of positive, fixed per-group values (names must match the
 random-effects grouping factor's levels exactly). A
-\code{dGamma_list(...)} is rejected with an error: per-group \code{dGamma_list()} priors are not accepted: drawing a
-separate random \eqn{\sigma^2_j} per group needs a two-block Gibbs
-sampler for which no convergence bound is available yet, and that
-sampler remains in \pkg{lmebayesCore}.  Must be \code{NULL} (default) for \code{poisson()} and
+\code{dGamma_list(...)} is rejected with an error: drawing a separate
+random \eqn{\sigma^2_j} per group needs a two-block Gibbs sampler for
+which no convergence bound is available yet.  Must be \code{NULL} (default) for \code{poisson()} and
 \code{binomial()}.  Typically \code{Prior_Setup_GLMM(...)$dispersion_ranef}.
 Which shapes are accepted depends on \code{dispformula} (see below). The
 fixed numeric vector shape currently only takes effect for

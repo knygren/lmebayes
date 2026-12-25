@@ -52,8 +52,8 @@ also a set of independent per-group regressions — the difference is that
 there the per-group priors come from the population level and are refreshed
 every sweep, whereas here they are fixed once. The two are not the same
 code path, though: `lmbBlock()` fits each block with `glmbayes::lmb()`,
-while Block 1 uses the compiled block engines in **lmebayesCore**.
-`vignette("Chapter-B09", package = "lmebayesCore")` traces both.
+while Block 1 uses the compiled block engines in **glmbayesCore**.
+`vignette("Core-20-S04", package = "glmbayesCore")` traces both.
 
 # A worked example
 
@@ -192,7 +192,7 @@ properly by letting the other blocks inform it.
 # See also
 
 - **Chapter 02** — pooling, and why shrinkage looks the way it does.
-- `vignette("Chapter-B09", package = "lmebayesCore")` — the row-block
+- `vignette("Core-20-S04", package = "glmbayesCore")` — the row-block
   engines, and how Block 1 reuses them.
 - `vignette("Chapter-03", package = "glmbayes")` — `lmb()`, the per-block
   sampler.

@@ -103,7 +103,7 @@ checks: an infinite-in-the-limit estimate carries no usable information
 about the population parameters, so `model_setup()` restricts the
 across-group rank condition to the 11 estimable states, and
 `Prior_Setup_GLMM()` calibrates from those. Details in
-`vignette("Chapter-B08", package = "lmebayesCore")`.
+`vignette("Core-20-S01", package = "glmbayesCore")`.
 
 # Fitting
 
@@ -221,6 +221,6 @@ signature of a model that needed random slopes.
 
 - **Chapter 09** — the Poisson case and the shared GLMM machinery.
 - **Chapter 11** — mode-only fits, which avoid the sampling cost entirely.
-- `vignette("Chapter-B08", package = "lmebayesCore")` — the rank and
+- `vignette("Core-20-S01", package = "glmbayesCore")` — the rank and
   estimability conditions.
 - `?glmerb`, `?model_setup`

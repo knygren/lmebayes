@@ -17,8 +17,8 @@ test_that("lmerb rejects a per-group dGamma_list() dispersion_ranef", {
   disp_pf <- dGamma_list(ps, warn_asymmetric = FALSE)
   expect_identical(attr(disp_pf, "group.dispersion.fit"), ps$group.dispersion.fit)
 
-  ## Setup still works; the sampler path has no convergence bound yet and
-  ## stays in lmebayesCore.
+  ## Setup still works; the sampler path has no convergence bound yet, so
+  ## lmerb() rejects it.
   expect_error(
     lmerb(
       form,
@@ -28,7 +28,7 @@ test_that("lmerb rejects a per-group dGamma_list() dispersion_ranef", {
       dispformula      = ~Subject,
       n                = 2L
     ),
-    "lmebayesCore"
+    "not supported"
   )
 })
 

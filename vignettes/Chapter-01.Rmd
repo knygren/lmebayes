@@ -92,7 +92,7 @@ in the deficient direction they carry no likelihood information and are
 effectively drawn from their prior. What they *are* excluded from is the
 across-group rank check and the prior calibration. Chapter 04 shows a
 dataset where this happens, and
-`vignette("Chapter-B08", package = "lmebayesCore")` gives the conditions in
+`vignette("Core-20-S01", package = "glmbayesCore")` gives the conditions in
 full.
 
 # Setting up priors
@@ -233,4 +233,5 @@ and why.
 # See also
 
 - `?lmerb`, `?model_setup`, `?Prior_Setup_GLMM`
-- `vignette("Chapter-B00", package = "lmebayesCore")` — the engine roadmap.
+- `vignette("Core-28", package = "glmbayesCore")` — the sampling engine's model and
+  routes.

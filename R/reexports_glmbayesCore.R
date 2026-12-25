@@ -1,26 +1,36 @@
 ## Re-export symbols from glmbayesCore (priors, calibration, row-block setup).
-## Prior_Setup() and the pfamily constructors are documented on the standard
-## re-export page; the mixed-model setup functions keep full inherited pages.
+## Each keeps a full help page inherited from glmbayesCore, so help(Prior_Setup)
+## opens it directly when only lmebayes is attached.  The examples are
+## lmebayes copies of the glmbayesCore ones: they call the glmbayesCore
+## samplers (rglmb(), rlmb(), ...) with glmbayesCore::, since lmebayes does
+## not export them.
 
-#' @importFrom glmbayesCore Prior_Setup
+#' @inherit glmbayesCore::Prior_Setup title description details params return seealso references
+#' @example inst/examples/Ex_Prior_Setup.R
 #' @export
-glmbayesCore::Prior_Setup
+Prior_Setup <- glmbayesCore::Prior_Setup
 
-#' @importFrom glmbayesCore dNormal
-#' @export
-glmbayesCore::dNormal
+#' @inherit glmbayesCore::pfamily title description details params return seealso references
+#' @example inst/examples/Ex_pfamily.R
+#' @name pfamily
+#' @aliases dNormal dNormal_Gamma dIndependent_Normal_Gamma dGamma
+NULL
 
-#' @importFrom glmbayesCore dNormal_Gamma
+#' @rdname pfamily
 #' @export
-glmbayesCore::dNormal_Gamma
+dNormal <- glmbayesCore::dNormal
 
-#' @importFrom glmbayesCore dIndependent_Normal_Gamma
+#' @rdname pfamily
 #' @export
-glmbayesCore::dIndependent_Normal_Gamma
+dNormal_Gamma <- glmbayesCore::dNormal_Gamma
 
-#' @importFrom glmbayesCore dGamma
+#' @rdname pfamily
 #' @export
-glmbayesCore::dGamma
+dIndependent_Normal_Gamma <- glmbayesCore::dIndependent_Normal_Gamma
+
+#' @rdname pfamily
+#' @export
+dGamma <- glmbayesCore::dGamma
 
 #' @inherit glmbayesCore::Prior_SetupGroup title description details params return seealso examples
 #' @family mixedsetup
