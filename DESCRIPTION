@@ -43,6 +43,7 @@ Suggests:
     coda,
     bayesrules,
     glmmTMB,
+    insuranceData,
     testthat (>= 3.0.0),
     spelling,
     knitr,

@@ -1103,6 +1103,39 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
 }
 
 #' @keywords internal
+## Append the Residual (sigma^2) row to a tau^2 table whose columns can
+## differ from the row's: e.g. with fixed tau^2 the posterior table has only
+## Post.Mode, while a sampled fit with a fixed Gamma dispersion builds a full
+## Post.Mode/Post.Mean/... row.  When the column counts match, this is the
+## plain rbind() used before (so every case that worked is unchanged); only
+## when they differ -- where rbind() errors -- is the row matched to the
+## table's columns by name (missing ones become NA, extra ones are dropped).
+#' @keywords internal
+#' @noRd
+.lmerb_rbind_aligned <- function(tab, row) {
+  if (NCOL(tab) == NCOL(row)) {
+    return(rbind(tab, row))
+  }
+  nm <- colnames(tab)
+  if (is.data.frame(tab)) {
+    row <- as.data.frame(row, check.names = FALSE, stringsAsFactors = FALSE)
+    aligned <- stats::setNames(
+      lapply(nm, function(k) if (k %in% names(row)) row[[k]] else NA),
+      nm
+    )
+    aligned <- as.data.frame(aligned, check.names = FALSE,
+                             stringsAsFactors = FALSE)
+    rownames(aligned) <- rownames(row)
+    return(rbind(tab, aligned))
+  }
+  row <- as.matrix(row)
+  aligned <- matrix(NA_real_, nrow = nrow(row), ncol = length(nm),
+                    dimnames = list(rownames(row), nm))
+  common <- intersect(nm, colnames(row))
+  aligned[, common] <- row[, common]
+  rbind(tab, aligned)
+}
+
 .lmerb_tau2_append_sigma2_row <- function(
     tab,
     object,
@@ -1138,7 +1171,7 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
     df[[params$mer_label]] <- params$mer_sigma2
     df[[paste0(params$mer_label, " SD")]] <- params$mer_sd
     rownames(df) <- "Residual"
-    return(rbind(tab, df))
+    return(.lmerb_rbind_aligned(tab, df))
   }
 
   if (identical(kind, "overview")) {
@@ -1150,14 +1183,14 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
     if (!simulated) {
       out <- cbind(`Post.Mode` = post_mode)
       rownames(out) <- "Residual"
-      return(rbind(tab, out))
+      return(.lmerb_rbind_aligned(tab, out))
     }
 
     sigma2 <- object$group.dispersion
     if (is.null(sigma2)) {
       out <- cbind(`Post.Mode` = post_mode)
       rownames(out) <- "Residual"
-      return(rbind(tab, out))
+      return(.lmerb_rbind_aligned(tab, out))
     }
     sigma2 <- as.numeric(sigma2)
     ws <- .lmerb_w_if_aligned(length(sigma2), w)
@@ -1205,7 +1238,7 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
       out <- cbind(out, `Cand/draw` = cand_val)
     }
     rownames(out) <- "Residual"
-    return(rbind(tab, out))
+    return(.lmerb_rbind_aligned(tab, out))
   }
 
   if (identical(kind, "percentiles")) {
@@ -1232,7 +1265,7 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
       `99.0%`  = pct[[7L]]
     )
     rownames(out) <- "Residual"
-    return(rbind(tab, out))
+    return(.lmerb_rbind_aligned(tab, out))
   }
 
   if (identical(kind, "sd_percentiles")) {
@@ -1256,7 +1289,7 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
     )
     colnames(out)[ncol(out)] <- mer_sd_col
     rownames(out) <- "Residual"
-    return(rbind(tab, out))
+    return(.lmerb_rbind_aligned(tab, out))
   }
 
   tab

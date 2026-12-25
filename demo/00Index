@@ -13,3 +13,4 @@ Ex_25_glmerb_convergence_plots                plot_mean_convergence() / plot_var
 Ex_26_glmerb_topup_combine                    glmerb_topup() and glmerb_combine(): adding draws and pooling them (airbnb_small)
 Ex_27_glmerb_book_banning_probit             glmerb binomial probit on book_banning (Ex_16 model with link = "probit")
 Ex_28_glmerb_book_banning_cloglog            glmerb binomial cloglog on book_banning (Ex_16 model with link = "cloglog")
+Ex_29_glmerb_gamma_motorcycle                glmerb Gamma claim severity on insuranceData::dataOhlsson (zone random effects; vehicle age within zone)

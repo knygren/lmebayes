@@ -9,9 +9,9 @@
 ##
 ## Usage, from the lmebayes folder (non-interactive, so long-run prompts are
 ## skipped and progress bars print):
-##   Rscript data-raw/test_gamma_autoclaims.R                  # all stages
+##   Rscript data-raw/test_gamma_autoclaims.R                  # all stages (rwt = 0.5)
 ##   Rscript data-raw/test_gamma_autoclaims.R screen           # stages 1-3 only (glmer + prior)
-##   Rscript data-raw/test_gamma_autoclaims.R full 1000 0.5    # stages 1-5 with n = 1000, rwt = 0.5
+##   Rscript data-raw/test_gamma_autoclaims.R full 1000 0.25   # stages 1-5 with n = 1000, rwt = 0.25
 ##   Rscript data-raw/test_gamma_autoclaims.R smoke            # stages 1-5 with dispersion_ranef = NULL
 ##
 ## smoke mode: glmbayesCore 0.7.0 rejects a Gamma dispersion at the posterior-
@@ -53,7 +53,13 @@ if (interactive()) {
 args <- commandArgs(trailingOnly = TRUE)
 mode <- if (length(args) >= 1L) args[[1L]] else "full"
 n_draws <- if (length(args) >= 2L) as.integer(args[[2L]]) else 1000L
-rwt_arg <- if (length(args) >= 3L) as.numeric(args[[3L]]) else NULL  # NULL = package default
+## rwt = 0.5 by default: at the package default 0.01 the plan needs at least
+## 536 sweeps per chain (and a Monte Carlo sweep certificate with ~200,000
+## draws per state), because the state effects are heavily shrunk (prior share
+## ~0.98-0.99: small between-state SDs, very noisy claims with phi ~ 2).
+## At 0.5 it needs about 21.  Check the PSIS line (Pareto k < 0.7) for the
+## reweighting to rwt = 0.  Pass a third argument to override.
+rwt_arg <- if (length(args) >= 3L) as.numeric(args[[3L]]) else 0.5
 stopifnot(mode %in% c("full", "screen", "smoke"))
 
 log_file <- file.path("data-raw", "test_gamma_autoclaims.log")
@@ -200,6 +206,115 @@ note_flag(!is.null(af_res) && all(af_res[names(fixef(m_ref))] < 0.1 * se_rx),
           "optimizers agree on fixed effects to within 0.1 standard errors")
 
 ## ---------------------------------------------------------------------------
+stage("2b. lme4 vs glmmTMB on the same model")
+## Same model in glmmTMB: diag() is glmmTMB's form of (1 + age_c || STATE).
+## Both fit by Laplace approximation; for Gamma, sigma(fit)^2 is the
+## dispersion phi (shape 1/phi) in both packages.
+##
+## Which package gets the state effects right?  Given a package's own fixed
+## effects, state SDs and phi, the correct conditional mode of each state's
+## effects maximizes the exact log posterior
+##   sum_i log dgamma(y_i | shape 1/phi, mean mu_i) - 1/2 sum_k (b_k / sd_k)^2.
+## exact_modes() computes that by direct optimization per state.  A package
+## whose reported random effects match it at its own estimates handles the
+## dispersion correctly; lme4 is also compared with the same calculation at
+## phi = 1 (the suspicion is that glmer leaves phi out of its conditional
+## modes, which with phi ~ 2 would under-shrink).
+comparison <- NULL
+if (!requireNamespace("glmmTMB", quietly = TRUE)) {
+  cat("  glmmTMB not installed; skipping this stage.\n")
+} else {
+  form_tmb <- PAID ~ age_c + diag(1 + age_c | STATE)
+  t_tmb <- system.time(
+    m_tmb <- glmmTMB::glmmTMB(form_tmb, data = dat, family = fam)
+  )[["elapsed"]]
+  tmb_ok <- isTRUE(m_tmb$sdr$pdHess) && identical(m_tmb$fit$convergence, 0L)
+  note_flag(tmb_ok, sprintf(
+    "glmmTMB converged with a positive-definite Hessian (%.1f s)", t_tmb))
+
+  ## lme4 pieces
+  beta_l  <- fixef(m_ref)
+  sd_l    <- sqrt(unlist(lapply(VarCorr(m_ref), function(v) diag(as.matrix(v)))))
+  names(sd_l) <- c("(Intercept)", "age_c")
+  phi_l   <- stats::sigma(m_ref)^2
+  re_l    <- as.matrix(ranef(m_ref)$STATE[, c("(Intercept)", "age_c")])
+  ## glmmTMB pieces
+  beta_t  <- glmmTMB::fixef(m_tmb)$cond
+  sd_t    <- sqrt(diag(as.matrix(glmmTMB::VarCorr(m_tmb)$cond$STATE)))
+  names(sd_t) <- c("(Intercept)", "age_c")
+  phi_t   <- stats::sigma(m_tmb)^2
+  re_t    <- as.matrix(glmmTMB::ranef(m_tmb)$cond$STATE[, c("(Intercept)", "age_c")])
+  se_t    <- sqrt(diag(as.matrix(stats::vcov(m_tmb)$cond)))
+
+  cat("\nEstimates:\n")
+  est <- rbind(
+    lme4    = c(beta_l, sd = sd_l, phi = phi_l, shape = 1 / phi_l,
+                logLik = as.numeric(logLik(m_ref))),
+    glmmTMB = c(beta_t, sd = sd_t, phi = phi_t, shape = 1 / phi_t,
+                logLik = as.numeric(logLik(m_tmb)))
+  )
+  print(est, digits = 6)
+  cat("\nFixed-effect standard errors:\n")
+  print(rbind(lme4_hessian = se_hess, lme4_RX = se_rx, glmmTMB = se_t), digits = 4)
+
+  exact_modes <- function(beta, sdv, phi) {
+    out <- t(vapply(levels(dat$STATE), function(s) {
+      r <- dat$STATE == s
+      y <- dat$PAID[r]
+      x <- dat$age_c[r]
+      eta0 <- beta[[1L]] + beta[[2L]] * x
+      nlp <- function(b) {
+        mu <- exp(eta0 + b[1L] + b[2L] * x)
+        -sum(stats::dgamma(y, shape = 1 / phi, scale = mu * phi, log = TRUE)) +
+          0.5 * sum((b / sdv)^2)
+      }
+      stats::optim(c(0, 0), nlp, method = "BFGS",
+                   control = list(reltol = 1e-12, maxit = 500))$par
+    }, numeric(2)))
+    colnames(out) <- c("(Intercept)", "age_c")
+    out
+  }
+  ex_l   <- exact_modes(beta_l, sd_l, phi_l)
+  ex_l1  <- exact_modes(beta_l, sd_l, 1)
+  ex_t   <- exact_modes(beta_t, sd_t, phi_t)
+
+  maxdiff <- function(a, b) max(abs(a - b))
+  cat("\nMax |reported random effect - exact conditional mode| over states:\n")
+  md <- c(
+    `lme4 vs exact at lme4's phi`    = maxdiff(re_l, ex_l),
+    `lme4 vs exact at phi = 1`       = maxdiff(re_l, ex_l1),
+    `glmmTMB vs exact at its phi`    = maxdiff(re_t, ex_t)
+  )
+  print(md, digits = 3)
+  note_flag(md[[3L]] < 0.005,
+            "glmmTMB's random effects match the exact conditional modes")
+  note_flag(md[[1L]] < 0.005,
+            "lme4's random effects match the exact conditional modes at its phi")
+
+  cat("\nState intercept effects (deviations from the population intercept):\n")
+  comparison <- data.frame(
+    n_claims       = as.integer(table(dat$STATE)[levels(dat$STATE)]),
+    lme4           = re_l[, "(Intercept)"],
+    exact_lme4_phi = ex_l[, "(Intercept)"],
+    exact_phi_1    = ex_l1[, "(Intercept)"],
+    glmmTMB        = re_t[, "(Intercept)"],
+    exact_tmb      = ex_t[, "(Intercept)"],
+    row.names      = levels(dat$STATE)
+  )
+  print(round(comparison, 4))
+  cat("\nSpread of state intercept effects (SD across states):\n")
+  print(round(vapply(comparison[-1L], stats::sd, numeric(1)), 4))
+
+  ## Dispersion for glmerb: glmmTMB's maximum-likelihood phi.  lme4 reports a
+  ## moment-type phi (about 2 here) but leaves it out of its own conditional
+  ## modes (they match the exact modes at phi = 1, see above), and glmmTMB's
+  ## log-likelihood is higher.  smoke mode keeps NULL.
+  if (!identical(mode, "smoke")) disp_use <- phi_t
+  cat(sprintf("\nglmerb will use dispersion_ranef = %.4f (glmmTMB ML; lme4's is %.4f)\n",
+              phi_t, phi_l))
+}
+
+## ---------------------------------------------------------------------------
 stage("3. Prior_Setup_GLMM (package defaults)")
 ps <- Prior_Setup_GLMM(form, data = dat, family = fam)
 print(ps)
@@ -227,26 +342,54 @@ if (identical(mode, "screen")) {
 stage("4. glmerb posterior mode only (simulate = FALSE)")
 cat("dispersion_ranef =", if (is.null(disp_use)) "NULL (smoke: samplers use phi = 1)" else format(disp_use), "\n")
 t0 <- proc.time()[["elapsed"]]
-pt <- glmerb(form, data = dat, family = fam,
-             pfamily_list     = pfamily_list(ps),
-             dispersion_ranef = disp_use,
-             simulate         = FALSE)
+pt <- withCallingHandlers(
+  glmerb(form, data = dat, family = fam,
+         pfamily_list     = pfamily_list(ps),
+         dispersion_ranef = disp_use,
+         simulate         = FALSE),
+  message = function(m) {
+    cat(conditionMessage(m))
+    invokeRestart("muffleMessage")
+  }
+)
 cat(sprintf("  done in %.1f s\n", proc.time()[["elapsed"]] - t0))
 print(pt)
 mode_vec <- fixef(pt, type = "hyper")
 cat("\nPopulation posterior mode vs glmer fixef:\n")
 print(mode_vec, digits = 4); print(fixef(m_ref), digits = 4)
+if (!is.null(comparison) && !is.null(pt$groupef.mode)) try({
+  gm <- as.matrix(pt$groupef.mode)
+  cat("\nState intercepts: glmerb posterior mode vs lme4 and glmmTMB (absolute, incl. population intercept):\n")
+  abs_tab <- data.frame(
+    glmerb_mode = gm[rownames(comparison), 1L],
+    lme4        = fixef(m_ref)[[1L]] + comparison$lme4,
+    glmmTMB     = glmmTMB::fixef(m_tmb)$cond[[1L]] + comparison$glmmTMB,
+    row.names   = rownames(comparison)
+  )
+  print(round(abs_tab, 4))
+}, silent = FALSE)
 
 ## ---------------------------------------------------------------------------
 stage("5. glmerb with draws")
-glmerb_args <- list(form, data = dat, family = fam,
-                    pfamily_list     = pfamily_list(ps),
-                    dispersion_ranef = disp_use,
-                    n                = n_draws,
-                    progbar          = TRUE)
-if (!is.null(rwt_arg)) glmerb_args$rwt <- rwt_arg
+## Called directly, not through do.call(): do.call() would put the whole data
+## set into fit$call, and anything that prints the call would print it.
 t0 <- proc.time()[["elapsed"]]
-fit <- do.call(glmerb, glmerb_args)
+## Messages ([plan] lines etc.) are printed to stdout as well, so they reach
+## the log; they still show on the terminal.
+fit <- withCallingHandlers(
+  glmerb(form, data = dat, family = fam,
+         pfamily_list     = pfamily_list(ps),
+         dispersion_ranef = disp_use,
+         n                = n_draws,
+         rwt              = rwt_arg,
+         progbar          = TRUE),
+  message = function(m) {
+    cat(conditionMessage(m))
+    invokeRestart("muffleMessage")
+  }
+)
+cat(sprintf("rwt requested %s, used %s\n", format(rwt_arg),
+            format(if (!is.null(fit$rwt)) fit$rwt else NA)))
 secs <- proc.time()[["elapsed"]] - t0
 cat(sprintf("\n  sampling done in %.1f min\n", secs / 60))
 

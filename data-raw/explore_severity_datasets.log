@@ -1,0 +1,222 @@
+insuranceData 1.0 | glmmTMB 1.1.14 
+
+==============================================================================
+str() AutoClaims
+==============================================================================
+'data.frame':	6773 obs. of  5 variables:
+ $ STATE : Factor w/ 13 levels "STATE 01","STATE 02",..: 11 12 12 12 12 12 12 7 11 3 ...
+ $ CLASS : Factor w/ 18 levels "C1 ","C11","C1A",..: 7 7 2 16 16 16 2 7 2 2 ...
+ $ GENDER: Factor w/ 2 levels "F","M": 2 2 2 1 2 2 2 2 2 2 ...
+ $ AGE   : int  97 96 95 95 95 95 94 94 93 93 ...
+ $ PAID  : num  1134 3761 7842 2385 650 ...
+
+==============================================================================
+str() AutoBi
+==============================================================================
+'data.frame':	1340 obs. of  8 variables:
+ $ CASENUM : int  5 13 66 71 96 97 120 136 152 155 ...
+ $ ATTORNEY: int  1 2 2 1 2 1 1 1 2 2 ...
+ $ CLMSEX  : int  1 2 1 1 1 2 1 2 2 1 ...
+ $ MARITAL : int  NA 2 2 1 4 1 2 2 2 2 ...
+ $ CLMINSUR: int  2 1 2 2 2 2 2 2 2 2 ...
+ $ SEATBELT: int  1 1 1 2 1 1 1 1 1 1 ...
+ $ CLMAGE  : int  50 28 5 32 30 35 19 34 61 NA ...
+ $ LOSS    : num  34.94 10.892 0.33 11.037 0.138 ...
+
+==============================================================================
+str() WorkersComp
+==============================================================================
+'data.frame':	847 obs. of  4 variables:
+ $ CL  : int  1 1 1 1 1 1 1 2 2 2 ...
+ $ YR  : int  1 2 3 4 5 6 7 1 2 3 ...
+ $ PR  : num  21798086 22640528 22572010 24789710 25876764 ...
+ $ LOSS: int  538707 439184 1059775 560013 1004997 1097314 609833 270222 229566 596850 ...
+
+==============================================================================
+str() dataOhlsson
+==============================================================================
+'data.frame':	64548 obs. of  9 variables:
+ $ agarald : int  0 4 5 5 6 9 9 9 10 10 ...
+ $ kon     : Factor w/ 2 levels "K","M": 2 2 1 1 1 1 1 2 2 2 ...
+ $ zon     : int  1 3 3 4 2 3 4 4 2 4 ...
+ $ mcklass : int  4 6 3 1 1 3 3 4 3 2 ...
+ $ fordald : int  12 9 18 25 26 8 6 20 16 17 ...
+ $ bonuskl : int  1 1 1 1 1 1 1 1 1 1 ...
+ $ duration: num  0.175 0 0.455 0.173 0.181 ...
+ $ antskad : int  0 0 0 0 0 0 0 0 0 0 ...
+ $ skadkost: int  0 0 0 0 0 0 0 0 0 0 ...
+
+==============================================================================
+str() dataCar
+==============================================================================
+'data.frame':	67856 obs. of  11 variables:
+ $ veh_value: num  1.06 1.03 3.26 4.14 0.72 2.01 1.6 1.47 0.52 0.38 ...
+ $ exposure : num  0.304 0.649 0.569 0.318 0.649 ...
+ $ clm      : int  0 0 0 0 0 0 0 0 0 0 ...
+ $ numclaims: int  0 0 0 0 0 0 0 0 0 0 ...
+ $ claimcst0: num  0 0 0 0 0 0 0 0 0 0 ...
+ $ veh_body : Factor w/ 13 levels "BUS","CONVT",..: 4 4 13 11 4 5 8 4 4 4 ...
+ $ veh_age  : int  3 2 2 2 4 3 3 2 4 4 ...
+ $ gender   : Factor w/ 2 levels "F","M": 1 1 1 1 1 2 2 2 1 1 ...
+ $ area     : Factor w/ 6 levels "A","B","C","D",..: 3 1 5 4 3 3 1 2 1 2 ...
+ $ agecat   : int  2 4 2 2 2 4 4 6 3 4 ...
+ $ X_OBSTAT_: Factor w/ 1 level "01101    0    0    0": 1 1 1 1 1 1 1 1 1 1 ...
+
+==============================================================================
+str() ClaimsLong
+==============================================================================
+'data.frame':	120000 obs. of  6 variables:
+ $ policyID : int  1 1 1 2 2 2 3 3 3 4 ...
+ $ agecat   : int  2 2 2 4 4 4 2 2 2 2 ...
+ $ valuecat : int  9 9 9 9 9 9 2 2 2 2 ...
+ $ period   : int  1 2 3 1 2 3 1 2 3 1 ...
+ $ numclaims: int  0 0 0 0 0 0 0 2 1 0 ...
+ $ claim    : int  0 0 0 0 0 0 0 1 1 0 ...
+
+==============================================================================
+AutoClaims  (response PAID)
+==============================================================================
+6773 positive claims
+PAID: median 1002, mean 1853, max 6e+04, CV 1.43
+grouping STATE     : 13 levels, claims per level min 9 / median 276 / max 2180
+grouping CLASS     : 18 levels, claims per level min 29 / median 103 / max 1151
+
+Single-predictor strength (Gamma log-link GLM, no grouping):
+ predictor       type dev_expl_pct p_value                     effect
+     CLASS factor(18)         0.63  0.1180 levels x0.57..x1.21 vs ref
+     STATE factor(13)         0.63  0.0194 levels x1.00..x1.51 vs ref
+       AGE    numeric         0.00  0.7370    x1.006 per SD (SD 10.7)
+    GENDER  factor(2)         0.00  0.7980 levels x0.99..x1.00 vs ref
+
+Within-group share of numeric predictors' variation, grouping STATE:
+  AGE 
+0.976 
+
+Within-group share of numeric predictors' variation, grouping CLASS:
+  AGE 
+0.526 
+
+glmmTMB, AGE (standardized) within STATE: fixed effect x1.001 per SD; group SDs: intercept 0.087, slope 0.049; logLik gain from random slope 2.57 (pdHess TRUE); phi 0.981
+
+glmmTMB, AGE (standardized) within CLASS: fixed effect x1.026 per SD; group SDs: intercept 0.105, slope 0.061; logLik gain from random slope 3.57 (pdHess TRUE); phi 0.982
+
+==============================================================================
+AutoBi  (response LOSS)
+==============================================================================
+No natural grouping factor; MARITAL shown only as a placeholder. 
+1091 positive claims
+LOSS: median 2.435, mean 5.326, max 273.6, CV 3.04
+grouping MARITAL   : 4 levels, claims per level min 12 / median 272.5 / max 534
+
+Single-predictor strength (Gamma log-link GLM, no grouping):
+ predictor      type dev_expl_pct  p_value                     effect
+  ATTORNEY factor(2)        24.50 1.16e-28 levels x0.22..x1.00 vs ref
+  SEATBELT factor(2)         2.88 7.08e-03 levels x1.00..x4.17 vs ref
+    CLMAGE   numeric         2.83 7.24e-03    x1.354 per SD (SD 17.2)
+    CLMSEX factor(2)         0.40 3.14e-01 levels x0.83..x1.00 vs ref
+  CLMINSUR factor(2)         0.25 4.26e-01 levels x1.00..x1.29 vs ref
+
+Within-group share of numeric predictors' variation, grouping MARITAL:
+CLMAGE 
+ 0.664 
+
+glmmTMB, CLMAGE (standardized) within MARITAL: fixed effect x1.166 per SD; group SDs: intercept 0.107, slope 0.258; logLik gain from random slope 7.83 (pdHess TRUE); phi 1.624
+
+==============================================================================
+WorkersComp  (response LOSS)
+==============================================================================
+PR is probably payroll (exposure); logPR as a predictor tests that. 
+778 positive claims
+LOSS: median 5.142e+05, mean 1.703e+06, max 2.254e+07, CV 1.75
+grouping CL        : 121 levels, claims per level min 0 / median 7 / max 7
+
+Single-predictor strength (Gamma log-link GLM, no grouping):
+ predictor    type dev_expl_pct   p_value                  effect
+     logPR numeric        67.65 4.25e-181 x3.789 per SD (SD 1.74)
+      YR_c numeric         0.42  1.09e-01 x1.113 per SD (SD 1.99)
+
+Within-group share of numeric predictors' variation, grouping CL:
+logPR  YR_c 
+0.023 0.988 
+
+glmmTMB, logPR (standardized) within CL: fixed effect x4.076 per SD; group SDs: intercept 0.746, slope 0.357; logLik gain from random slope 2.79 (pdHess TRUE); phi 0.296
+
+==============================================================================
+dataOhlsson  (response sev)
+==============================================================================
+Severity = skadkost / antskad on policies with claims. 
+670 positive claims
+sev: median 8724, mean 2.379e+04, max 2.113e+05, CV 1.42
+grouping zon       : 7 levels, claims per level min 1 / median 118 / max 190
+grouping mcklass_f : 7 levels, claims per level min 5 / median 93 / max 168
+
+Single-predictor strength (Gamma log-link GLM, no grouping):
+ predictor      type dev_expl_pct  p_value                     effect
+   fordald   numeric         6.97 6.25e-10    x0.686 per SD (SD 6.77)
+       zon factor(7)         3.20 1.87e-03 levels x0.02..x1.00 vs ref
+       kon factor(2)         0.45 8.00e-02 levels x1.00..x1.42 vs ref
+   agarald   numeric         0.41 1.10e-01    x0.907 per SD (SD 12.9)
+   mcklass   numeric         0.00 9.73e-01    x1.002 per SD (SD 1.57)
+   bonuskl   numeric         0.00 8.75e-01    x1.009 per SD (SD 2.42)
+
+Within-group share of numeric predictors' variation, grouping zon:
+agarald fordald mcklass bonuskl 
+  0.974   0.984   0.975   0.972 
+
+Within-group share of numeric predictors' variation, grouping mcklass_f:
+agarald fordald mcklass bonuskl 
+  0.989   0.972   0.000   0.929 
+
+glmmTMB, fordald (standardized) within zon: fixed effect x0.688 per SD; group SDs: intercept 0.155, slope 0.142; logLik gain from random slope 6.93 (pdHess TRUE); phi 1.472
+
+glmmTMB, fordald (standardized) within mcklass_f: fixed effect x0.716 per SD; group SDs: intercept 0.044, slope 0.091; logLik gain from random slope 1.61 (pdHess TRUE); phi 1.506
+
+==============================================================================
+dataCar  (response sev)
+==============================================================================
+Severity = claimcst0 / numclaims on policies with claims. 
+4624 positive claims
+sev: median 712.6, mean 1916, max 5.592e+04, CV 1.81
+grouping area      : 6 levels, claims per level min 280 / median 730.5 / max 1412
+grouping veh_body  : 13 levels, claims per level min 2 / median 68 / max 1476
+
+Single-predictor strength (Gamma log-link GLM, no grouping):
+ predictor       type dev_expl_pct  p_value                     effect
+      area  factor(6)         0.82 0.001890 levels x0.97..x1.52 vs ref
+  veh_body factor(13)         0.78 0.116000 levels x0.29..x1.94 vs ref
+    agecat    numeric         0.57 0.000324    x0.912 per SD (SD 1.42)
+    gender  factor(2)         0.54 0.000372 levels x1.00..x1.21 vs ref
+   veh_age    numeric         0.11 0.120000    x1.042 per SD (SD 1.05)
+ veh_value    numeric         0.01 0.736000    x1.008 per SD (SD 1.16)
+
+Within-group share of numeric predictors' variation, grouping area:
+veh_value   veh_age    agecat 
+    0.968     0.999     0.991 
+
+Within-group share of numeric predictors' variation, grouping veh_body:
+veh_value   veh_age    agecat 
+    0.722     0.974     0.975 
+
+glmmTMB, agecat (standardized) within area: fixed effect x0.910 per SD; group SDs: intercept 0.128, slope 0.032; logLik gain from random slope 0.59 (pdHess TRUE); phi 1.312
+
+glmmTMB, agecat (standardized) within veh_body: fixed effect x0.927 per SD; group SDs: intercept 0.091, slope 0.064; logLik gain from random slope 2.89 (pdHess TRUE); phi 1.314
+
+==============================================================================
+ClaimsLong  (response claim)
+==============================================================================
+Grouping by policyID (40,000) is too fine for a demo; agecat shown instead. 
+17130 positive claims
+claim: median 1, mean 1, max 1, CV 0.00
+grouping agecat_f  : 6 levels, claims per level min 1491 / median 2888 / max 4053
+
+Single-predictor strength (Gamma log-link GLM, no grouping):
+ predictor    type dev_expl_pct p_value                   effect
+  valuecat numeric          NaN     NaN  x1.000 per SD (SD 2.81)
+    agecat numeric          NaN     NaN  x1.000 per SD (SD 3.11)
+    period numeric          NaN     NaN x1.000 per SD (SD 0.816)
+
+Within-group share of numeric predictors' variation, grouping agecat_f:
+valuecat   agecat   period 
+   0.992    0.000    1.000 
+
+glmmTMB, valuecat (standardized) within agecat_f: fixed effect x1.000 per SD; group SDs: intercept 0.968, slope 0.968; logLik gain from random slope NA (pdHess FALSE); phi 0.000
