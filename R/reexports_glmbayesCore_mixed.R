@@ -9,12 +9,24 @@ dGamma_list <- glmbayesCore::dGamma_list
 #' @param hist Object of class \code{"two_block_sweep_history"}, as carried
 #'   by a fitted object's \code{sweep_history} (see
 #'   \code{\link[glmbayesCore]{print.two_block_sweep_history}}).
+#' @seealso \code{\link{plot_var_convergence}},
+#'   \code{\link[glmbayesCore]{print.two_block_sweep_history}},
+#'   \code{\link{glmerb}}, \code{\link{rglmerb}}.
+#'
+#'   Worked example on a certified \code{glmerb} run:
+#'   \code{demo("Ex_25_glmerb_convergence_plots", package = "lmebayes")}.
 #' @order 1
 #' @family twoblockfuncs
 #' @export
 plot_mean_convergence <- glmbayesCore::plot_mean_convergence
 
 #' @inherit glmbayesCore::plot_var_convergence title description details params return seealso examples
+#' @seealso \code{\link{plot_mean_convergence}},
+#'   \code{\link[glmbayesCore]{print.two_block_sweep_history}},
+#'   \code{\link{glmerb}}, \code{\link{rglmerb}}.
+#'
+#'   Worked example on a certified \code{glmerb} run:
+#'   \code{demo("Ex_25_glmerb_convergence_plots", package = "lmebayes")}.
 #' @order 1
 #' @family twoblockfuncs
 #' @export

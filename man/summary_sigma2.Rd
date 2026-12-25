@@ -31,7 +31,8 @@ summary_sigma2(object, ...)
 \arguments{
 \item{object}{An \code{lmerb} or \code{glmerb} fit.}
 
-\item{type}{\code{"both"} (default), \code{"prior"}, or \code{"overview"}.}
+\item{type}{\code{"both"} (default), \code{"prior"}, or \code{"overview"}.
+For fixed per-group values only the \code{"prior"} table exists.}
 
 \item{digits}{Number of significant digits for printing.}
 
@@ -42,42 +43,64 @@ summary_sigma2(object, ...)
 \item{\ldots}{Ignored.}
 }
 \value{
-An object of class \code{"summary.sigma2.lmerb"} with components
-\code{prior}, \code{overview}, \code{percentiles} (\code{overview} and
-\code{percentiles} are always \code{NULL} for \code{"fixed_vector"}),
-\code{group_name}, \code{n_groups}, \code{simulated}, \code{mode}, and
-\code{mer_label}.  When \code{window_diagnostics} were attached by
-\code{\link[glmbayesCore]{dGamma_list}()}, the prior table includes
-\code{blup_infl}, \code{R_lo}, \code{R_hi}, and \code{asymmetric_window}.
+An object of class \code{"summary.sigma2.lmerb"}. Its \code{prior}
+component is the table of fixed per-group values; \code{overview} and
+\code{percentiles} are \code{NULL}. Also \code{group_name},
+\code{n_groups}, \code{simulated}, \code{mode} and \code{mer_label}.
+\code{as.data.frame()} returns the table.
 }
 \description{
-Per-group observation-level \eqn{\sigma^2} summaries when
+Lists the per-group residual variances \eqn{\sigma^2_j} of a fit in which
 \code{dispersion_ranef} is a named numeric vector of fixed, known
-per-group values (\code{dispersion_mode == "fixed_vector"}).
+per-group values (\code{dispformula = ~group};
+\code{dispersion_mode == "fixed_vector"}). \code{\link{summary.lmerb}}
+leaves out the residual-variance row for such fits, since there is no
+single pooled value, so the per-group values are shown here instead.
 
-\code{lmerb()} and \code{glmerb()} currently reject per-group
-\code{\link{dGamma_list}()} priors (no convergence bound is available yet
-for that sampler, which remains in \pkg{lmebayesCore}), so fits with
-\code{dispersion_mode == "gamma_list"} are not produced by this package.
-The summary for that mode is kept for such fits: its layout mirrors the Block~2 \eqn{\tau^2_k}
-tables in \code{\link{summary.lmerb}}: a prior reference table (with a
-common \code{lmer}/\code{glmer} residual column), an optional posterior
-overview from stored draws (including per-group \code{Cand/draw},
-envelope candidates per inner sweep), and per-group distribution
-percentiles of the \eqn{\sigma^2} draws (1\\%/2.5\\%/5\\%/median/95\\%/97.5\\%/
-99\\%) -- comparing these against \code{disp_lower}/\code{disp_upper} in
-the prior table shows whether the simulation tends to pile up against the
-truncation bounds. The prior table also reports each group's implied
-effective prior sample size (\code{n_prior}, back-computed from
-\code{shape_ING} under the \code{Prior_Setup()} default \code{k = 1}
-calibration) and observed data sample size (\code{n_data}); the overview
-table reports their sum (\code{n_total}).
+Each \eqn{\sigma^2_j} is known and constant, so nothing about it is
+sampled: the result is one table of the fixed per-group values next to
+the pooled \code{lmer}/\code{glmer} residual variance and its square
+root, for reference.
 
-For \code{"fixed_vector"}, there is no prior to calibrate and nothing is
-sampled (each group's \eqn{\sigma^2_j} is known and constant throughout),
-so only a single table of the fixed per-group values next to the
-\code{lmer}/\code{glmer} residual variance is returned; \code{overview}
-and \code{percentiles} are \code{NULL}.
+Per-group \code{\link{dGamma_list}()} priors (a random \eqn{\sigma^2_j}
+per group) are not supported by \code{lmerb()} or \code{glmerb()}: no
+convergence bound is available yet for that sampler.
+}
+\examples{
+## summary_sigma2(): fixed per-group residual variances (lme4::sleepstudy)
+##
+## Reaction time versus centered days of sleep deprivation, with a random
+## intercept and slope by Subject.  Instead of one pooled sigma^2, each
+## subject gets a known sigma^2_j: here its residual variance from a
+## reference lmer fit (as in vignette("Chapter-08", package = "lmebayes")).
+
+data(sleepstudy, package = "lme4")
+dat <- sleepstudy
+dat$Days_c <- dat$Days - mean(dat$Days)
+
+form <- Reaction ~ Days_c + (1 + Days_c || Subject)
+ps   <- Prior_Setup_GLMM(form, data = dat, pop.pwt = 0.01)
+
+## Per-subject residual variances, named by Subject level
+m <- lme4::lmer(form, data = dat, REML = TRUE)
+v <- tapply(residuals(m), dat$Subject, var)
+round(c(min = min(v), max = max(v), ratio = max(v) / min(v)), 1)
+
+## Every variance is known, so the draws are exact and independent
+set.seed(2024)
+fit <- lmerb(
+  form, data = dat,
+  pfamily_list     = pfamily_list(ps),
+  dispersion_ranef = v,
+  dispformula      = ~Subject,
+  n                = 200L,
+  progbar          = FALSE
+)
+
+## The fixed sigma^2_j next to the pooled lmer residual variance
+s2 <- summary_sigma2(fit)
+s2
+head(as.data.frame(s2))
 }
 \seealso{
 \code{\link{summary.lmerb}}, \code{\link{lmerb}}.

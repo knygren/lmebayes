@@ -51,6 +51,9 @@ with probability at least \code{prob}; see
 \seealso{
 \code{\link{glmerb}}, \code{\link{glmerb_combine}}
 
+Worked example: \code{demo("Ex_26_glmerb_topup_combine", package = "lmebayes")}
+adds draws to a certified fit and pools the two.
+
 Methods for Fitted Mixed Models
 \code{\link{coef.lmerb}()},
 \code{\link{fixef.lmerb}()},

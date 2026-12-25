@@ -105,6 +105,7 @@ NULL
 #' @family mixedmethods
 #' @importFrom lme4 fixef ranef VarCorr
 #' @importFrom stats coef
+#' @example inst/examples/Ex_lmerb_methods.R
 #' @export
 #' @method ranef lmerb
 ranef.lmerb <- function(
@@ -311,6 +312,7 @@ summary.ranef.lmerb <- function(object, groups = NULL, digits = 4L, ...) {
 #'   with the same layout as \code{coef(merMod)}.
 #' @seealso \code{\link[lme4]{coef.merMod}}, \code{\link{ranef.lmerb}}.
 #' @family mixedmethods
+#' @example inst/examples/Ex_lmerb_methods.R
 #' @export
 #' @method coef lmerb
 coef.lmerb <- function(object, type = c("mean", "mode"), ...) {
@@ -362,6 +364,7 @@ coef.glmerb <- function(object, type = c("mean", "mode"), ...) {
 #' @return A named numeric vector.
 #' @seealso \code{\link[lme4]{fixef}}, \code{\link{coef.lmerb}}.
 #' @family mixedmethods
+#' @example inst/examples/Ex_lmerb_methods.R
 #' @export
 #' @method fixef lmerb
 fixef.lmerb <- function(object, type = c("mer", "hyper", "hyper.mean"), ...) {

@@ -14,6 +14,7 @@
 #' \pkg{opencltools}.
 #'
 #' @return Logical scalar.
+#' @example inst/examples/Ex_has_opencl.R
 #' @export
 #' @seealso \code{\link[glmbayesCore]{glmbayesCore_has_opencl}},
 #'   \code{\link[glmbayesCore]{diagnose_glmbayes}}

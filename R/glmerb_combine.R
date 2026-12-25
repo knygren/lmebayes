@@ -25,6 +25,9 @@
 #'   \code{DIC} are recomputed, and \code{call$n} is \code{N}. All other
 #'   components are those of the first fit.
 #' @seealso \code{\link{glmerb}}, \code{\link{glmerb_topup}}
+#'
+#'   Worked example: \code{demo("Ex_26_glmerb_topup_combine", package = "lmebayes")}
+#'   adds draws to a certified fit and pools the two.
 #' @family mixedmethods
 #' @export
 glmerb_combine <- function(...) {

@@ -119,6 +119,33 @@ the summary method and \code{\link[glmbayesCore]{rNormalGLM_reg_group}} for Gibb
 \item \code{glmbBlock()}: \code{\link[glmbayes]{glmb}} fit per row block.
 
 }}
+\examples{
+## Row-block glmb (warpbreaks): separate Poisson regressions BY wool type,
+## each with its own prior from Prior_SetupGroup()
+
+set.seed(42)
+data("warpbreaks", package = "datasets")
+
+ps_block <- Prior_SetupGroup(
+  breaks ~ tension,
+  group = "wool",
+  data = warpbreaks,
+  family = poisson()
+)
+
+out_bglmb <- glmbBlock(
+  breaks ~ tension,
+  block = "wool",
+  family = poisson(),
+  pfamily_list = pfamily_list(ps_block),
+  data = warpbreaks,
+  n = 200L,
+  use_parallel = FALSE
+)
+
+print(out_bglmb)
+summary(out_bglmb)
+}
 \seealso{
 Block-Wise Models (No Pooling)
 \code{\link{lmbBlock}()},

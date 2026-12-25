@@ -22,6 +22,10 @@ diagnostics (drivers, PATH, ICD), use
 \code{\link[opencltools:gpu_diagnostics]{diagnose_glmbayes}()} from
 \pkg{opencltools}.
 }
+\examples{
+## Was glmbayesCore (which lmebayes uses for sampling) built with OpenCL?
+has_opencl()
+}
 \seealso{
 \code{\link[glmbayesCore]{glmbayesCore_has_opencl}},
 \code{\link[glmbayesCore]{diagnose_glmbayes}}

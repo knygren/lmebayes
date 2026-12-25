@@ -9,3 +9,5 @@ Ex_18_glmerb_book_banning_all_reasons glmerb binomial on book_banning with all s
 Ex_19_glmerb_book_banning_state_covariates glmerb binomial on book_banning with state covariates as intercept-only RE predictors
 Ex_23_lmerb_joint_posterior_mode_four_cases   Joint posterior mode on big_word_club: known-variance Gaussian LMM routes (no Gibbs)
 Ex_24_lmerb_dGamma_BigWordClub                lmerb Gaussian dGamma sigma^2 + fixed tau^2 on full big_word_club (Ex_23 case 3 with exact iid draws)
+Ex_25_glmerb_convergence_plots                plot_mean_convergence() / plot_var_convergence() for a certified glmerb run (airbnb_small)
+Ex_26_glmerb_topup_combine                    glmerb_topup() and glmerb_combine(): adding draws and pooling them (airbnb_small)

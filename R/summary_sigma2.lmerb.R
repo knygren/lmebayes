@@ -1,47 +1,35 @@
 #' Summarizing per-group residual variances
 #'
 #' @description
-#' Per-group observation-level \eqn{\sigma^2} summaries when
+#' Lists the per-group residual variances \eqn{\sigma^2_j} of a fit in which
 #' \code{dispersion_ranef} is a named numeric vector of fixed, known
-#' per-group values (\code{dispersion_mode == "fixed_vector"}).
+#' per-group values (\code{dispformula = ~group};
+#' \code{dispersion_mode == "fixed_vector"}). \code{\link{summary.lmerb}}
+#' leaves out the residual-variance row for such fits, since there is no
+#' single pooled value, so the per-group values are shown here instead.
 #'
-#' \code{lmerb()} and \code{glmerb()} currently reject per-group
-#' \code{\link{dGamma_list}()} priors (no convergence bound is available yet
-#' for that sampler, which remains in \pkg{lmebayesCore}), so fits with
-#' \code{dispersion_mode == "gamma_list"} are not produced by this package.
-#' The summary for that mode is kept for such fits: its layout mirrors the Block~2 \eqn{\tau^2_k}
-#' tables in \code{\link{summary.lmerb}}: a prior reference table (with a
-#' common \code{lmer}/\code{glmer} residual column), an optional posterior
-#' overview from stored draws (including per-group \code{Cand/draw},
-#' envelope candidates per inner sweep), and per-group distribution
-#' percentiles of the \eqn{\sigma^2} draws (1\%/2.5\%/5\%/median/95\%/97.5\%/
-#' 99\%) -- comparing these against \code{disp_lower}/\code{disp_upper} in
-#' the prior table shows whether the simulation tends to pile up against the
-#' truncation bounds. The prior table also reports each group's implied
-#' effective prior sample size (\code{n_prior}, back-computed from
-#' \code{shape_ING} under the \code{Prior_Setup()} default \code{k = 1}
-#' calibration) and observed data sample size (\code{n_data}); the overview
-#' table reports their sum (\code{n_total}).
+#' Each \eqn{\sigma^2_j} is known and constant, so nothing about it is
+#' sampled: the result is one table of the fixed per-group values next to
+#' the pooled \code{lmer}/\code{glmer} residual variance and its square
+#' root, for reference.
 #'
-#' For \code{"fixed_vector"}, there is no prior to calibrate and nothing is
-#' sampled (each group's \eqn{\sigma^2_j} is known and constant throughout),
-#' so only a single table of the fixed per-group values next to the
-#' \code{lmer}/\code{glmer} residual variance is returned; \code{overview}
-#' and \code{percentiles} are \code{NULL}.
+#' Per-group \code{\link{dGamma_list}()} priors (a random \eqn{\sigma^2_j}
+#' per group) are not supported by \code{lmerb()} or \code{glmerb()}: no
+#' convergence bound is available yet for that sampler.
 #'
 #' @param object An \code{lmerb} or \code{glmerb} fit.
 #' @param type \code{"both"} (default), \code{"prior"}, or \code{"overview"}.
+#'   For fixed per-group values only the \code{"prior"} table exists.
 #' @param digits Number of significant digits for printing.
 #' @param \ldots Ignored.
-#' @return An object of class \code{"summary.sigma2.lmerb"} with components
-#'   \code{prior}, \code{overview}, \code{percentiles} (\code{overview} and
-#'   \code{percentiles} are always \code{NULL} for \code{"fixed_vector"}),
-#'   \code{group_name}, \code{n_groups}, \code{simulated}, \code{mode}, and
-#'   \code{mer_label}.  When \code{window_diagnostics} were attached by
-#'   \code{\link[glmbayesCore]{dGamma_list}()}, the prior table includes
-#'   \code{blup_infl}, \code{R_lo}, \code{R_hi}, and \code{asymmetric_window}.
+#' @return An object of class \code{"summary.sigma2.lmerb"}. Its \code{prior}
+#'   component is the table of fixed per-group values; \code{overview} and
+#'   \code{percentiles} are \code{NULL}. Also \code{group_name},
+#'   \code{n_groups}, \code{simulated}, \code{mode} and \code{mer_label}.
+#'   \code{as.data.frame()} returns the table.
 #' @seealso \code{\link{summary.lmerb}}, \code{\link{lmerb}}.
 #' @family mixedmethods
+#' @example inst/examples/Ex_summary_sigma2.R
 #' @export
 summary_sigma2 <- function(object, ...) {
   UseMethod("summary_sigma2")

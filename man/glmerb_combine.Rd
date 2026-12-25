@@ -39,6 +39,9 @@ and the sweep history are taken from the first fit.
 \seealso{
 \code{\link{glmerb}}, \code{\link{glmerb_topup}}
 
+Worked example: \code{demo("Ex_26_glmerb_topup_combine", package = "lmebayes")}
+adds draws to a certified fit and pools the two.
+
 Methods for Fitted Mixed Models
 \code{\link{coef.lmerb}()},
 \code{\link{fixef.lmerb}()},

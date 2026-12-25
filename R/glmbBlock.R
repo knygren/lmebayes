@@ -22,6 +22,7 @@ NULL
 #' @return A named list of class \code{"bglmb"} (list of \code{"glmb"} fits from **glmbayes**).
 #' @param digits Number of significant digits to use when printing.
 #' @aliases print.bglmb
+#' @example inst/examples/Ex_glmbBlock.R
 #' @export
 glmbBlock <- function(
     formula,

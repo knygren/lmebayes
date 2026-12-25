@@ -33,6 +33,9 @@
 #'   to \code{glmerb_topup()}. \code{NULL}, with a message, when \code{fit}
 #'   already reaches \code{target_ess}.
 #' @seealso \code{\link{glmerb}}, \code{\link{glmerb_combine}}
+#'
+#'   Worked example: \code{demo("Ex_26_glmerb_topup_combine", package = "lmebayes")}
+#'   adds draws to a certified fit and pools the two.
 #' @family mixedmethods
 #' @export
 glmerb_topup <- function(fit, n = NULL, target_ess = NULL, prob = 0.95,

@@ -268,6 +268,13 @@ passed to the sampler call); for the pilot-stage history
 }
 }
 \seealso{
+\code{\link{plot_mean_convergence}},
+\code{\link[glmbayesCore]{print.two_block_sweep_history}},
+\code{\link{glmerb}}, \code{\link{rglmerb}}.
+
+Worked example on a certified \code{glmerb} run:
+\code{demo("Ex_25_glmerb_convergence_plots", package = "lmebayes")}.
+
 Two-Block Gibbs Convergence Tools
 \code{\link{plot_mean_convergence}()}
 }
