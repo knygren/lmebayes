@@ -102,6 +102,9 @@ NULL
 #'   \code{print()}: \code{x}, invisibly.
 #' @seealso \code{\link[lme4]{ranef}}, \code{\link{coef.lmerb}},
 #'   \code{\link{fixef.lmerb}}, \code{\link{lmerb}}.
+#' @references
+#' \insertRef{Bates2015}{lmebayes}
+#'
 #' @family mixedmethods
 #' @importFrom lme4 fixef ranef VarCorr
 #' @importFrom stats coef
@@ -311,6 +314,9 @@ summary.ranef.lmerb <- function(object, groups = NULL, digits = 4L, ...) {
 #' @return A named list (one element per grouping factor) of \code{data.frame}s
 #'   with the same layout as \code{coef(merMod)}.
 #' @seealso \code{\link[lme4]{coef.merMod}}, \code{\link{ranef.lmerb}}.
+#' @references
+#' \insertRef{Bates2015}{lmebayes}
+#'
 #' @family mixedmethods
 #' @example inst/examples/Ex_lmerb_methods.R
 #' @export
@@ -363,6 +369,9 @@ coef.glmerb <- function(object, type = c("mean", "mode"), ...) {
 #' @param \ldots Ignored.
 #' @return A named numeric vector.
 #' @seealso \code{\link[lme4]{fixef}}, \code{\link{coef.lmerb}}.
+#' @references
+#' \insertRef{Bates2015}{lmebayes}
+#'
 #' @family mixedmethods
 #' @example inst/examples/Ex_lmerb_methods.R
 #' @export

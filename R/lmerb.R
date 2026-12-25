@@ -2,7 +2,7 @@
 #'
 #' Fits a Bayesian linear mixed model from an \code{lmer}-style formula,
 #' returning posterior draws. It is the mixed-model counterpart of
-#' \code{\link[glmbayes]{lmb}} for fixed-effects models.
+#' \code{\link{lmb}} for fixed-effects models.
 #'
 #' \code{lmerb} builds the design with \code{\link{model_setup}}, embeds the
 #' companion \code{\link[lme4]{lmer}} fit for reference, and passes both to
@@ -95,19 +95,19 @@
 #' \code{vignette("Chapter-06", package = "lmebayes")}.
 #'
 #' @references
-#' Nygren, K. (2020). \emph{On the total variation distance between multivariate
-#' normal densities with applications to two-block Gibbs samplers.}
-#' Unpublished manuscript.
+#' \insertRef{Bates2015}{lmebayes}
 #'
-#' Jones, G. L. and Hobert, J. P. (2001). Honest exploration of intractable
-#' probability distributions via Markov chain Monte Carlo.
-#' \emph{Statistical Science} \bold{16}, 312--334.
+#' \insertRef{Nygren2020}{lmebayes}
+#'
+#' \insertRef{JonesHobert2001}{lmebayes}
+#'
+#' \insertRef{LindleySmith1972}{lmebayes}
 #'
 #' @param formula Mixed-model formula (single grouping factor; same constraints
 #'   as \code{\link{model_setup}}).
 #' @param data Data frame containing all variables in \code{formula}.
 #' @param pfamily_list Required named list of
-#'   \code{\link[glmbayesCore]{pfamily}} objects, one per random-effect
+#'   \code{\link{pfamily}} objects, one per random-effect
 #'   coefficient (names must match the random-effect coefficient names, any
 #'   order).  Supplies the Block~2 hyperpriors (\code{mu}, \code{Sigma}) and
 #'   the Block~1 random-effect variances \eqn{\tau^2_k}.  Every component
@@ -119,7 +119,7 @@
 #' @param dispersion_ranef Observation-level measurement dispersion
 #'   \eqn{\sigma^2} for Block~1.  One of: a positive scalar (treated as
 #'   known; typically \code{Prior_Setup_GLMM(...)$dispersion_ranef}), a
-#'   single \code{\link[glmbayesCore]{dGamma}()} \code{pfamily} (pooled
+#'   single \code{\link{dGamma}()} \code{pfamily} (pooled
 #'   \eqn{\sigma^2} across groups), or a named numeric vector of positive,
 #'   fixed per-group values (names must match the random-effects grouping
 #'   factor's levels exactly; each group's \eqn{\sigma^2_j} is then treated
@@ -142,7 +142,7 @@
 #'   \code{\link[lme4]{lmer}} fit regardless of \code{dispformula}; the
 #'   sampler route (pooled vs. per-group) already follows from
 #'   \code{dispersion_ranef}'s shape alone.
-#' @param n Number of iid draws per group (default \code{1000L}, as in \code{\link[glmbayes]{lmb}}).
+#' @param n Number of iid draws per group (default \code{1000L}, as in \code{\link{lmb}}).
 #' @param tv_tol Total variation tolerance per stored draw, in (0, 1)
 #'   (default \code{0.01}, the conventional threshold of the honest-burn-in
 #'   literature; Jones and Hobert 2001).  The number of inner Gibbs sweeps
@@ -195,7 +195,7 @@
 #'   \code{\link[glmbayesCore]{rLMMNormal_reg_known_vcov}}.
 #' @param ... Reserved for future use.
 #' @return Object of class \code{"lmerb"}: a list with the following
-#'   components (parallel to \code{\link[glmbayes]{glmb}} and \code{\link[glmbayes]{lmb}}).
+#'   components (parallel to \code{\link{glmb}} and \code{\link{lmb}}).
 #'
 #'   Every draw slot holds one row per replicate chain, taken at that
 #'   chain's final sweep, so the rows are mutually independent and can be
@@ -296,11 +296,15 @@
 #'       actually ran. \code{NULL} when \code{simulate = FALSE}.}
 #'   }
 #' @example inst/examples/Ex_lmerb.R
-#' @seealso \code{\link{Prior_Setup_GLMM}}, \code{\link{model_setup}},
-#'   \code{build_mu_all()} and \code{lmerb_posterior_mean()} in \pkg{glmbayesCore},
-#'   \code{\link[glmbayesCore]{rLMMNormal_reg}},
-#'   \code{\link[glmbayesCore]{rNormal_reg_group}},
-#'   \code{\link[glmbayes]{lmb}}, \code{\link[glmbayes]{glmb}}
+#' @seealso
+#'   Setup: \code{\link{model_setup}}, \code{\link{Prior_Setup_GLMM}}.
+#'   Methods: \code{\link{summary.lmerb}}, \code{\link{fixef.lmerb}},
+#'   \code{\link{ranef.lmerb}}, \code{\link{coef.lmerb}}, \code{\link{summary_sigma2}},
+#'   \code{\link{print_groupef}}.
+#'   Related fitters: \code{\link{rlmerb}} (matrix interface), \code{\link{glmerb}}
+#'   (non-Gaussian), \code{\link{lmb}} and \code{\link{glmb}} (no random effects).
+#'   Samplers underneath: \code{\link[glmbayesCore]{rLMMNormal_reg}},
+#'   \code{\link[glmbayesCore]{rNormal_reg_group}}.
 #' @param digits Number of significant digits to use when printing.
 #' @title Fitting Bayesian linear mixed-effects models
 #' @family modelfuns

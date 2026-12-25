@@ -1,44 +1,33 @@
-Copyright and Derived Code Notices for glmbayes
+Copyright and Derived Code Notices for lmebayes
 
-The original glmbayes package code, documentation, and examples are
-copyright Kjell Nygren, except where otherwise noted below.
+The lmebayes package code, documentation, and examples are copyright
+Kjell Nygren, except where otherwise noted below. lmebayes contains R code
+only; it has no compiled code.
 
-R Mathlib and R Source Code
----------------------------
+lme4 (Adapted Code)
+-------------------
 
-The package includes local copies, adaptations, or translations of selected
-portions of R Mathlib and R source code in src/, src/nmath/, and inst/cl/. These
-files retain the original copyright and license notices where present. The
-OpenCL kernels in inst/cl/nmath/, inst/cl/dpq/, and inst/cl/rmath/ are ports or
-adaptations of relevant R Mathlib distribution routines, probability helper
-code, numerical support code, constants, and related headers.
+The user-facing interfaces of lmerb() and glmerb() and the fixef(), ranef()
+and coef() methods (with their as.data.frame(), print() and summary()
+methods for ranef output) are modelled on the corresponding functions and
+methods in the lme4 package, and parts of that R code are copied from or
+adapted from lme4. lme4 is copyright its authors, including Douglas Bates,
+Martin Maechler, Ben Bolker and Steven Walker, and is licensed under
+GPL (>= 2), compatible with the GPL (>= 2) license of lmebayes. The adapted
+portions retain that license.
 
-Relevant copyright holders and contributors include The R Core Team, The R
-Foundation, Ross Ihaka, Robert Gentleman, Morten Welinder, and Martin Maechler.
-The applicable licenses are GPL-2-or-later and/or LGPL-2.1-or-later as
-indicated in the individual source file headers.
+Reference: Bates, D., Maechler, M., Bolker, B. and Walker, S. (2015).
+Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical
+Software 67(1), 1-48. doi:10.18637/jss.v067.i01
 
-R stats Modeling Code and Methods
----------------------------------
-
-The functions glmb(), lmb(), and several associated methods use R's classical
-lm()/glm() formula interface, model-frame/model-matrix setup, fitted-object
-structure, and method conventions. Portions of the R-level implementation are
-adapted from or closely follow functions and methods in the stats package,
-including glm(), lm(), glm.fit()/lm.fit()-style setup, and related methods for
-prediction, residuals, summaries, influence diagnostics, dummy coefficients,
-log-likelihoods, variance-covariance extraction, confidence intervals, and
-analysis of deviance.
-
-Relevant contributors/copyright holders include The R Core Team, The R
-Foundation, Ross Ihaka, and Simon Davies. The R implementation of glm() was
-originally written by Simon Davies under Ross Ihaka and has since been
-extensively maintained by the R Core Team.
+lmerb() and glmerb() also call the public lme4 API (for example lmer(),
+glmer(), fixef(), ranef() and VarCorr()) to build reference fits.
 
 Package Dependencies
 --------------------
 
-The package links to or imports external R packages including Rcpp,
-RcppArmadillo, RcppParallel, MASS, coda, and Rdpack. These packages are not
-bundled in glmbayes; their authorship and copyright are governed by their own
-package metadata and licenses.
+The package imports or suggests external R packages including glmbayesCore,
+glmbayes, lme4, MASS, Rdpack, opencltools, coda, glmmTMB and bayesrules.
+The posterior samplers are provided by glmbayesCore. These packages are not
+bundled in lmebayes; their authorship and copyright are governed by their
+own package metadata and licenses.

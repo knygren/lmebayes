@@ -2,7 +2,7 @@
 #'
 #' Draft entry point for \pkg{lmebayes} GLMM models with a \code{glmer}-like
 #' interface, analogous to \code{\link{lmerb}} for Gaussian responses and to
-#' \code{\link[glmbayes]{glmb}} for fixed-effects GLMs.
+#' \code{\link{glmb}} for fixed-effects GLMs.
 #'
 #' It takes the same arguments as \code{\link{lmerb}} plus \code{family}.
 #' With \code{family = gaussian()} it fits the same model as
@@ -220,7 +220,7 @@
 #'   the group effects \eqn{b}). \code{Dbar} is its mean over the draws,
 #'   \code{Dthetabar} its value at the posterior means of \eqn{b},
 #'   \code{pD = Dbar - Dthetabar} and \code{DIC = pD + Dbar}, as for
-#'   \code{\link[glmbayes]{glmb}}. When \code{ridge_weights} is present the
+#'   \code{\link{glmb}}. When \code{ridge_weights} is present the
 #'   mean and the posterior means are importance-weighted with the
 #'   Pareto-smoothed weights, so the DIC targets the \code{rwt = 0}
 #'   posterior rather than the ridged draws; otherwise they are plain
@@ -228,20 +228,30 @@
 #'   reports the unweighted DIC of the ridged draws. Compare DIC only across
 #'   fits to the same response.
 #' @references
-#' Nygren, K. (2020). \emph{On the total variation distance between multivariate
-#' normal densities with applications to two-block Gibbs samplers.}
-#' Unpublished manuscript.
+#' \insertRef{Bates2015}{lmebayes}
 #'
-#' Nygren, K. N. and Nygren, L. M. (2006). Likelihood Subgradient Densities.
-#' \emph{Journal of the American Statistical Association} \bold{101}(475),
-#' 1144--1156.
+#' \insertRef{Nygren2006}{lmebayes}
 #'
-#' Jones, G. L. and Hobert, J. P. (2001). Honest exploration of intractable
-#' probability distributions via Markov chain Monte Carlo.
-#' \emph{Statistical Science} \bold{16}, 312--334.
-#' @seealso \code{\link{lmerb}}, \code{glmerb_posterior_mode()} in \pkg{glmbayesCore},
-#'   \code{\link[glmbayes]{glmb}}; \code{\link[utils]{demo}} for the full sampling workflow
-#'   (\code{demo("Ex_14_glmerb_airbnb_small", package = "lmebayes")}).
+#' \insertRef{Nygren2026}{lmebayes}
+#'
+#' \insertRef{Nygren2020}{lmebayes}
+#'
+#' \insertRef{JonesHobert2001}{lmebayes}
+#'
+#' \insertRef{VehtariEtAl2024}{lmebayes}
+#'
+#' @seealso
+#'   Setup: \code{\link{model_setup}}, \code{\link{Prior_Setup_GLMM}}.
+#'   Methods: \code{\link{summary.lmerb}}, \code{\link{fixef.lmerb}},
+#'   \code{\link{ranef.lmerb}}, \code{\link{coef.lmerb}}, \code{\link{print_groupef}}.
+#'   More draws: \code{\link{glmerb_topup}}, \code{\link{glmerb_combine}}.
+#'   Convergence: \code{\link{plot_mean_convergence}}, \code{\link{plot_var_convergence}}.
+#'   Related fitters: \code{\link{rglmerb}} (matrix interface), \code{\link{lmerb}}
+#'   (Gaussian), \code{\link{glmb}} (no random effects).
+#'
+#'   Demos: \code{demo("Ex_14_glmerb_airbnb_small", package = "lmebayes")} (full
+#'   sampling workflow), \code{demo("Ex_25_glmerb_convergence_plots", package = "lmebayes")},
+#'   \code{demo("Ex_26_glmerb_topup_combine", package = "lmebayes")}.
 #' @param digits Number of significant digits to use when printing.
 #' @example inst/examples/Ex_glmerb.R
 #' @title Fitting Bayesian generalized linear mixed-effects models

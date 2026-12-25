@@ -75,6 +75,9 @@ if (requireNamespace("bayesrules", quietly = TRUE)) {
   head(coef(fit, type = "mode")$school_id)
 }
 }
+\references{
+\insertRef{Bates2015}{lmebayes}
+}
 \seealso{
 \code{\link[lme4]{coef.merMod}}, \code{\link{ranef.lmerb}}.
 

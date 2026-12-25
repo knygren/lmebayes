@@ -31,9 +31,9 @@ or \code{"bglmb"} from \code{\link{glmbBlock}}.}
 \code{"summary.blmb"} or \code{"summary.bglmb"}.
 }
 \description{
-Summary methods for row-block fits: \code{\link[glmbayes]{lmb}} fits from
+Summary methods for row-block fits: \code{\link{lmb}} fits from
 \code{\link{lmbBlock}} (class \code{"blmb"}) and
-\code{\link[glmbayes]{glmb}} fits from \code{\link{glmbBlock}} (class
+\code{\link{glmb}} fits from \code{\link{glmbBlock}} (class
 \code{"bglmb"}). Each applies \code{\link[glmbayes]{summary.glmb}} to every
 block; the print methods follow \code{\link[glmbayes]{summary.mlmb}} with
 per-block sections.

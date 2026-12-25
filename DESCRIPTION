@@ -6,30 +6,28 @@ Date: 2026-08-10
 Authors@R: c(
     person("Kjell", "Nygren", role = c("aut", "cre"),
            email = "kjell.a.nygren@gmail.com"),
-    person("The R Core Team", role = c("ctb", "cph"),
-           comment = "R Mathlib sources, R stats modeling code, and derived/adapted routines"),
-    person("The R Foundation", role = "cph",
-           comment = "Portions of R Mathlib and R source code"),
-    person("Ross", "Ihaka", role = c("ctb", "cph"),
-           comment = "R Mathlib and original R modeling infrastructure"),
-    person("Robert", "Gentleman", role = c("ctb", "cph"),
-           comment = "Portions of R Mathlib"),
-    person("Simon", "Davies", role = "ctb",
-           comment = "Original R glm implementation"),
-    person("Morten", "Welinder", role = c("ctb", "cph"),
-           comment = "Portions of R Mathlib"),
-    person("Martin", "Maechler", role = "ctb",
-           comment = "Portions of R Mathlib")
+    person("Douglas", "Bates", role = c("ctb", "cph"),
+           comment = "Portions of 'lme4' code adapted for the interface and methods"),
+    person("Martin", "Maechler", role = c("ctb", "cph"),
+           comment = "Portions of 'lme4' code adapted for the interface and methods"),
+    person("Ben", "Bolker", role = c("ctb", "cph"),
+           comment = "Portions of 'lme4' code adapted for the interface and methods"),
+    person("Steven", "Walker", role = c("ctb", "cph"),
+           comment = "Portions of 'lme4' code adapted for the interface and methods")
     )
 Description: Provides Bayesian linear and generalized linear mixed-effects
     model fitting with near-independent posterior samples. The main functions
-    mirror the 'lme4' lmer() and glmer() interfaces (X/beta for fixed effects,
-    Z/b for random effects, D for the random-effects covariance) while adding
+    mirror the 'lme4' lmer() and glmer() interfaces (Bates et al. 2015
+    <doi:10.18637/jss.v067.i01>), with X/beta for fixed effects, Z/b for
+    random effects and D for the random-effects covariance, while adding
     prior family specifications for Gaussian, Poisson, binomial, and Gamma
-    models with log-concave likelihoods. Sampling uses efficient two-block
-    Gibbs sampling procedures with parallel chains and theoretically driven
-    stopping rules.     Known-variance sampling engines are provided by the
-    'glmbayesCore' package. Population variance components are held fixed.
+    models with log-concave likelihoods. Sampling uses the 'glmbayesCore'
+    engines: likelihood subgradient accept-reject samplers (Nygren and
+    Nygren 2006 <doi:10.1198/016214506000000357>), exact draws for Gaussian
+    models, and two-block Gibbs samplers with parallel chains whose run
+    lengths are set by explicit total-variation bounds, combined with Pareto
+    smoothed importance sampling. Population variance components are held
+    fixed.
 License: GPL (>= 2)
 URL: https://github.com/knygren/lmebayes
 BugReports: https://github.com/knygren/lmebayes/issues

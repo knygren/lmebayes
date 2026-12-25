@@ -43,7 +43,7 @@ lmbBlock(
 (after \code{model.frame}), a column name in \code{data}, \code{l2_blocks}
 counts, or a list of row index vectors (see \code{\link[glmbayesCore]{normalize_group}}).}
 
-\item{pfamily}{A single \code{\link[glmbayes]{pfamily}} recycled to every block, or
+\item{pfamily}{A single \code{\link{pfamily}} recycled to every block, or
 use \code{pfamily_list} of length \code{k} (number of blocks).}
 
 \item{pfamily_list}{Optional list of \code{pfamily} objects, one per block.}
@@ -76,7 +76,7 @@ User-supplied fitting functions can be supplied either as a function or a charac
 function, with a function which takes the same arguments as \code{glm.fit}. If specified as a character string it is looked up from within the \pkg{stats} namespace.}
 
 \item{model, x, y, qr}{For \code{lmbBlock}, logicals passed to each block
-\code{\link[glmbayes]{lmb}} fit (see \code{\link[stats]{lm}}). For
+\code{\link{lmb}} fit (see \code{\link[stats]{lm}}). For
 \code{print}, \code{x} is the \code{"blmb"} object.}
 
 \item{singular.ok}{logical. If \code{FALSE} (the default in S but
@@ -113,14 +113,14 @@ envelopes.}
 A named list of class \code{"blmb"} (list of \code{"lmb"} fits).
 }
 \description{
-Fits one \code{\link[glmbayes]{lmb}} per observation block (SAS \code{BY}-style split on
+Fits one \code{\link{lmb}} per observation block (SAS \code{BY}-style split on
 rows), sharing the same formula on each subset. Contrast with
-\code{\link[glmbayes]{lmb}} on a \code{cbind(...)} response (several response columns) and
+\code{\link{lmb}} on a \code{cbind(...)} response (several response columns) and
 \code{\link[glmbayesCore]{rNormalGLM_reg_group}} (Gibbs conditional draws, matrix API).
 }
 \section{Functions}{
 \itemize{
-\item \code{lmbBlock()}: Gaussian \code{\link[glmbayes]{lmb}} fit per row block.
+\item \code{lmbBlock()}: Gaussian \code{\link{lmb}} fit per row block.
 
 }}
 \examples{
@@ -149,6 +149,9 @@ print(out_blmb)
 summary(out_blmb)
 }
 \seealso{
+\code{\link{Prior_SetupGroup}} and \code{\link{pfamily_list}} for per-block
+priors; \code{\link{summary.blmb}}; \code{\link{lmb}} for a single fit.
+
 Block-Wise Models (No Pooling)
 \code{\link{glmbBlock}()},
 \code{\link{summary.bglmb}()}

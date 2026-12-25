@@ -135,6 +135,11 @@ if (requireNamespace("bayesrules", quietly = TRUE)) {
   summary(fit)
 }
 }
+\references{
+\insertRef{VehtariEtAl2024}{lmebayes}
+
+\insertRef{Spiegelhalter2002}{lmebayes}
+}
 \seealso{
 \code{\link{lmerb}}, \code{\link{glmerb}}, \code{\link{print.lmerb}},
 \code{\link{summary_sigma2}}, \code{\link[glmbayes]{summary.glmb}},

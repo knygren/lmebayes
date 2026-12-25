@@ -1,25 +1,27 @@
 #' @title Fitting block-wise Bayesian linear models
 #'
 #' @description
-#' Fits one \code{\link[glmbayes]{lmb}} per observation block (SAS \code{BY}-style split on
+#' Fits one \code{\link{lmb}} per observation block (SAS \code{BY}-style split on
 #' rows), sharing the same formula on each subset. Contrast with
-#' \code{\link[glmbayes]{lmb}} on a \code{cbind(...)} response (several response columns) and
+#' \code{\link{lmb}} on a \code{cbind(...)} response (several response columns) and
 #' \code{\link[glmbayesCore]{rNormalGLM_reg_group}} (Gibbs conditional draws, matrix API).
 #'
 #' @param block Block partition: \code{factor} or vector of length \code{nrow(data)}
 #'   (after \code{model.frame}), a column name in \code{data}, \code{l2_blocks}
 #'   counts, or a list of row index vectors (see \code{\link[glmbayesCore]{normalize_group}}).
 #' @name lmbBlock
+#' @seealso \code{\link{Prior_SetupGroup}} and \code{\link{pfamily_list}} for per-block
+#'   priors; \code{\link{summary.blmb}}; \code{\link{lmb}} for a single fit.
 #' @family blockfuns
 NULL
 
-#' @describeIn lmbBlock Gaussian \code{\link[glmbayes]{lmb}} fit per row block.
-#' @param pfamily A single \code{\link[glmbayes]{pfamily}} recycled to every block, or
+#' @describeIn lmbBlock Gaussian \code{\link{lmb}} fit per row block.
+#' @param pfamily A single \code{\link{pfamily}} recycled to every block, or
 #'   use \code{pfamily_list} of length \code{k} (number of blocks).
 #' @param pfamily_list Optional list of \code{pfamily} objects, one per block.
 #' @inheritParams glmbayes::lmb
 #' @param model,x,y,qr For \code{lmbBlock}, logicals passed to each block
-#'   \code{\link[glmbayes]{lmb}} fit (see \code{\link[stats]{lm}}). For
+#'   \code{\link{lmb}} fit (see \code{\link[stats]{lm}}). For
 #'   \code{print}, \code{x} is the \code{"blmb"} object.
 #' @return A named list of class \code{"blmb"} (list of \code{"lmb"} fits).
 #' @param digits Number of significant digits to use when printing.

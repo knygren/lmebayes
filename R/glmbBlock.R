@@ -1,23 +1,25 @@
 #' @title Fitting block-wise Bayesian generalized linear models
 #'
 #' @description
-#' Fits one \code{\link[glmbayes]{glmb}} per observation block. Same row partition as
+#' Fits one \code{\link{glmb}} per observation block. Same row partition as
 #' \code{\link{lmbBlock}}, but supports GLM \code{\link{family}} objects.
 #' Counterpart to \code{\link{lmbBlock}}; see \code{\link{summary.bglmb}} for
 #' the summary method and \code{\link[glmbayesCore]{rNormalGLM_reg_group}} for Gibbs sampling.
 #'
 #' @inheritParams lmbBlock
 #' @name glmbBlock
+#' @seealso \code{\link{Prior_SetupGroup}} and \code{\link{pfamily_list}} for per-block
+#'   priors; \code{\link{summary.blmb}}; \code{\link{glmb}} for a single fit.
 #' @family blockfuns
 NULL
 
-#' @describeIn glmbBlock \code{\link[glmbayes]{glmb}} fit per row block.
+#' @describeIn glmbBlock \code{\link{glmb}} fit per row block.
 #' @param pfamily Recycled to all blocks, or use \code{pfamily_list} of length \code{k}.
 #' @param pfamily_list Optional list of \code{pfamily} objects, one per block.
 #' @inheritParams glmbayes::glmb
 #' @inheritParams lmbBlock
 #' @param model,x,y For \code{glmbBlock}, logicals passed to each block
-#'   \code{\link[glmbayes]{glmb}} fit (see \code{\link[stats]{glm}}). For
+#'   \code{\link{glmb}} fit (see \code{\link[stats]{glm}}). For
 #'   \code{print}, \code{x} is the \code{"bglmb"} object.
 #' @return A named list of class \code{"bglmb"} (list of \code{"glmb"} fits from **glmbayes**).
 #' @param digits Number of significant digits to use when printing.

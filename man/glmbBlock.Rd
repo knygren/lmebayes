@@ -85,7 +85,7 @@ sum is used.  See \code{model.offset}.}
 \code{model.matrix.default}.}
 
 \item{model, x, y}{For \code{glmbBlock}, logicals passed to each block
-\code{\link[glmbayes]{glmb}} fit (see \code{\link[stats]{glm}}). For
+\code{\link{glmb}} fit (see \code{\link[stats]{glm}}). For
 \code{print}, \code{x} is the \code{"bglmb"} object.}
 
 \item{Gridtype}{an optional argument specifying the method used to determine the number of tangent points used to construct the enveloping function.}
@@ -109,14 +109,14 @@ envelopes.}
 A named list of class \code{"bglmb"} (list of \code{"glmb"} fits from \strong{glmbayes}).
 }
 \description{
-Fits one \code{\link[glmbayes]{glmb}} per observation block. Same row partition as
+Fits one \code{\link{glmb}} per observation block. Same row partition as
 \code{\link{lmbBlock}}, but supports GLM \code{\link{family}} objects.
 Counterpart to \code{\link{lmbBlock}}; see \code{\link{summary.bglmb}} for
 the summary method and \code{\link[glmbayesCore]{rNormalGLM_reg_group}} for Gibbs sampling.
 }
 \section{Functions}{
 \itemize{
-\item \code{glmbBlock()}: \code{\link[glmbayes]{glmb}} fit per row block.
+\item \code{glmbBlock()}: \code{\link{glmb}} fit per row block.
 
 }}
 \examples{
@@ -147,6 +147,9 @@ print(out_bglmb)
 summary(out_bglmb)
 }
 \seealso{
+\code{\link{Prior_SetupGroup}} and \code{\link{pfamily_list}} for per-block
+priors; \code{\link{summary.blmb}}; \code{\link{glmb}} for a single fit.
+
 Block-Wise Models (No Pooling)
 \code{\link{lmbBlock}()},
 \code{\link{summary.bglmb}()}

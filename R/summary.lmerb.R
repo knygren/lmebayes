@@ -58,6 +58,11 @@
 #' @seealso \code{\link{lmerb}}, \code{\link{glmerb}}, \code{\link{print.lmerb}},
 #'   \code{\link{summary_sigma2}}, \code{\link[glmbayes]{summary.glmb}},
 #'   \code{\link[glmbayes]{summary.mlmb}}
+#' @references
+#' \insertRef{VehtariEtAl2024}{lmebayes}
+#'
+#' \insertRef{Spiegelhalter2002}{lmebayes}
+#'
 #' @family mixedmethods
 #' @example inst/examples/Ex_lmerb.R
 #' @export

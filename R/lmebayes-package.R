@@ -11,6 +11,15 @@
 #' the true posterior. Builds on \pkg{glmbayes} for iid GLM
 #' sampling within blocks.
 #'
+#' The samplers themselves are provided by \pkg{glmbayesCore}: likelihood
+#' subgradient accept-reject sampling \insertCite{Nygren2006}{lmebayes}, two-block
+#' Gibbs run lengths from explicit total-variation bounds
+#' \insertCite{Nygren2020,Nygren2026}{lmebayes}, and Pareto smoothed importance
+#' sampling \insertCite{VehtariEtAl2024}{lmebayes}. The formula interface, the
+#' reference fits and the \code{fixef()}, \code{ranef()} and \code{coef()} methods
+#' are modelled on \pkg{lme4} \insertCite{Bates2015}{lmebayes}, and parts of that
+#' code are adapted from \pkg{lme4}.
+#'
 #' @details
 #' Row-block interfaces include \code{\link{lmbBlock}} and \code{\link{glmbBlock}};
 #' mixed-model setup from \pkg{lme4} formulas via \code{\link{model_setup}}.
@@ -65,12 +74,16 @@
 #' @example inst/examples/Ex_lmebayes-package.R
 #'
 #' @seealso
-#' \code{\link{lmerb}}, \code{\link{model_setup}}, \code{\link{lmbBlock}}, \code{\link{glmbBlock}};
-#' \code{\link[glmbayesCore]{simfunction}}, \code{\link[glmbayesCore]{EnvelopeBuild}};
-#' \code{\link[glmbayes]{lmb}} and \code{\link[glmbayes]{glmb}} for fixed-effects-only Bayesian
-#' linear and generalized linear models;
-#' \code{\link[glmbayesCore]{rlmb}} and \code{\link[glmbayesCore]{rglmb}} for iid
-#' posterior draws.
+#' Mixed models: \code{\link{lmerb}}, \code{\link{glmerb}}, with setup via
+#' \code{\link{model_setup}} and \code{\link{Prior_Setup_GLMM}}, and results via
+#' \code{\link{summary.lmerb}}; matrix interfaces \code{\link{rlmerb}} and
+#' \code{\link{rglmerb}}.
+#' Row-block fits: \code{\link{lmbBlock}}, \code{\link{glmbBlock}}, with
+#' \code{\link{Prior_SetupGroup}} and \code{\link{pfamily_list}}.
+#' Fixed-effects-only models: \code{\link{lmb}}, \code{\link{glmb}}, with priors from
+#' \code{\link{Prior_Setup}} and \code{\link{pfamily}}; \code{\link{rlmb}} and
+#' \code{\link{rglmb}} for iid posterior draws.
+#' GPU support: \code{\link{has_opencl}}.
 #'
 #' Useful links:
 #' \itemize{
