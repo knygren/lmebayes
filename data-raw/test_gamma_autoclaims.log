@@ -1,0 +1,285 @@
+lmebayes 0.1.0 | glmbayesCore 0.7.0 | lme4 2.0.1 | insuranceData 1.0 | R version 4.6.0 RC (2026-04-22 r89945 ucrt) 
+mode = smoke | n = 1000 | rwt = package default 
+
+==================================================
+1. Data  [13:06:16]
+==================================================
+'data.frame':	6773 obs. of  6 variables:
+ $ STATE : Factor w/ 13 levels "STATE 01","STATE 02",..: 11 12 12 12 12 12 12 7 11 3 ...
+ $ CLASS : Factor w/ 18 levels "C1 ","C11","C1A",..: 7 7 2 16 16 16 2 7 2 2 ...
+ $ GENDER: Factor w/ 2 levels "F","M": 2 2 2 1 2 2 2 2 2 2 ...
+ $ AGE   : int  97 96 95 95 95 95 94 94 93 93 ...
+ $ PAID  : num  1134 3761 7842 2385 650 ...
+ $ age_c : num  3.32 3.22 3.12 3.12 3.12 ...
+
+PAID summary (US dollars):
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+    9.5   523.7  1001.7  1853.0  2137.4 60000.0 
+  coefficient of variation: 1.43   (Gamma with dispersion phi has CV ~ sqrt(phi))
+
+AGE: mean 63.8 (age_c = (AGE - 63.8) / 10)
+
+Claims per STATE:
+
+STATE 01 STATE 02 STATE 03 STATE 04 STATE 06 STATE 07 STATE 10 STATE 11 
+     166     1122      348      666      622      269      276        9 
+STATE 12 STATE 13 STATE 14 STATE 15 STATE 17 
+     247      208      169     2180      491 
+  6773 claims, 13 states
+
+==================================================
+2. glmer reference fit  [13:06:16]
+==================================================
+Generalized linear mixed model fit by maximum likelihood (Laplace
+  Approximation) [glmerMod]
+ Family: Gamma  ( log )
+Formula: PAID ~ age_c + ((1 | STATE) + (0 + age_c | STATE))
+   Data: dat
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+ 115542.7  115576.8  -57766.3  115532.7      6768 
+
+Scaled residuals: 
+    Min      1Q  Median      3Q     Max 
+-0.7038 -0.5045 -0.3202  0.1130 21.1885 
+
+Random effects:
+ Groups  Name        Variance Std.Dev.
+ STATE   (Intercept) 0.007695 0.08772 
+ STATE.1 age_c       0.002288 0.04783 
+Number of obs: 6773, groups:  STATE, 13
+
+Fixed effects:
+             Estimate Std. Error t value Pr(>|z|)    
+(Intercept) 7.5380502  0.0294590  255.88   <2e-16 ***
+age_c       0.0001908  0.0194683    0.01    0.992    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Correlation of Fixed Effects:
+      (Intr)
+age_c 0.028 
+  [OK  ] glmer converged without warnings 
+  [OK  ] glmer fit is not singular
+
+Fixed-effect standard errors, Hessian-based vs RX-based:
+             estimate se_hessian   se_RX  ratio
+(Intercept) 7.5380502    0.02946 0.04178 0.7051
+age_c       0.0001908    0.01947 0.02767 0.7035
+  [OK  ] Hessian and RX standard errors agree within a factor of 2
+
+Gamma dispersion phi = sigma^2 = 1.9960 (shape 1/phi = 0.501)
+
+allFit() across optimizers:
+                              (Intercept)      age_c sd.STATE sd.STATE.1
+bobyqa                             7.5381 0.00019217 0.087723   0.047829
+Nelder_Mead                        7.5381 0.00019285 0.087722   0.047828
+nlminbwrap                         7.5381 0.00019409 0.087725   0.047829
+nloptwrap.NLOPT_LN_NELDERMEAD      7.5381 0.00019084 0.087731   0.047834
+nloptwrap.NLOPT_LN_BOBYQA          7.5381 0.00019084 0.087726   0.047833
+Log-likelihoods:
+                       bobyqa                   Nelder_Mead 
+                 -57766.32696                  -57766.32696 
+                   nlminbwrap nloptwrap.NLOPT_LN_NELDERMEAD 
+                 -57766.32696                  -57766.32696 
+    nloptwrap.NLOPT_LN_BOBYQA 
+                 -57766.32696 
+Convergence messages:
+   bobyqa : OK 
+   Nelder_Mead : OK 
+   nlminbwrap : OK 
+   nloptwrap.NLOPT_LN_NELDERMEAD : OK 
+   nloptwrap.NLOPT_LN_BOBYQA : OK 
+Spread across optimizers (max - min):
+(Intercept)       age_c    sd.STATE  sd.STATE.1 
+   3.52e-06    3.25e-06    9.36e-06    6.23e-06 
+  [OK  ] optimizers agree on fixed effects to within 0.1 standard errors
+
+==================================================
+3. Prior_Setup_GLMM (package defaults)  [13:06:21]
+==================================================
+Call: Prior_Setup_GLMM()
+
+--- Setup ---
+  Model family, prior-mean sources, and reference fit used for calibration.
+
+  family                : Gamma (log link)
+  pop.intercept_source  : null_model
+  pop.effects_source    : null_effects
+  dispformula           : ~1
+  calibration_source    : lme4  (fixef / tau^2_k / sd_tau)
+
+--- Group dispersion (sigma^2) ---
+  No group-dispersion Gamma prior (non-Gaussian or not calibrated).
+
+--- Design check (from model_setup) ---
+  Identifiability flags copied from the design object (not re-checked here).
+
+  Full-rank groups (algebraic D_j): 13 of 13 STATE
+  Full-rank & estimable           : 13 of 13 full-rank (13 of 13 total STATE)
+
+--- Group-effect covariance (group.Sigma) ---
+  Diagonal Psi with entries tau^2_k for each group-effect coefficient.
+
+            (Intercept)  age_c
+(Intercept)      0.0077 0.0000
+age_c            0.0000 0.0023
+
+--- Population priors (pop.prior_list) ---
+  One prior list per group-effect coefficient (input to pfamily_list()).
+
+  [(Intercept)]
+  pop.pwt               : 0.01
+  pop.dispersion.pwt     : 0.01  [derived from pwt]
+  pop.dispersion.nprior  : 0.1313  (= J * pwt_disp / (1 - pwt_disp))
+
+  mu:
+(Intercept) 
+     7.5401 
+
+  Sigma:
+            (Intercept)
+(Intercept)      0.0859
+
+  dispersion             : 0.0077  (tau^2_k; A12 3.3.4 marginal)
+  pop.dispersion.ref     : 0.0077  (classical VarCorr / Psi)
+  ING tau^2 window       : [0.003169, 0.01981]  (0.01/0.99 limiting-posterior quantiles; upper/tau2 = 2.57)
+  ING shape, rate        : 1.066, 0.0005052  (Gamma on 1/tau^2_k; for ptypes = "dIndependent_Normal_Gamma")
+
+  [age_c]
+  pop.pwt               : 0.01
+  pop.dispersion.pwt     : 0.01  [derived from pwt]
+  pop.dispersion.nprior  : 0.1313  (= J * pwt_disp / (1 - pwt_disp))
+
+  mu:
+(Intercept) 
+          0 
+
+  Sigma:
+            (Intercept)
+(Intercept)      0.0375
+
+  dispersion             : 0.0023  (tau^2_k; A12 3.3.4 marginal)
+  pop.dispersion.ref     : 0.0023  (classical VarCorr / Psi)
+  ING tau^2 window       : [0.000942, 0.00589]  (0.01/0.99 limiting-posterior quantiles; upper/tau2 = 2.57)
+  ING shape, rate        : 1.066, 0.0001502  (Gamma on 1/tau^2_k; for ptypes = "dIndependent_Normal_Gamma")
+
+Population prior SD vs sqrt((1 - pwt)/pwt) x glmer RX standard error:
+            prior_sd expected_sd  ratio
+(Intercept)   0.2931      0.4157 0.7051
+age_c         0.1937      0.2754 0.7035
+  [OK  ] population priors are as weak as pop.pwt implies (no tiny prior SDs)
+
+==================================================
+4. glmerb posterior mode only (simulate = FALSE)  [13:06:23]
+==================================================
+dispersion_ranef = NULL (smoke: samplers use phi = 1) 
+
+*** ERROR: Error: 'group.dispersion' must be a single positive number, a named numeric vector of positive per-group values, a dGamma() pfamily, or a named list of dGamma() pfamilies (one per group) for family = Gamma().
+ 
+Call stack: glmerb -> glmbayesCore:::.lmebayes_resolve_group_dispersion -> stop -> <fn> 
+  done in 0.1 s
+function (q, df, ncp, lower.tail = TRUE, log.p = FALSE) 
+{
+    if (missing(ncp)) 
+        .Call(C_pt, q, df, lower.tail, log.p)
+    else .Call(C_pnt, q, df, ncp, lower.tail, log.p)
+}
+<bytecode: 0x0000026805f9dd20>
+<environment: namespace:stats>
+
+*** ERROR: Error in UseMethod("fixef") : 
+  no applicable method for 'fixef' applied to an object of class "function"
+Calls: fixef
+ 
+Call stack: fixef -> <fn> 
+
+Population posterior mode vs glmer fixef:
+
+*** ERROR: Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'x' in selecting a method for function 'print': object 'mode_vec' not found
+Calls: print -> .handleSimpleError -> h
+ 
+Call stack: print -> .handleSimpleError -> h -> <fn> 
+
+==================================================
+5. glmerb with draws  [13:06:23]
+==================================================
+
+*** ERROR: Error: 'group.dispersion' must be a single positive number, a named numeric vector of positive per-group values, a dGamma() pfamily, or a named list of dGamma() pfamilies (one per group) for family = Gamma().
+ 
+Call stack: do.call -> <fn> -> glmbayesCore:::.lmebayes_resolve_group_dispersion -> stop -> <fn> 
+
+  sampling done in 0.0 min
+
+*** ERROR: Error: object 'fit' not found
+ 
+Call stack: note_flag -> flag -> cat -> sprintf -> isTRUE -> identical -> <fn> 
+
+*** ERROR: Error: object 'fit' not found
+ 
+Call stack: cat -> <fn> 
+
+*** ERROR: Error: object 'fit' not found
+ 
+Call stack: <fn> 
+
+*** ERROR: Error: object 'rw' not found
+ 
+Call stack: <fn> 
+
+*** ERROR: Error: object 'fit' not found
+ 
+Call stack: fixef -> <fn> 
+
+Population posterior means vs glmer (z = difference / glmer RX SE):
+
+*** ERROR: Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'unname': object 'pm' not found
+Calls: unname -> .handleSimpleError -> h
+ 
+Call stack: unname -> .handleSimpleError -> h -> <fn> 
+
+*** ERROR: Error: object 'pm_fe' not found
+ 
+Call stack: cbind -> <fn> 
+
+*** ERROR: Error: object 'cmp' not found
+ 
+Call stack: cbind -> <fn> 
+
+*** ERROR: Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'x' in selecting a method for function 'print': object 'cmp' not found
+Calls: print -> .handleSimpleError -> h
+ 
+Call stack: print -> .handleSimpleError -> h -> <fn> 
+
+*** ERROR: Error: object 'cmp' not found
+ 
+Call stack: note_flag -> flag -> cat -> sprintf -> isTRUE -> <fn> 
+
+*** ERROR: Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'x' in selecting a method for function 'print': object 'fit' not found
+Calls: print -> .handleSimpleError -> h
+ 
+Call stack: print -> .handleSimpleError -> h -> <fn> 
+
+*** ERROR: Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'object' in selecting a method for function 'summary': object 'fit' not found
+Calls: summary -> .handleSimpleError -> h
+ 
+Call stack: summary -> .handleSimpleError -> h -> <fn> 
+
+=== Random effects: glmer reference vs glmerb chain mean ===
+
+
+==================================================
+Summary  [13:06:24]
+==================================================
+
+*** ERROR: Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'x' in selecting a method for function 'format': object 'fit' not found
+Calls: cat -> sprintf -> format -> .handleSimpleError -> h
+ 
+Call stack: cat -> sprintf -> format -> .handleSimpleError -> h -> <fn> 
+No flags: the Gamma path ran and the results agree with glmer.

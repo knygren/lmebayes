@@ -402,7 +402,30 @@ glmerb <- function(
     mer_optional_args,
     list(...)
   )
-  glmer_fit <- do.call(lme4::glmer, glmer_args)
+  ## Same handling as the reference fit in glmbayesCore::model_setup(): a fit
+  ## that ends with a convergence warning is refitted once from its own
+  ## estimates, and lme4's warning is shown only if the restart fails too.
+  glmer_once <- function(start_override = NULL) {
+    a <- glmer_args
+    if (!is.null(start_override)) a$start <- start_override
+    do.call(lme4::glmer, a)
+  }
+  conv_warnings <- character()
+  glmer_fit <- withCallingHandlers(
+    glmer_once(),
+    warning = function(w) {
+      if (grepl("converge", conditionMessage(w), ignore.case = TRUE)) {
+        conv_warnings <<- c(conv_warnings, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+  glmer_fit <- glmbayesCore:::.lmebayes_mer_restart_if_unconverged(
+    glmer_fit, glmer_once, label = "glmer reference fit"
+  )
+  if (is.null(attr(glmer_fit, "lmebayes_restart"))) {
+    for (msg in unique(conv_warnings)) warning(msg, call. = FALSE)
+  }
 
   sampler_args <- list(
     n              = n,

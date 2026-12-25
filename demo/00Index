@@ -11,3 +11,5 @@ Ex_23_lmerb_joint_posterior_mode_four_cases   Joint posterior mode on big_word_c
 Ex_24_lmerb_dGamma_BigWordClub                lmerb Gaussian dGamma sigma^2 + fixed tau^2 on full big_word_club (Ex_23 case 3 with exact iid draws)
 Ex_25_glmerb_convergence_plots                plot_mean_convergence() / plot_var_convergence() for a certified glmerb run (airbnb_small)
 Ex_26_glmerb_topup_combine                    glmerb_topup() and glmerb_combine(): adding draws and pooling them (airbnb_small)
+Ex_27_glmerb_book_banning_probit             glmerb binomial probit on book_banning (Ex_16 model with link = "probit")
+Ex_28_glmerb_book_banning_cloglog            glmerb binomial cloglog on book_banning (Ex_16 model with link = "cloglog")
