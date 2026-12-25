@@ -54,11 +54,17 @@ fit <- glmerb(
 )
 
 cat("m_convergence used:", fit$convergence$m_convergence, "\n")
-cat(sprintf(
-  "Pilot vs mode (chi-squared): p = %.4g (n_pilot = %d)\n",
-  fit$pilot_chisq$p_value,
-  fit$pilot_chisq$n_pilot
-))
+if (is.null(fit$pilot_chisq)) {
+  ## Certified ridge plan: the pilot is a timing run, no chi-squared test.
+  cat(sprintf("Pilot stage: timing run only (%d chains); main stage starts at the certified Newton point\n",
+              fit$convergence$n_pilot))
+} else {
+  cat(sprintf(
+    "Pilot vs mode (chi-squared): p = %.4g (n_pilot = %d)\n",
+    fit$pilot_chisq$p_value,
+    fit$pilot_chisq$n_pilot
+  ))
+}
 
 cat("\n--- Ch. 18 reference glmer (random intercept; all three reasons) ---\n")
 fit_book <- lme4::glmer(form_book, data = dat, family = binomial())

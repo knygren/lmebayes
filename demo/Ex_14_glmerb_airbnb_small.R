@@ -46,12 +46,18 @@ fit <- glmerb(
   progbar=FALSE
 )
 cat("m_convergence used:", fit$convergence$m_convergence, "\n")
-cat(sprintf(
-  "Pilot vs mode (chi-squared): p = %.4g\n",
-  fit$pilot_chisq$p_value
-))
+if (is.null(fit$pilot_chisq)) {
+  ## Certified ridge plan: the pilot is a timing run, no chi-squared test.
+  cat(sprintf("Pilot stage: timing run only (%d chains); main stage starts at the certified Newton point\n",
+              fit$convergence$n_pilot))
+} else {
+  cat(sprintf(
+    "Pilot vs mode (chi-squared): p = %.4g\n",
+    fit$pilot_chisq$p_value
+  ))
+}
 
-## Overall centering diagnostics: posterior mean vs pilot mean and mode.
+## Overall centering diagnostics: posterior mean vs start point (popef.init) and mode.
 re_names <- fit$model_setup$groupef.names
 X <- do.call(cbind, lapply(re_names, function(k) fit$popef[[k]]))
 cn <- unlist(lapply(re_names, function(k) {
@@ -74,7 +80,7 @@ Q_mode  <- as.numeric(t(d_mode)  %*% V_inv %*% d_mode)
 p_pilot <- stats::pchisq(Q_pilot, df = ncol(X), lower.tail = FALSE)
 p_mode  <- stats::pchisq(Q_mode,  df = ncol(X), lower.tail = FALSE)
 cat(sprintf(
-  "Overall centering (chi-squared): p(mean=pilot)=%.4g, p(mean=mode)=%.4g\n",
+  "Overall centering (chi-squared): p(mean=start)=%.4g, p(mean=mode)=%.4g\n",
   p_pilot, p_mode
 ))
 

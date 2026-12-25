@@ -29,8 +29,7 @@ objects from a prior-specification object.  For mixed models, one
 \eqn{\sigma^2_j} priors.  This is a setup function only: the samplers in
 glmbayesCore (\code{\link[glmbayesCore]{rlmerb}}, \samp{rLMM_reg()}) do not accept
 the result, because no convergence bound is available yet for a sampler
-that draws a separate \eqn{\sigma^2_j} per group. That sampler stays in
-\pkg{lmebayesCore}.
+that draws a separate \eqn{\sigma^2_j} per group.
 }
 \details{
 Where \code{\link[glmbayesCore]{pfamily_list}} configures the \emph{between}-group

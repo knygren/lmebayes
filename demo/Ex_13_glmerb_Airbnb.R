@@ -1,9 +1,10 @@
 ## Demo: glmerb Poisson centering test on bayesrules::airbnb (full model)
 ##
 ## Replica of demo/Ex_15_glmerb_centering_test.R on the full airbnb dataset
-## (not run in testthat because the pilot + main fit takes several minutes).  Exercises cost-optimal pilot sizing, the two-stage sampler
-## (pilot from ICM mode, main from pilot mean), and multivariate centering
-## diagnostics: posterior mean vs pilot mean vs mode.
+## (not run in testthat because the fit takes several minutes).  Exercises
+## the certified ridge plan (a timing run, then the main stage from the
+## certified Newton point) and multivariate centering diagnostics: posterior
+## mean vs the start point (fit$popef.init) vs the ICM mode.
 ##
 ##   demo("Ex_13_glmerb_Airbnb", package = "lmebayes")
 ##
@@ -68,9 +69,12 @@ n_draws <- nrow(fit$popef[[re_names[1L]]])
 stopifnot(n_draws >= 1000L)  # top-up can add draws
 stopifnot(!is.null(fit$popef.init))
 stopifnot(is.list(fit$convergence), is.finite(fit$convergence$m_convergence))
-stopifnot(fit$pilot_chisq$n_pilot > 0L)
-stopifnot(identical(fit$pilot_chisq$n_pilot, fit$convergence$n_pilot))
-stopifnot(identical(fit$convergence$n_pilot_source, "cost"))
+## The pilot stage is a timing run only: the main stage starts at the
+## certified Newton point (fit$popef.init), so there is no pilot chi-squared
+## test (fit$pilot_chisq is NULL).
+stopifnot(identical(fit$convergence$n_pilot_source, "timing"))
+stopifnot(is.null(fit$pilot_chisq))
+stopifnot(fit$convergence$n_pilot > 0L)
 stopifnot(is.finite(fit$convergence$m_convergence_pilot))
 stopifnot(identical(fit$convergence$mode_gap_max, 1.0))
 
@@ -90,15 +94,15 @@ names(theta_mode)  <- cn
 center_tab <- data.frame(
   parameter = cn,
   mode = unname(theta_mode),
-  pilot_mean = unname(theta_pilot),
+  start = unname(theta_pilot),
   main_mean = unname(beta_bar),
   stringsAsFactors = FALSE
 )
 rownames(center_tab) <- NULL
 diff_tab <- data.frame(
   parameter = cn,
-  pilot_minus_mode = unname(theta_pilot - theta_mode),
-  main_minus_pilot = unname(beta_bar - theta_pilot),
+  start_minus_mode = unname(theta_pilot - theta_mode),
+  mean_minus_start = unname(beta_bar - theta_pilot),
   main_minus_mode = unname(beta_bar - theta_mode),
   stringsAsFactors = FALSE
 )
@@ -110,8 +114,8 @@ z_main_vs_pilot <- unname((beta_bar - theta_pilot) / se_main)
 z_main_vs_mode  <- unname((beta_bar - theta_mode) / se_main)
 uni_tab <- data.frame(
   parameter = cn,
-  z_vs_pilot = z_main_vs_pilot,
-  p_vs_pilot = 2 * stats::pnorm(abs(z_main_vs_pilot), lower.tail = FALSE),
+  z_vs_start = z_main_vs_pilot,
+  p_vs_start = 2 * stats::pnorm(abs(z_main_vs_pilot), lower.tail = FALSE),
   z_vs_mode = z_main_vs_mode,
   p_vs_mode = 2 * stats::pnorm(abs(z_main_vs_mode), lower.tail = FALSE),
   stringsAsFactors = FALSE
@@ -141,10 +145,10 @@ p_mode  <- stats::pchisq(Q_mode,  df = p_tot, lower.tail = FALSE)
 
 cat(sprintf(
   paste0(
-    "glmerb airbnb centering test: n_pilot=%d, m_convergence=%d, ",
-    "p(mean=pilot)=%.4g, p(mean=mode)=%.4g\n\n"
+    "glmerb airbnb centering test: timing chains=%d, m_convergence=%d, ",
+    "p(mean=start)=%.4g, p(mean=mode)=%.4g\n\n"
   ),
-  fit$pilot_chisq$n_pilot,
+  fit$convergence$n_pilot,
   fit$convergence$m_convergence,
   p_pilot, p_mode
 ))
@@ -152,7 +156,7 @@ cat(sprintf(
 stopifnot(is.finite(p_pilot), is.finite(p_mode))
 if (!((p_pilot > 0.05) || (p_pilot >= p_mode))) {
   warning(sprintf(
-    "Centering criterion not met: p_pilot=%.4g, p_mode=%.4g",
+    "Centering criterion not met: p_start=%.4g, p_mode=%.4g",
     p_pilot, p_mode
   ), call. = FALSE)
 }

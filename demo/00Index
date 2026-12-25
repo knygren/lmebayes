@@ -1,16 +1,3 @@
-Ex_01_DobsonPoisson    Poisson Regression for Randomized Controlled Data
-Ex_02_Menarche         Binomial Models for age of menarche in Warsaw data
-Ex_03_Dobsonlinreg     Bayesian Linear Regression for Dobson plant weight data
-Ex_04_Dobsonlinreg_BG  Two-Block Gibbs Sampling for Bayesian Linear Regression Dispersion
-Ex_05_DobsonPoisson_BG Two-Block Gibbs Sampling for Bayesian Poisson Regression
-Ex_06_Carinsca         Gamma Regression models for Canadian Car Insurance Data
-Ex_07_Schools          Rubin/Gelman Hierarchical 8 Schools Model
-Ex_09_BikeSharingPoisson    Hierarchical Poisson (BikeSharing) two-block Gibbs with rglmb
-Ex_07_MultiReg         Multivariate Multiple Regression for AMI Overdose Data
-Ex_A1_Methods          Illustrates the methods used in building the envelope
-Ex_A2_BG_vs_rindep_norm_gamma_reg         Illustrates the methods used in building the envelope
-Ex_10_Prior_Setup_gaussian_calibration   Prior_Setup: same Gamma calibration for dNormal_Gamma and dIndependent_Normal_Gamma
-Ex_11_Cars                   mtcars: default Prior_Setup; dNormal_Gamma vs dIndependent_Normal_Gamma (shape_ING)
 Ex_12_lmerb_BigWordClub      lmerb full workflow on big_word_club (school random effects; cross-level moderation)
 Ex_13_glmerb_Airbnb          glmerb Poisson full workflow on airbnb (neighborhood random effects; replica of the ?glmerb example)
 Ex_14_lmerb_Sleepstudy       lmerb Gaussian full workflow on sleepstudy (lme4-style small model with simulation)
@@ -21,4 +8,4 @@ Ex_17_glmerb_book_banning_slopes glmerb binomial on book_banning with income mod
 Ex_18_glmerb_book_banning_all_reasons glmerb binomial on book_banning with all six challenge reasons (state RE on each)
 Ex_19_glmerb_book_banning_state_covariates glmerb binomial on book_banning with state covariates as intercept-only RE predictors
 Ex_23_lmerb_joint_posterior_mode_four_cases   Joint posterior mode on big_word_club: known-variance Gaussian LMM routes (no Gibbs)
-Ex_24_lmerb_dGamma_BigWordClub                lmerb Gaussian dGamma sigma^2 + fixed tau^2 on full big_word_club (Ex_23 case 3 with Gibbs)
+Ex_24_lmerb_dGamma_BigWordClub                lmerb Gaussian dGamma sigma^2 + fixed tau^2 on full big_word_club (Ex_23 case 3 with exact iid draws)

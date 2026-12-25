@@ -44,11 +44,8 @@ RdMacros: Rdpack
 Depends: MASS, R (>= 3.5.0)
 Suggests:
     coda,
-    ggplot2,
     bayesrules,
-    bayestestR,
     glmmTMB,
-    LearnBayes,
     testthat (>= 3.0.0),
     spelling,
     knitr,

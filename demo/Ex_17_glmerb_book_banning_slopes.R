@@ -48,15 +48,25 @@ fit <- glmerb(
   family       = binomial(),
   pfamily_list = pfamily_list(ps),
   n            = 1000L,
+  ## rwt = 0.5: at the default 0.01 the weakly identified state effects
+  ## need hundreds of sweeps per chain (about 1.5 h).  Check the [ridge]
+  ## line (ESS, Pareto k) for the PSIS reweighting to rwt = 0.
+  rwt          = 0.5,
   mode_gap_max = 1.0
 )
 
 cat("\nm_convergence used:", fit$convergence$m_convergence, "\n")
-cat(sprintf(
-  "Pilot vs mode (chi-squared): p = %.4g (n_pilot = %d)\n",
-  fit$pilot_chisq$p_value,
-  fit$pilot_chisq$n_pilot
-))
+if (is.null(fit$pilot_chisq)) {
+  ## Certified ridge plan: the pilot is a timing run, no chi-squared test.
+  cat(sprintf("Pilot stage: timing run only (%d chains); main stage starts at the certified Newton point\n",
+              fit$convergence$n_pilot))
+} else {
+  cat(sprintf(
+    "Pilot vs mode (chi-squared): p = %.4g (n_pilot = %d)\n",
+    fit$pilot_chisq$p_value,
+    fit$pilot_chisq$n_pilot
+  ))
+}
 
 lmebayes:::print_coef_means(fit)
 print(fit)
