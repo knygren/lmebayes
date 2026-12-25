@@ -89,7 +89,7 @@
 #' @importFrom utils flush.console
 #' @importFrom glmbayes glmb.covratio glmb.dffits glmb.influence.measures
 #' @importFrom glmbayes extractDIC
-#' @importFrom glmbayesCore Prior_Setup dNormal dNormal_Gamma multi_prior_setup rlmb rglmb
+#' @importFrom glmbayesCore multi_prior_setup
 "_PACKAGE"
 
 if (getRversion() >= "2.15.1") {

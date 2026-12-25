@@ -20,13 +20,13 @@ ps2 <- Prior_Setup(weight ~ group, family = gaussian())
 ps2
 
 ## -------------------------------------------------------------------------
-## Matrix-input bridge: use Prior_Setup outputs with glmbayesCore::rglmb() and glmbayesCore::rlmb()
+## Matrix-input bridge: use Prior_Setup outputs with rglmb() and rlmb()
 ## -------------------------------------------------------------------------
 y <- ps2$y
 x <- as.matrix(ps2$x)
 wt <- rep(1, length(y))
 
-rglmb.D9 <- glmbayesCore::rglmb(
+rglmb.D9 <- rglmb(
   n = 1000,
   y = y,
   x = x,
@@ -40,7 +40,7 @@ rglmb.D9 <- glmbayesCore::rglmb(
   family = gaussian()
 )
 
-rlmb.D9 <- glmbayesCore::rlmb(
+rlmb.D9 <- rlmb(
   n = 1000,
   y = y,
   x = x,
@@ -110,6 +110,6 @@ ps_p <- Prior_Setup(
 if (!is.null(ps_p$conj_poisson)) {
   cp <- ps_p$conj_poisson
   pf_conj <- dGamma(shape = cp$shape, rate = cp$rate, beta = cp$beta, Inv_Dispersion = FALSE)
-  ## glmbayesCore::rglmb(n = 500, y = ps_p$y, x = as.matrix(ps_p$x),
+  ## rglmb(n = 500, y = ps_p$y, x = as.matrix(ps_p$x),
   ##       pfamily = pf_conj, family = poisson(link = "identity"), weights = rep(1, length(ps_p$y)))
 }

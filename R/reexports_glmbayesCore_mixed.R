@@ -20,6 +20,11 @@ dGamma_list <- glmbayesCore::dGamma_list
 #' @export
 plot_mean_convergence <- glmbayesCore::plot_mean_convergence
 
+#' @inherit glmbayesCore::print_groupef title description details params return seealso examples
+#' @family twoblockfuncs
+#' @export
+print_groupef <- glmbayesCore::print_groupef
+
 #' @inherit glmbayesCore::plot_var_convergence title description details params return seealso examples
 #' @seealso \code{\link{plot_mean_convergence}},
 #'   \code{\link[glmbayesCore]{print.two_block_sweep_history}},

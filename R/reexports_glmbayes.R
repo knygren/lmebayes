@@ -6,7 +6,8 @@
 #' @export
 lmb <- glmbayes::lmb
 
-#' @inherit glmbayes::glmb title description details params return seealso references examples
+#' @inherit glmbayes::glmb title description details params return seealso references
+#' @example inst/examples/Ex_glmb.R
 #' @export
 glmb <- glmbayes::glmb
 

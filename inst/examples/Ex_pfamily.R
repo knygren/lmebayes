@@ -9,7 +9,7 @@ ps <- Prior_Setup(counts ~ outcome + treatment, family = poisson())
 ps
 
 ## Normal prior for rglmb
-rglmb.D93 <- glmbayesCore::rglmb(
+rglmb.D93 <- rglmb(
   n = 1000,
   y = ps$y,
   x = as.matrix(ps$x),
@@ -18,7 +18,12 @@ rglmb.D93 <- glmbayesCore::rglmb(
   weights = rep(1, nrow(ps$x))
 )
 
-glmbayesCore::pfamily(rglmb.D93)
+pfamily(rglmb.D93)
+
+## The same for a fit from the formula interface glmb()
+glmb.D93 <- glmb(counts ~ outcome + treatment, family = poisson(),
+                 pfamily = dNormal(mu = ps$mu, Sigma = ps$Sigma))
+pfamily(glmb.D93)
 
 ## Annette Dobson (1990) "An Introduction to Generalized Linear Models".
 ## Page 9: Plant Weight Data.
@@ -36,17 +41,17 @@ x <- as.matrix(ps2$x)
 wt <- rep(1, length(y))
 
 ## Conjugate Normal Prior (fixed dispersion)
-rlmb.D9 <- glmbayesCore::rlmb(
+rlmb.D9 <- rlmb(
   n = 1000,
   y = y,
   x = x,
   pfamily = dNormal(mu = ps2$mu, ps2$Sigma, dispersion = ps2$dispersion),
   weights = wt
 )
-glmbayesCore::pfamily(rlmb.D9)
+pfamily(rlmb.D9)
 
 ## Conjugate Normal_Gamma Prior
-rlmb.D9_v2 <- glmbayesCore::rlmb(
+rlmb.D9_v2 <- rlmb(
   n = 1000,
   y = y,
   x = x,
@@ -58,10 +63,10 @@ rlmb.D9_v2 <- glmbayesCore::rlmb(
   ),
   weights = wt
 )
-glmbayesCore::pfamily(rlmb.D9_v2)
+pfamily(rlmb.D9_v2)
 
 ## Independent_Normal_Gamma_Prior
-rlmb.D9_v3 <- glmbayesCore::rlmb(
+rlmb.D9_v3 <- rlmb(
   n = 1000,
   y = y,
   x = x,
@@ -73,4 +78,10 @@ rlmb.D9_v3 <- glmbayesCore::rlmb(
   ),
   weights = wt
 )
-glmbayesCore::pfamily(rlmb.D9_v3)
+pfamily(rlmb.D9_v3)
+
+## ... and from lmb()
+lmb.D9 <- lmb(weight ~ group,
+              pfamily = dNormal_Gamma(ps2$mu, Sigma_0 = ps2$Sigma_0,
+                                      shape = ps2$shape, rate = ps2$rate))
+pfamily(lmb.D9)

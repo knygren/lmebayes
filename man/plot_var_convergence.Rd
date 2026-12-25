@@ -276,6 +276,7 @@ Worked example on a certified \code{glmerb} run:
 \code{demo("Ex_25_glmerb_convergence_plots", package = "lmebayes")}.
 
 Two-Block Gibbs Convergence Tools
-\code{\link{plot_mean_convergence}()}
+\code{\link{plot_mean_convergence}()},
+\code{\link{print_groupef}()}
 }
 \concept{twoblockfuncs}

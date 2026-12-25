@@ -152,7 +152,7 @@ fit <- rlmerb(
 
 fit$convergence_info$sim_method_used
 print(fit)
-glmbayesCore::print_groupef(fit, draws = 1:5, groups = 1:3)
+print_groupef(fit, draws = 1:5, groups = 1:3)
 summary(fit)
 }
 \seealso{
