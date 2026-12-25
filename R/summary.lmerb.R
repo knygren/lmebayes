@@ -59,6 +59,7 @@
 #'   \code{\link{summary_sigma2}}, \code{\link[glmbayes]{summary.glmb}},
 #'   \code{\link[glmbayes]{summary.mlmb}}
 #' @family mixedmethods
+#' @example inst/examples/Ex_lmerb.R
 #' @export
 #' @method summary lmerb
 summary.lmerb <- function(object, groups = NULL, digits = max(3L, getOption("digits") - 3L), ...) {

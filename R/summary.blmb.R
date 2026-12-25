@@ -22,6 +22,7 @@
 NULL
 
 #' @rdname summary.blmb
+#' @example inst/examples/Ex_lmbBlock.R
 #' @export
 #' @method summary blmb
 summary.blmb <- function(object, ...) {

@@ -22,7 +22,7 @@ glmbayesCore::dIndependent_Normal_Gamma
 #' @export
 glmbayesCore::dGamma
 
-#' @inherit glmbayesCore::Prior_SetupGroup title description details params return seealso
+#' @inherit glmbayesCore::Prior_SetupGroup title description details params return seealso examples
 #' @family mixedsetup
 #' @export
 Prior_SetupGroup <- glmbayesCore::Prior_SetupGroup

@@ -5,7 +5,7 @@
 #' @export
 dGamma_list <- glmbayesCore::dGamma_list
 
-#' @inherit glmbayesCore::plot_mean_convergence title description details params return seealso
+#' @inherit glmbayesCore::plot_mean_convergence title description details params return seealso examples
 #' @param hist Object of class \code{"two_block_sweep_history"}, as carried
 #'   by a fitted object's \code{sweep_history} (see
 #'   \code{\link[glmbayesCore]{print.two_block_sweep_history}}).
@@ -14,7 +14,7 @@ dGamma_list <- glmbayesCore::dGamma_list
 #' @export
 plot_mean_convergence <- glmbayesCore::plot_mean_convergence
 
-#' @inherit glmbayesCore::plot_var_convergence title description details params return seealso
+#' @inherit glmbayesCore::plot_var_convergence title description details params return seealso examples
 #' @order 1
 #' @family twoblockfuncs
 #' @export
@@ -32,6 +32,7 @@ plot_var_convergence <- glmbayesCore::plot_var_convergence
 #'   \code{\link[glmbayesCore]{rlmerb}}.
 #' @seealso \code{\link{lmerb}}, \code{\link[glmbayesCore]{rlmerb}}
 #' @family mixedmodelfuns
+#' @example inst/examples/Ex_rlmerb.R
 #' @export
 rlmerb <- function(
     n,
@@ -73,6 +74,7 @@ rlmerb <- function(
 #'   \code{\link[glmbayesCore]{rglmerb}}.
 #' @seealso \code{\link{glmerb}}, \code{\link[glmbayesCore]{rglmerb}}
 #' @family mixedmodelfuns
+#' @example inst/examples/Ex_rglmerb.R
 #' @export
 rglmerb <- function(
     n,

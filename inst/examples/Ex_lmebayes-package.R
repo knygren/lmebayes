@@ -1,23 +1,33 @@
-set.seed(333)
-## Dobson (1990) Page 93: Randomized Controlled Trial :
-counts <- c(18, 17, 15, 20, 10, 20, 25, 13, 12)
-outcome <- gl(3, 1, 9)
-treatment <- gl(3, 3)
-print(d.AD <- data.frame(treatment, outcome, counts))
+## lmebayes README minimal working example: Gaussian LMM on
+## bayesrules::big_word_club with a random intercept and a random
+## distracted_ppvt slope by school.
 
-glm.D93 <- glm(counts ~ outcome + treatment, family = poisson())
+if (requireNamespace("bayesrules", quietly = TRUE)) {
 
-## Plain iid GLM fitting engine (rglmb) is not re-exported from lmebayes;
-## it lives in glmbayesCore, so we source it from there directly.
-ps <- Prior_Setup(counts ~ outcome + treatment, family = poisson())
+  data(big_word_club, package = "bayesrules")
+  dat <- big_word_club
+  dat$school_id <- factor(dat$school_id)
+  dat <- subset(dat, !is.na(score_ppvt) & !is.na(invalid_ppvt) &
+                  invalid_ppvt == 0L)
+  dat <- dat[complete.cases(dat[, c("score_ppvt", "distracted_ppvt",
+                                    "free_reduced_lunch", "school_id")]), ]
 
-rglmb.D93 <- glmbayesCore::rglmb(
-  n = 200,
-  y = ps$y,
-  x = as.matrix(ps$x),
-  pfamily = dNormal(mu = ps$mu, Sigma = ps$Sigma),
-  family = poisson(),
-  weights = rep(1, nrow(ps$x))
-)
-print(rglmb.D93)
-summary(rglmb.D93)
+  form <- score_ppvt ~ free_reduced_lunch + distracted_ppvt +
+    (1 + distracted_ppvt || school_id)
+
+  ## Priors calibrated from a reference lmer fit (prior weight 0.01)
+  ps <- Prior_Setup_GLMM(form, data = dat, pop.pwt = 0.01)
+
+  ## Residual variance fixed at ps$group.dispersion: every variance is known,
+  ## so the 1,000 default draws are exact and independent.
+  fit <- lmerb(
+    form,
+    data             = dat,
+    pfamily_list     = pfamily_list(ps),
+    dispersion_ranef = ps$group.dispersion
+  )
+
+  print(fit)
+  summary(fit)
+  lme4::ranef(fit)
+}
