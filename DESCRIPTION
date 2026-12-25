@@ -15,19 +15,18 @@ Authors@R: c(
     person("Steven", "Walker", role = c("ctb", "cph"),
            comment = "Portions of 'lme4' code adapted for the interface and methods")
     )
-Description: Provides Bayesian linear and generalized linear mixed-effects
-    model fitting with near-independent posterior samples. The main functions
-    mirror the 'lme4' lmer() and glmer() interfaces (Bates et al. 2015
-    <doi:10.18637/jss.v067.i01>), with X/beta for fixed effects, Z/b for
-    random effects and D for the random-effects covariance, while adding
-    prior family specifications for Gaussian, Poisson, binomial, and Gamma
-    models with log-concave likelihoods. Sampling uses the 'glmbayesCore'
-    engines: likelihood subgradient accept-reject samplers (Nygren and
-    Nygren 2006 <doi:10.1198/016214506000000357>), exact draws for Gaussian
-    models, and two-block Gibbs samplers with parallel chains whose run
-    lengths are set by explicit total-variation bounds, combined with Pareto
-    smoothed importance sampling. Population variance components are held
-    fixed.
+Description: Provides Bayesian linear and generalized linear mixed-effects model
+    fitting with near-independent posterior samples. The main functions
+    mirror the 'lme4' lmer() and glmer() interfaces, with X/beta for fixed
+    effects, Z/b for random effects and D for the random-effects covariance,
+    while adding prior family specifications for Gaussian, Poisson,
+    binomial, and Gamma models with log-concave likelihoods. Sampling uses
+    the 'glmbayesCore' engines: likelihood subgradient accept-reject
+    samplers (Nygren and Nygren 2006 <doi:10.1198/016214506000000357>),
+    exact draws for Gaussian models, and two-block Gibbs samplers with
+    parallel chains whose run lengths are set by explicit total-variation
+    bounds, combined with Pareto smoothed importance sampling. Population
+    variance components are held fixed.
 License: GPL (>= 2)
 URL: https://github.com/knygren/lmebayes
 BugReports: https://github.com/knygren/lmebayes/issues
