@@ -337,7 +337,7 @@ coef.glmerb <- function(object, type = c("mean", "mode"), ...) {
 #' @keywords internal
 #' @noRd
 .lmerb_coef_extract <- function(object, type) {
-  mer <- if (inherits(object, "lmerb")) object$lmer else object$glmer
+  mer <- tryCatch(.lmerb_reference_fit(object), error = function(e) NULL)
   if (is.null(mer)) {
     stop("object has no reference lmer/glmer fit.", call. = FALSE)
   }
@@ -395,11 +395,12 @@ fixef.glmerb <- function(object, type = c("mer", "hyper", "hyper.mean"), ...) {
   switch(
     type,
     mer = {
-      mer <- if (inherits(object, "lmerb")) object$lmer else object$glmer
+      ## Reference fit: glmmTMB for Gamma glmerb fits, else lmer/glmer.
+      mer <- tryCatch(.lmerb_reference_fit(object), error = function(e) NULL)
       if (is.null(mer)) {
         stop("object has no reference lmer/glmer fit.", call. = FALSE)
       }
-      lme4::fixef(mer)
+      glmbayesCore:::.lmebayes_reference_fixef(mer)
     },
     hyper = {
       out <- .lmerb_popef_mode(object)

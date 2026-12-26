@@ -81,13 +81,15 @@ random-effects grouping factor's levels exactly). A
 \code{dGamma_list(...)} is rejected with an error: drawing a separate
 random \eqn{\sigma^2_j} per group needs a two-block Gibbs sampler for
 which no convergence bound is available yet.  Must be \code{NULL} (default) for \code{poisson()} and
-\code{binomial()}.  Typically \code{Prior_Setup_GLMM(...)$dispersion_ranef}.
+\code{binomial()}.  For \code{Gamma()}: the fixed dispersion \eqn{\phi}
+as a single positive number, normally \code{ps$group.dispersion} from
+\code{\link{Prior_Setup_GLMM}} (the \code{glmmTMB} maximum-likelihood
+estimate).  Typically \code{Prior_Setup_GLMM(...)$group.dispersion}.
 Which shapes are accepted depends on \code{dispformula} (see below). The
 fixed numeric vector shape currently only takes effect for
 \code{family = gaussian()} (shared code path with \code{\link{lmerb}});
-observation-level dispersion is not yet wired into the sampler for the
-other dispersion families (\code{Gamma()}, \code{quasipoisson()},
-\code{quasibinomial()}).}
+for \code{Gamma()} only a single fixed value is supported.  Quasi
+families are not supported (\code{glmer()} does not fit them).}
 
 \item{dispformula}{One-sided formula selecting the measurement-dispersion
 structure: \code{~1} (default, pooled) requires \code{dispersion_ranef}
@@ -247,7 +249,11 @@ Object of class \code{"glmerb"}: same \code{fixef.*} structure as
 \code{family = gaussian()} (see \code{\link{lmerb}}), with additional
 \code{family}, \code{glmer} (reference
 \code{\link[lme4]{glmer}} fit, always the plain pooled-dispersion fit
-regardless of \code{dispformula}), \code{dispformula} (as supplied),
+regardless of \code{dispformula}), \code{glmmTMB} (for
+\code{Gamma()}: the \code{\link[glmmTMB]{glmmTMB}} reference fit, used
+as the reference by \code{print()}, \code{summary()} and
+\code{fixef(type = "mer")}; \code{NULL} otherwise),
+\code{dispformula} (as supplied),
 \code{dispersion_fit} (\code{NULL} unless \code{dispformula} requests
 per-group dispersion, in which case the diagnostic-only
 \code{\link[glmmTMB]{glmmTMB}} fit), \code{fixef.init} (main-chain start from
@@ -318,9 +324,11 @@ Marginalizing recovers the usual \code{\link[lme4]{glmer}} form with
 effects \eqn{b_j = \beta_j - \mathcal{W}_j \gamma}.
 
 Supported families are \code{gaussian()}, \code{poisson()},
-\code{binomial()}, and \code{Gamma()} with the standard links.  What they
-have in common is a \emph{log-concave} likelihood, which is the condition
-the envelope accept-reject sampler requires (Nygren and Nygren 2006).
+\code{binomial()} (logit, probit and cloglog links), and
+\code{Gamma(link = "log")}.  What they have in common is a
+\emph{log-concave} likelihood, which is the condition the envelope
+accept-reject sampler requires (Nygren and Nygren 2006).  \code{Gamma()}
+defaults to the inverse link, so give \code{link = "log"} explicitly.
 
 Because the link is applied within groups, \eqn{\beta_j} and
 \eqn{\gamma} live on the link scale --- log rates for \code{poisson()},
@@ -331,10 +339,26 @@ must apply the inverse link to the draws rather than to their averages.
 \code{pfamily_list} carries one component per random-effect coefficient.
 Every component must be \code{dNormal()}, which holds the between-group
 variance \eqn{\tau^2_k} at the supplied value.  \code{dispersion_ranef} is the
-residual variance and applies to \code{gaussian()} only; it must be
-\code{NULL} for \code{poisson()} and \code{binomial()}, which have no
-free dispersion parameter.  Both are normally built from one
-\code{\link{Prior_Setup_GLMM}} object.
+observation-level dispersion: the residual variance for \code{gaussian()},
+and the fixed dispersion \eqn{\phi} for \code{Gamma()} (variance
+\eqn{\phi\mu^2}, shape \eqn{1/\phi}); it must be \code{NULL} for
+\code{poisson()} and \code{binomial()}, which have no free dispersion
+parameter.  Both are normally built from one
+\code{\link{Prior_Setup_GLMM}} object, as \code{pfamily_list(ps)} and
+\code{ps$group.dispersion}.
+
+\strong{Gamma models and glmmTMB.}
+For \code{Gamma()} the reference fit is \pkg{glmmTMB}, not \pkg{lme4}:
+\code{glmer()} reports a moment-type dispersion for Gamma models that it
+does not use in its own conditional modes (they are those of
+\eqn{\phi = 1}), while \code{glmmTMB} estimates \eqn{\phi} by maximum
+likelihood and uses it consistently.  \code{\link{Prior_Setup_GLMM}}
+calibrates the priors from the \code{glmmTMB} fit and returns its
+\eqn{\phi} as \code{group.dispersion}; \code{glmerb()} stores the same
+reference as \code{fit$glmmTMB} (alongside \code{fit$glmer}), and
+\code{print()}, \code{summary()}, \code{fixef(type = "mer")} and the
+comparison helpers report against it.  See
+\code{demo("Ex_29_glmerb_gamma_motorcycle", package = "lmebayes")}.
 
 \strong{What the returned draws are.}
 As in \code{\link{lmerb}}, \code{glmerb} runs \code{n} independent

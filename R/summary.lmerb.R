@@ -106,7 +106,7 @@ summary.glmerb <- function(object, groups = NULL,
   simulated <- !is.null(object$groupef)
   n_draws   <- if (simulated) nrow(object$popef[[re_names[1L]]]) else NULL
   mer_fit   <- .lmerb_reference_fit(object)
-  mer_label <- if (inherits(object, "glmerb")) "glmer" else "lmer"
+  mer_label <- .lmerb_reference_label(object)
   if (!simulated) {
     w <- NULL
   }
@@ -128,6 +128,12 @@ summary.glmerb <- function(object, groups = NULL,
     n             = n_draws,
     simulated     = simulated,
     mer_label     = mer_label,
+    model_kind    = if (inherits(object, "glmerb")) {
+      "generalized linear mixed model"
+    } else {
+      "linear mixed model"
+    },
+    family_name   = if (!is.null(object$family)) object$family$family else NULL,
     mer           = mer_fit,
     varcor        = VarCorr(mer_fit),
     dispersion    = object$prior$group.dispersion,
@@ -194,12 +200,15 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
   cat(paste(deparse(x$call), sep = "\n", collapse = "\n"))
   cat("\n\n")
 
+  model_kind <- if (!is.null(x$model_kind)) x$model_kind else "linear mixed model"
+  fam_txt    <- if (!is.null(x$family_name)) paste0(x$family_name, "; ") else ""
   if (isTRUE(x$simulated)) {
     cat(sprintf(
-      "Bayesian linear mixed model fit  [%d draws, %s]\n",
-      x$n, .lmerb_engine_label(x$sim_method_used)))
+      "Bayesian %s fit  [%s%d draws, %s]\n",
+      model_kind, fam_txt, x$n, .lmerb_engine_label(x$sim_method_used)))
   } else {
-    cat("Bayesian linear mixed model fit  [ICM only; simulation not run]\n")
+    cat(sprintf("Bayesian %s fit  [%sICM only; simulation not run]\n",
+                model_kind, fam_txt))
   }
   w_line <- glmbayesCore:::.lmebayes_weighting_line(x$weighting)
   if (!is.null(w_line)) {
@@ -493,7 +502,7 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
   })
   mer_est <- vapply(mer_ref, `[[`, numeric(1), "estimate")
   mer_se  <- vapply(mer_ref, `[[`, numeric(1), "se")
-  mer_label <- if (inherits(object, "glmerb")) "glmer" else "lmer"
+  mer_label <- .lmerb_reference_label(object)
 
   Tab1 <- cbind(
     "Prior Mean" = prior_mean,
@@ -669,7 +678,7 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
   }
 
   re_names  <- object$model_setup$groupef.names
-  mer_label <- if (inherits(object, "glmerb")) "glmer" else "lmer"
+  mer_label <- .lmerb_reference_label(object)
   mer_vc    <- tryCatch(
     glmbayesCore:::.lmebayes_extract_reference_variance_components(
       .lmerb_reference_fit(object),
@@ -1021,6 +1030,14 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
 #' @keywords internal
 #' @noRd
 .lmerb_sigma2_mer_reference <- function(object) {
+  ## Gamma glmerb fits: the dispersion reference is the glmmTMB fit's
+  ## maximum-likelihood phi (glmer's Gamma dispersion is moment-type and not
+  ## used in its own fit; see glmerb()).
+  if (inherits(object, "glmerb") && inherits(object$glmmTMB, "glmmTMB") &&
+      identical(object$family$family, "Gamma")) {
+    s <- stats::sigma(object$glmmTMB)
+    return(list(mer_label = "glmmTMB", mer_sigma2 = s^2, mer_sd = s))
+  }
   re_names   <- object$model_setup$groupef.names
   mer_label  <- if (inherits(object, "glmerb")) "glmer" else "lmer"
   pooled_fit <- if (inherits(object, "glmerb")) object$glmer else object$lmer
@@ -1435,7 +1452,7 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
   }
 
   prior_tab <- .lmerb_tau2_prior_overview(object)
-  mer_label <- if (inherits(object, "glmerb")) "glmer" else "lmer"
+  mer_label <- .lmerb_reference_label(object)
   mer_sd_col <- paste0(mer_label, " SD")
   mer_sd <- if (!is.null(prior_tab) && mer_sd_col %in% colnames(prior_tab)) {
     prior_tab[re_names, mer_sd_col, drop = TRUE]

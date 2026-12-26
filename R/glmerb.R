@@ -24,9 +24,11 @@
 #' effects \eqn{b_j = \beta_j - \mathcal{W}_j \gamma}.
 #'
 #' Supported families are \code{gaussian()}, \code{poisson()},
-#' \code{binomial()}, and \code{Gamma()} with the standard links.  What they
-#' have in common is a \emph{log-concave} likelihood, which is the condition
-#' the envelope accept-reject sampler requires (Nygren and Nygren 2006).
+#' \code{binomial()} (logit, probit and cloglog links), and
+#' \code{Gamma(link = "log")}.  What they have in common is a
+#' \emph{log-concave} likelihood, which is the condition the envelope
+#' accept-reject sampler requires (Nygren and Nygren 2006).  \code{Gamma()}
+#' defaults to the inverse link, so give \code{link = "log"} explicitly.
 #'
 #' Because the link is applied within groups, \eqn{\beta_j} and
 #' \eqn{\gamma} live on the link scale --- log rates for \code{poisson()},
@@ -37,10 +39,26 @@
 #' \code{pfamily_list} carries one component per random-effect coefficient.
 #' Every component must be \code{dNormal()}, which holds the between-group
 #' variance \eqn{\tau^2_k} at the supplied value.  \code{dispersion_ranef} is the
-#' residual variance and applies to \code{gaussian()} only; it must be
-#' \code{NULL} for \code{poisson()} and \code{binomial()}, which have no
-#' free dispersion parameter.  Both are normally built from one
-#' \code{\link{Prior_Setup_GLMM}} object.
+#' observation-level dispersion: the residual variance for \code{gaussian()},
+#' and the fixed dispersion \eqn{\phi} for \code{Gamma()} (variance
+#' \eqn{\phi\mu^2}, shape \eqn{1/\phi}); it must be \code{NULL} for
+#' \code{poisson()} and \code{binomial()}, which have no free dispersion
+#' parameter.  Both are normally built from one
+#' \code{\link{Prior_Setup_GLMM}} object, as \code{pfamily_list(ps)} and
+#' \code{ps$group.dispersion}.
+#'
+#' \strong{Gamma models and glmmTMB.}
+#' For \code{Gamma()} the reference fit is \pkg{glmmTMB}, not \pkg{lme4}:
+#' \code{glmer()} reports a moment-type dispersion for Gamma models that it
+#' does not use in its own conditional modes (they are those of
+#' \eqn{\phi = 1}), while \code{glmmTMB} estimates \eqn{\phi} by maximum
+#' likelihood and uses it consistently.  \code{\link{Prior_Setup_GLMM}}
+#' calibrates the priors from the \code{glmmTMB} fit and returns its
+#' \eqn{\phi} as \code{group.dispersion}; \code{glmerb()} stores the same
+#' reference as \code{fit$glmmTMB} (alongside \code{fit$glmer}), and
+#' \code{print()}, \code{summary()}, \code{fixef(type = "mer")} and the
+#' comparison helpers report against it.  See
+#' \code{demo("Ex_29_glmerb_gamma_motorcycle", package = "lmebayes")}.
 #'
 #' \strong{What the returned draws are.}
 #' As in \code{\link{lmerb}}, \code{glmerb} runs \code{n} independent
@@ -86,13 +104,15 @@
 #'   \code{dGamma_list(...)} is rejected with an error: drawing a separate
 #'   random \eqn{\sigma^2_j} per group needs a two-block Gibbs sampler for
 #'   which no convergence bound is available yet.  Must be \code{NULL} (default) for \code{poisson()} and
-#'   \code{binomial()}.  Typically \code{Prior_Setup_GLMM(...)$dispersion_ranef}.
+#'   \code{binomial()}.  For \code{Gamma()}: the fixed dispersion \eqn{\phi}
+#'   as a single positive number, normally \code{ps$group.dispersion} from
+#'   \code{\link{Prior_Setup_GLMM}} (the \code{glmmTMB} maximum-likelihood
+#'   estimate).  Typically \code{Prior_Setup_GLMM(...)$group.dispersion}.
 #'   Which shapes are accepted depends on \code{dispformula} (see below). The
 #'   fixed numeric vector shape currently only takes effect for
 #'   \code{family = gaussian()} (shared code path with \code{\link{lmerb}});
-#'   observation-level dispersion is not yet wired into the sampler for the
-#'   other dispersion families (\code{Gamma()}, \code{quasipoisson()},
-#'   \code{quasibinomial()}).
+#'   for \code{Gamma()} only a single fixed value is supported.  Quasi
+#'   families are not supported (\code{glmer()} does not fit them).
 #' @param dispformula One-sided formula selecting the measurement-dispersion
 #'   structure: \code{~1} (default, pooled) requires \code{dispersion_ranef}
 #'   to be a fixed scalar, \code{NULL}, or a single (pooled) \code{dGamma()};
@@ -190,7 +210,11 @@
 #'   \code{family = gaussian()} (see \code{\link{lmerb}}), with additional
 #'   \code{family}, \code{glmer} (reference
 #'   \code{\link[lme4]{glmer}} fit, always the plain pooled-dispersion fit
-#'   regardless of \code{dispformula}), \code{dispformula} (as supplied),
+#'   regardless of \code{dispformula}), \code{glmmTMB} (for
+#'   \code{Gamma()}: the \code{\link[glmmTMB]{glmmTMB}} reference fit, used
+#'   as the reference by \code{print()}, \code{summary()} and
+#'   \code{fixef(type = "mer")}; \code{NULL} otherwise),
+#'   \code{dispformula} (as supplied),
 #'   \code{dispersion_fit} (\code{NULL} unless \code{dispformula} requests
 #'   per-group dispersion, in which case the diagnostic-only
 #'   \code{\link[glmmTMB]{glmmTMB}} fit), \code{fixef.init} (main-chain start from
@@ -427,6 +451,38 @@ glmerb <- function(
     for (msg in unique(conv_warnings)) warning(msg, call. = FALSE)
   }
 
+  ## Gamma: glmmTMB reference fit, as in glmbayesCore::Prior_Setup_GLMM().
+  ## glmer reports a moment-type Gamma dispersion that it does not use in its
+  ## own conditional modes; glmmTMB estimates it by maximum likelihood and
+  ## uses it consistently.  Stored as fit$glmmTMB, which print(), summary(),
+  ## fixef(type = "mer") and the comparison helpers use as the reference
+  ## when present (fit$glmer is kept as well).
+  glmmTMB_fit <- NULL
+  if (family$family %in% glmbayesCore:::.lmebayes_glmmtmb_reference_families()) {
+    tmb_args <- mer_optional_args[setdiff(names(mer_optional_args),
+                                          c("start", "subset"))]
+    glmmTMB_fit <- tryCatch(
+      do.call(
+        glmbayesCore:::.lmebayes_fit_glmmtmb_reference,
+        c(list(formula = formula, data = data, family = family,
+               dispformula = ~1, REML = FALSE), tmb_args)
+      ),
+      error = function(e) {
+        warning("glmmTMB reference fit failed (", conditionMessage(e),
+                "); the glmer fit is used as the reference.", call. = FALSE)
+        NULL
+      }
+    )
+    if (!is.null(glmmTMB_fit)) {
+      tmb_issues <- glmbayesCore:::.lmebayes_glmmtmb_convergence_issues(
+        glmmTMB_fit, "glmmTMB reference fit"
+      )
+      if (length(tmb_issues)) {
+        warning(paste(tmb_issues, collapse = "; "), call. = FALSE)
+      }
+    }
+  }
+
   sampler_args <- list(
     n              = n,
     design         = design,
@@ -458,6 +514,7 @@ glmerb <- function(
     formula        = formula,
     family         = family,
     glmer_fit      = glmer_fit,
+    glmmTMB_fit    = glmmTMB_fit,
     dispformula    = dispformula,
     dispersion_fit = dispersion_fit,
     design         = design,
@@ -477,7 +534,7 @@ glmerb <- function(
 #' @noRd
 .glmerb_build_fit <- function(cl, formula, family, glmer_fit, dispformula,
                               dispersion_fit, design, sampler, gap_tol,
-                              mode_gap_max, simulate) {
+                              mode_gap_max, simulate, glmmTMB_fit = NULL) {
   prior <- sampler$prior
   run_pilot <- !is.null(sampler$pilot$n) && sampler$pilot$n > 0L
 
@@ -486,6 +543,7 @@ glmerb <- function(
     formula               = formula,
     family                = family,
     glmer                 = glmer_fit,
+    glmmTMB               = glmmTMB_fit,
     dispformula           = dispformula,
     dispersion_fit        = dispersion_fit,
     prior                 = prior,
@@ -673,12 +731,13 @@ print_coef_means <- function(x, digits = 4L, ...) {
   }))
 
   # Reference MLE column: glmer for glmerb, lmer for lmerb.
-  mer_fit   <- if (is_fit) (if (is_lmerb) x$lmer else x$glmer) else NULL
+  ## Reference fit: glmmTMB for Gamma models (see glmerb()), else lmer/glmer.
+  mer_fit   <- if (is_fit) .lmerb_reference_fit(x) else NULL
   has_mer   <- !is.null(mer_fit)
-  mer_label <- if (is_lmerb) "lmer" else "glmer"
+  mer_label <- if (is_fit) .lmerb_reference_label(x) else "glmer"
 
   if (has_mer) {
-    mer_v <- lme4::fixef(mer_fit)
+    mer_v <- glmbayesCore:::.lmebayes_reference_fixef(mer_fit)
     # Map (component, parameter) -> fixef name using the same convention as
     # fe_name_for() in Prior_Setup_GLMM:
     #   (Intercept) component, col X  -> fixef["X"]
@@ -784,12 +843,16 @@ print.glmerb <- function(
   cat("Formula:", deparse1(x$formula), "\n\n")
 
   any_non_normal <- isTRUE(x$any_non_normal) || isTRUE(x$prior$any_non_normal)
+  ref_fit   <- .lmerb_reference_fit(x)
+  ref_label <- .lmerb_reference_label(x)
   if (any_non_normal) {
-    cat("Random effects (glmer reference; tau^2 sampled for non-dNormal components):\n")
+    cat(sprintf("Random effects (%s reference; tau^2 sampled for non-dNormal components):\n",
+                ref_label))
   } else {
-    cat("Random effects (variance components fixed at glmer estimates):\n")
+    cat(sprintf("Random effects (variance components fixed at %s estimates):\n",
+                ref_label))
   }
-  print(lme4::VarCorr(x$glmer), comp = "Std.Dev.", digits = digits)
+  print(VarCorr(ref_fit), comp = "Std.Dev.", digits = digits)
   cat(sprintf("Number of obs: %d,  groups: %s, %d\n\n", n_obs, grp, n_grp))
   disp_mean <- if (!is.null(x$popef.dispersion.mean)) {
     x$popef.dispersion.mean

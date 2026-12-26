@@ -24,6 +24,20 @@
 #' misreport per-group residual variance / fixed-effect SEs for those
 #' models. Falls back to \code{object$lmer}/\code{object$glmer} otherwise.
 #' @noRd
+## Label of the reference fit returned by .lmerb_reference_fit(): "glmmTMB"
+## (Gamma models, or per-group dispersion), otherwise "glmer" / "lmer".
+#' @noRd
+.lmerb_reference_label <- function(object) {
+  ref <- tryCatch(.lmerb_reference_fit(object), error = function(e) NULL)
+  if (inherits(ref, "glmmTMB")) {
+    "glmmTMB"
+  } else if (inherits(object, "glmerb")) {
+    "glmer"
+  } else {
+    "lmer"
+  }
+}
+
 .lmerb_reference_fit <- function(object) {
   if (!is.null(object$glmmTMB)) {
     return(object$glmmTMB)

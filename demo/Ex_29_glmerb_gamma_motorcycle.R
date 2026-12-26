@@ -15,11 +15,13 @@
 ## between zones; zones with few claims are shrunk toward the overall pattern
 ## (credibility).  Zone 7 (Gotland) has very few claims.
 ##
-## Dispersion: glmerb() needs the Gamma dispersion phi as a fixed value
-## (dispersion_ranef).  The demo uses glmmTMB's maximum-likelihood estimate.
-## lme4's glmer() reports a different, moment-type phi for Gamma models and
-## leaves phi out of its own conditional modes, so its random effects are
-## those of phi = 1; glmmTMB is the better reference for Gamma models.
+## Dispersion and reference fit: glmerb() needs the Gamma dispersion phi as
+## a fixed value (dispersion_ranef).  For Gamma models Prior_Setup_GLMM()
+## calibrates from a glmmTMB reference fit and returns its maximum-likelihood
+## phi as ps$group.dispersion; glmerb() keeps that reference as fit$glmmTMB.
+## (lme4's glmer() reports a moment-type phi for Gamma models and leaves phi
+## out of its own conditional modes, so its random effects are those of
+## phi = 1.)
 ##
 ## Weights: a policy with several claims has its average cost per claim as
 ## the response; the usual analysis would weight it by the number of claims.
@@ -28,7 +30,7 @@
 ##
 ##   demo("Ex_29_glmerb_gamma_motorcycle", package = "lmebayes")
 
-for (pkg in c("insuranceData", "glmmTMB")) {
+for (pkg in c("insuranceData", "glmmTMB")) {  # glmmTMB: for coef() on fit$glmmTMB
   if (!requireNamespace(pkg, quietly = TRUE)) {
     stop("This demo requires the '", pkg, "' package.", call. = FALSE)
   }
@@ -57,23 +59,19 @@ print(data.frame(
 fam  <- Gamma(link = "log")
 form <- sev ~ age10 + (1 + age10 || zon)
 
-## --- glmmTMB reference fit and the dispersion phi ---------------------------
-fit_tmb <- glmmTMB::glmmTMB(sev ~ age10 + diag(1 + age10 | zon),
-                            data = dat, family = fam)
-phi <- stats::sigma(fit_tmb)^2
-cat(sprintf("\nglmmTMB: phi = %.3f (Gamma shape %.3f)\n", phi, 1 / phi))
-print(glmmTMB::fixef(fit_tmb)$cond)
-
-## --- Prior at package defaults, then the sampler -----------------------------
+## --- Prior at package defaults (glmmTMB reference), then the sampler -------
 ps <- Prior_Setup_GLMM(form, data = dat, family = fam)
 print(ps)
+cat(sprintf("\nDispersion phi = %.3f (Gamma shape %.3f), from %s\n",
+            ps$group.dispersion, 1 / ps$group.dispersion,
+            attr(ps$group.dispersion, "source")))
 
 fit <- glmerb(
   form,
   data             = dat,
   family           = fam,
   pfamily_list     = pfamily_list(ps),
-  dispersion_ranef = phi,
+  dispersion_ranef = ps$group.dispersion,
   n                = 1000L,
   ## rwt = 0.5 as in the book_banning demos: the zone effects are strongly
   ## shrunk, which makes the two Gibbs blocks dependent and the default
@@ -92,6 +90,8 @@ if (!is.null(rw)) {
 
 print(fit)
 summary(fit)
+
+fit_tmb <- fit$glmmTMB   # glmerb's glmmTMB reference fit (Gamma models)
 
 ## --- Population effects: posterior means vs glmmTMB ---------------------------
 ## fixef() is an lme4 generic (lmebayes registers the method), so call it as
