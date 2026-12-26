@@ -249,10 +249,11 @@ Object of class \code{"glmerb"}: same \code{fixef.*} structure as
 \code{family = gaussian()} (see \code{\link{lmerb}}), with additional
 \code{family}, \code{glmer} (reference
 \code{\link[lme4]{glmer}} fit, always the plain pooled-dispersion fit
-regardless of \code{dispformula}), \code{glmmTMB} (for
-\code{Gamma()}: the \code{\link[glmmTMB]{glmmTMB}} reference fit, used
-as the reference by \code{print()}, \code{summary()} and
-\code{fixef(type = "mer")}; \code{NULL} otherwise),
+regardless of \code{dispformula}), \code{glmmTMB} (the
+\code{\link[glmmTMB]{glmmTMB}} reference fit, used as the reference by
+\code{print()}, \code{summary()} and \code{fixef(type = "mer")};
+\code{NULL} only if that fit failed, in which case \code{glmer} is the
+reference),
 \code{dispformula} (as supplied),
 \code{dispersion_fit} (\code{NULL} unless \code{dispformula} requests
 per-group dispersion, in which case the diagnostic-only
@@ -347,17 +348,23 @@ parameter.  Both are normally built from one
 \code{\link{Prior_Setup_GLMM}} object, as \code{pfamily_list(ps)} and
 \code{ps$group.dispersion}.
 
-\strong{Gamma models and glmmTMB.}
-For \code{Gamma()} the reference fit is \pkg{glmmTMB}, not \pkg{lme4}:
-\code{glmer()} reports a moment-type dispersion for Gamma models that it
+\strong{The glmmTMB reference fit.}
+For every family here (binomial with any link, Poisson, Gamma) the
+classical reference fit is \pkg{glmmTMB}, not \pkg{lme4}.
+\code{\link{Prior_Setup_GLMM}} calibrates the priors from it, and
+\code{glmerb()} stores the same reference as \code{fit$glmmTMB}
+(alongside \code{fit$glmer}, kept for comparison); \code{print()},
+\code{summary()}, \code{fixef(type = "mer")} and the comparison helpers
+report against it.  For canonical links (logit, Poisson log) the two
+packages give the same fit.  For probit and cloglog \code{glmmTMB}
+reaches a higher Laplace log-likelihood and converges more reliably, where
+\code{glmer()}'s default optimizer can stop short; a \code{glmer()}
+convergence problem is then reported as a message, not a warning.  For
+\code{Gamma()}, \code{glmer()} reports a moment-type dispersion that it
 does not use in its own conditional modes (they are those of
 \eqn{\phi = 1}), while \code{glmmTMB} estimates \eqn{\phi} by maximum
-likelihood and uses it consistently.  \code{\link{Prior_Setup_GLMM}}
-calibrates the priors from the \code{glmmTMB} fit and returns its
-\eqn{\phi} as \code{group.dispersion}; \code{glmerb()} stores the same
-reference as \code{fit$glmmTMB} (alongside \code{fit$glmer}), and
-\code{print()}, \code{summary()}, \code{fixef(type = "mer")} and the
-comparison helpers report against it.  See
+likelihood and uses it consistently; \code{\link{Prior_Setup_GLMM}}
+returns that \eqn{\phi} as \code{group.dispersion}.  See
 \code{demo("Ex_29_glmerb_gamma_motorcycle", package = "lmebayes")}.
 
 \strong{What the returned draws are.}

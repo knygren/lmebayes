@@ -9,7 +9,7 @@
 ##
 ## The demo checks that the binomial cloglog path runs end to end
 ## (Prior_Setup_GLMM -> glmerb -> summary) and compares the Bayesian fit with
-## glmer on the same link.  The cloglog link is asymmetric, so
+## its classical reference fit (glmmTMB) on the same link.  The cloglog link is asymmetric, so
 ## its coefficients are not a rescaling of the logit ones.  The convergence
 ## bound for cloglog uses more conservative constants than for logit and
 ## probit, so m_convergence may be larger here.
@@ -73,9 +73,9 @@ if (!is.null(fit$ridge_weights)) {
               rw$ess, rw$n, rw$k_hat))
 }
 
-cat("\n--- glmer reference on the same cloglog link ---\n")
-fit_mer <- lme4::glmer(form_glmerb, data = dat, family = fam)
-print(lme4::fixef(fit_mer))
+cat("\n--- glmmTMB reference on the same cloglog link ---\n")
+fit_ref <- fit$glmmTMB  # glmerb's reference fit (fit$glmer is kept for comparison)
+print(glmbayesCore:::.lmebayes_reference_fixef(fit_ref))
 
 lmebayes:::print_coef_means(fit)
 print(fit)
@@ -88,5 +88,5 @@ coef_focus <- list(
 plot_mean_convergence(fit$sweep_history$main, coef_focus = coef_focus)
 plot_var_convergence(fit$sweep_history$main, coef_focus = coef_focus)
 
-cat("\n=== Random effects: glmer reference vs glmerb chain mean ===\n\n")
+cat("\n=== Random effects: glmmTMB reference vs glmerb chain mean ===\n\n")
 lmebayes:::print_mer_bayes_re_compare(fit)

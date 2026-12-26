@@ -142,7 +142,7 @@ print_mer_bayes_re_compare <- function(
   }
 
   is_lmerb   <- inherits(fit, "lmerb")
-  mer_label  <- if (is_lmerb) "lmer" else "glmer"
+  mer_label  <- .lmerb_reference_label(fit)
   bayes_label <- if (is_lmerb) "lmerb" else "glmerb"
   re_names   <- fit$model_setup$groupef.names
   grp_col    <- fit$model_setup$group_name
@@ -474,7 +474,7 @@ print_mer_bayes_re_compare <- function(
   }
 
   is_lmerb   <- inherits(fit, "lmerb")
-  mer_label  <- if (is_lmerb) "lmer" else "glmer"
+  mer_label  <- .lmerb_reference_label(fit)
   mode_label <- if (is_lmerb) "ICM mean" else "post.mode"
   re_names    <- fit$model_setup$groupef.names
   popef_draws <- .lmerb_popef_draws(fit)

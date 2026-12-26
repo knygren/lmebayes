@@ -1,4 +1,9 @@
-test_that("Prior_Setup_GLMM stops when glmer checkConv fails (Ex_18)", {
+## Binomial models calibrate from a glmmTMB reference fit; a glmer
+## convergence problem alone is only a warning.  On this model (all six
+## reasons, Ex_18) glmer does not converge, while glmmTMB converges to a
+## singular fit (zero variance for lgbtq_i), so Prior_Setup_GLMM() stops at
+## its zero-variance check.
+test_that("Prior_Setup_GLMM stops on the singular Ex_18 reference fit", {
   skip_on_cran()
   skip_if_not_installed("bayesrules")
 
@@ -24,12 +29,12 @@ test_that("Prior_Setup_GLMM stops when glmer checkConv fails (Ex_18)", {
     suppressWarnings(
       Prior_Setup_GLMM(form, dat, family = binomial(), pop.pwt = 0.01)
     ),
-    "requires converged glmer reference fits",
+    "random-effect variance is zero or on the boundary",
     fixed = FALSE
   )
 })
 
-test_that("Prior_Setup_GLMM accepts converged glmer (violent only, Ex_16)", {
+test_that("Prior_Setup_GLMM accepts a converged reference fit (violent only, Ex_16)", {
   skip_on_cran()
   skip_if_not_installed("bayesrules")
 
@@ -43,5 +48,7 @@ test_that("Prior_Setup_GLMM accepts converged glmer (violent only, Ex_16)", {
   ps <- Prior_Setup_GLMM(form, dat, family = binomial(), pop.pwt = 0.01)
 
   expect_s3_class(ps, "Prior_Setup_GLMM")
-  expect_true(inherits(ps$fit_ref, "glmerMod"))
+  expect_s3_class(ps$fit_ref, "glmmTMB")
+  expect_identical(ps$calibration_source, "glmmTMB")
+  expect_true(inherits(ps$mer_fit, "glmerMod"))
 })

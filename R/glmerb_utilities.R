@@ -17,15 +17,17 @@
 #' Reference fit backing calibration/summary tables for an \code{lmerb}/
 #' \code{glmerb} object.
 #'
-#' Prefers \code{object$glmmTMB} (the per-group-dispersion \code{glmmTMB}
-#' reference; only non-\code{NULL} when \code{dispformula} requested
-#' per-group dispersion) when present, since \code{object$lmer}/
-#' \code{object$glmer} is always the plain pooled-dispersion fit and would
-#' misreport per-group residual variance / fixed-effect SEs for those
-#' models. Falls back to \code{object$lmer}/\code{object$glmer} otherwise.
+#' Prefers \code{object$glmmTMB} when present: the reference for every
+#' non-Gaussian \code{glmerb} fit (binomial, Poisson, Gamma), and for
+#' Gaussian fits whose \code{dispformula} requested per-group dispersion
+#' (where \code{object$lmer}/\code{object$glmer}, the plain
+#' pooled-dispersion fit, would misreport per-group residual variance and
+#' fixed-effect SEs). Falls back to \code{object$lmer}/\code{object$glmer}
+#' otherwise (Gaussian with \code{dispformula = ~1}, or a failed glmmTMB
+#' fit).
 #' @noRd
 ## Label of the reference fit returned by .lmerb_reference_fit(): "glmmTMB"
-## (Gamma models, or per-group dispersion), otherwise "glmer" / "lmer".
+## (non-Gaussian models, or per-group dispersion), otherwise "glmer" / "lmer".
 #' @noRd
 .lmerb_reference_label <- function(object) {
   ref <- tryCatch(.lmerb_reference_fit(object), error = function(e) NULL)

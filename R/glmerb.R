@@ -47,17 +47,23 @@
 #' \code{\link{Prior_Setup_GLMM}} object, as \code{pfamily_list(ps)} and
 #' \code{ps$group.dispersion}.
 #'
-#' \strong{Gamma models and glmmTMB.}
-#' For \code{Gamma()} the reference fit is \pkg{glmmTMB}, not \pkg{lme4}:
-#' \code{glmer()} reports a moment-type dispersion for Gamma models that it
+#' \strong{The glmmTMB reference fit.}
+#' For every family here (binomial with any link, Poisson, Gamma) the
+#' classical reference fit is \pkg{glmmTMB}, not \pkg{lme4}.
+#' \code{\link{Prior_Setup_GLMM}} calibrates the priors from it, and
+#' \code{glmerb()} stores the same reference as \code{fit$glmmTMB}
+#' (alongside \code{fit$glmer}, kept for comparison); \code{print()},
+#' \code{summary()}, \code{fixef(type = "mer")} and the comparison helpers
+#' report against it.  For canonical links (logit, Poisson log) the two
+#' packages give the same fit.  For probit and cloglog \code{glmmTMB}
+#' reaches a higher Laplace log-likelihood and converges more reliably, where
+#' \code{glmer()}'s default optimizer can stop short; a \code{glmer()}
+#' convergence problem is then reported as a message, not a warning.  For
+#' \code{Gamma()}, \code{glmer()} reports a moment-type dispersion that it
 #' does not use in its own conditional modes (they are those of
 #' \eqn{\phi = 1}), while \code{glmmTMB} estimates \eqn{\phi} by maximum
-#' likelihood and uses it consistently.  \code{\link{Prior_Setup_GLMM}}
-#' calibrates the priors from the \code{glmmTMB} fit and returns its
-#' \eqn{\phi} as \code{group.dispersion}; \code{glmerb()} stores the same
-#' reference as \code{fit$glmmTMB} (alongside \code{fit$glmer}), and
-#' \code{print()}, \code{summary()}, \code{fixef(type = "mer")} and the
-#' comparison helpers report against it.  See
+#' likelihood and uses it consistently; \code{\link{Prior_Setup_GLMM}}
+#' returns that \eqn{\phi} as \code{group.dispersion}.  See
 #' \code{demo("Ex_29_glmerb_gamma_motorcycle", package = "lmebayes")}.
 #'
 #' \strong{What the returned draws are.}
@@ -210,10 +216,11 @@
 #'   \code{family = gaussian()} (see \code{\link{lmerb}}), with additional
 #'   \code{family}, \code{glmer} (reference
 #'   \code{\link[lme4]{glmer}} fit, always the plain pooled-dispersion fit
-#'   regardless of \code{dispformula}), \code{glmmTMB} (for
-#'   \code{Gamma()}: the \code{\link[glmmTMB]{glmmTMB}} reference fit, used
-#'   as the reference by \code{print()}, \code{summary()} and
-#'   \code{fixef(type = "mer")}; \code{NULL} otherwise),
+#'   regardless of \code{dispformula}), \code{glmmTMB} (the
+#'   \code{\link[glmmTMB]{glmmTMB}} reference fit, used as the reference by
+#'   \code{print()}, \code{summary()} and \code{fixef(type = "mer")};
+#'   \code{NULL} only if that fit failed, in which case \code{glmer} is the
+#'   reference),
 #'   \code{dispformula} (as supplied),
 #'   \code{dispersion_fit} (\code{NULL} unless \code{dispformula} requests
 #'   per-group dispersion, in which case the diagnostic-only
@@ -431,7 +438,14 @@ glmerb <- function(
   ## estimates, and lme4's warning is shown only if the restart fails too.
   glmer_once <- function(start_override = NULL) {
     a <- glmer_args
-    if (!is.null(start_override)) a$start <- start_override
+    if (!is.null(start_override)) {
+      a$start <- start_override
+      ## glmer's default optimizer ends with Nelder-Mead, which tends to stop
+      ## short again; restart with bobyqa unless the user chose the control.
+      if (is.null(control) && !identical(family$family, "gaussian")) {
+        a$control <- lme4::glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 2e5))
+      }
+    }
     do.call(lme4::glmer, a)
   }
   conv_warnings <- character()
@@ -447,17 +461,19 @@ glmerb <- function(
   glmer_fit <- glmbayesCore:::.lmebayes_mer_restart_if_unconverged(
     glmer_fit, glmer_once, label = "glmer reference fit"
   )
-  if (is.null(attr(glmer_fit, "lmebayes_restart"))) {
-    for (msg in unique(conv_warnings)) warning(msg, call. = FALSE)
-  }
+  glmer_unconverged <- length(conv_warnings) > 0L &&
+    is.null(attr(glmer_fit, "lmebayes_restart"))
 
-  ## Gamma: glmmTMB reference fit, as in glmbayesCore::Prior_Setup_GLMM().
-  ## glmer reports a moment-type Gamma dispersion that it does not use in its
-  ## own conditional modes; glmmTMB estimates it by maximum likelihood and
-  ## uses it consistently.  Stored as fit$glmmTMB, which print(), summary(),
-  ## fixef(type = "mer") and the comparison helpers use as the reference
-  ## when present (fit$glmer is kept as well).
+  ## glmmTMB reference fit (binomial, poisson, Gamma), as in
+  ## glmbayesCore::Prior_Setup_GLMM(): the same fit as glmer for canonical
+  ## links, a better-converged one for probit/cloglog, and for Gamma a
+  ## maximum-likelihood dispersion used consistently (glmer's moment-type
+  ## value is not used in its own conditional modes).  Stored as
+  ## fit$glmmTMB, which print(), summary(), fixef(type = "mer") and the
+  ## comparison helpers use as the reference when present (fit$glmer is kept
+  ## for comparison).
   glmmTMB_fit <- NULL
+  tmb_clean   <- FALSE
   if (family$family %in% glmbayesCore:::.lmebayes_glmmtmb_reference_families()) {
     tmb_args <- mer_optional_args[setdiff(names(mer_optional_args),
                                           c("start", "subset"))]
@@ -479,7 +495,24 @@ glmerb <- function(
       )
       if (length(tmb_issues)) {
         warning(paste(tmb_issues, collapse = "; "), call. = FALSE)
+      } else {
+        tmb_clean <- TRUE
       }
+    }
+  }
+
+  ## glmer's own convergence warnings (after the restart): only a message
+  ## when a clean glmmTMB fit is the reference, a warning otherwise.
+  if (glmer_unconverged) {
+    if (tmb_clean) {
+      message(
+        "The glmer comparison fit (fit$glmer) did not converge cleanly (",
+        paste(unique(conv_warnings), collapse = "; "),
+        "); the glmmTMB reference fit (fit$glmmTMB) is used.",
+        appendLF = TRUE
+      )
+    } else {
+      for (msg in unique(conv_warnings)) warning(msg, call. = FALSE)
     }
   }
 

@@ -18,20 +18,24 @@ test_that("Prior_Setup_GLMM: null intercept only; other hyperprior means are 0",
 
   ps <- Prior_Setup_GLMM(form, dat, family = binomial(), pop.pwt = 0.01)
 
+  ## Binomial models calibrate from glmmTMB, including the null model.
+  expect_identical(ps$calibration_source, "glmmTMB")
+  null_tmb <- glmmTMB::glmmTMB(
+    removed_i ~ 1 + (1 | state),
+    data = dat,
+    family = binomial()
+  )
   expect_equal(
     unname(ps$pop.prior_list[["(Intercept)"]]$mu["(Intercept)"]),
-    unname(lme4::fixef(lme4::glmer(
-      removed_i ~ 1 + (1 | state),
-      data = dat,
-      family = binomial()
-    ))["(Intercept)"])
+    unname(glmmTMB::fixef(null_tmb)$cond["(Intercept)"]),
+    tolerance = 1e-6
   )
   expect_equal(unname(ps$pop.prior_list[["explicit_i"]]$mu["(Intercept)"]), 0)
   expect_equal(unname(ps$pop.prior_list[["language_i"]]$mu["(Intercept)"]), 0)
   expect_equal(unname(ps$pop.prior_list[["violent_i"]]$mu["(Intercept)"]), 0)
 })
 
-test_that("Prior_Setup_GLMM: pop.effects_source = full_model uses glmer slopes", {
+test_that("Prior_Setup_GLMM: pop.effects_source = full_model uses the reference-fit slopes", {
   skip_on_cran()
   skip_if_not_installed("bayesrules")
 
@@ -47,7 +51,7 @@ test_that("Prior_Setup_GLMM: pop.effects_source = full_model uses glmer slopes",
     pop.effects_source = "full_model"
   )
 
-  fe <- lme4::fixef(ps$fit_ref)
+  fe <- glmbayesCore:::.lmebayes_reference_fixef(ps$fit_ref)  # glmmTMB or merMod
   expect_equal(
     unname(ps$pop.prior_list[["violent_i"]]$mu["(Intercept)"]),
     unname(fe["violent_i"])

@@ -1,0 +1,109 @@
+lme4 2.0.1 | glmmTMB 1.1.14 | R version 4.6.0 RC (2026-04-22 r89945 ucrt) 
+
+==============================================================================
+book_banning probit   [binomial, probit link; 931 obs]
+==============================================================================
+             fit    ok max_grad pd_hess    logLik secs
+    lme4 default FALSE 0.034500    TRUE -455.8972 0.51
+     lme4 bobyqa FALSE 0.033300    TRUE -455.8973 0.28
+    lme4 restart FALSE 0.034400    TRUE -455.8972 0.28
+ lme4 restart+bq  TRUE       NA    TRUE -455.8990 0.16
+         glmmTMB  TRUE 0.000064    TRUE -455.4154 0.13
+    glmmTMB BFGS  TRUE 0.001890    TRUE -455.4154 0.08
+
+Messages:
+  lme4 default: Model failed to converge with max|grad| = 0.0345396 (tol = 0.002, component 1)
+  See ?lme4::convergence and ?lme4::troubleshooting.
+  lme4 bobyqa: Model failed to converge with max|grad| = 0.0332736 (tol = 0.002, component 1)
+  See ?lme4::convergence and ?lme4::troubleshooting.
+  lme4 restart: Model failed to converge with max|grad| = 0.0343918 (tol = 0.002, component 1)
+  See ?lme4::convergence and ?lme4::troubleshooting.
+
+Estimates (b: fixed effect, se: its standard error, sd: random-effect SD, phi: Gamma dispersion):
+                b:(Intercept) b:violent_i se:(Intercept) se:violent_i    sd:1    sd:2 phi
+lme4 default         -0.67408     0.24023        0.00205      0.00205 0.52086 0.49576  NA
+lme4 bobyqa          -0.67384     0.24000        0.00214      0.00214 0.52128 0.49305  NA
+lme4 restart         -0.67405     0.24009        0.00206      0.00206 0.52085 0.49549  NA
+lme4 restart+bq      -0.67289     0.24234        0.10384      0.17280 0.51909 0.49111  NA
+glmmTMB              -0.66721     0.23996        0.10408      0.17505 0.52349 0.52766  NA
+glmmTMB BFGS         -0.66719     0.23994        0.10408      0.17506 0.52348 0.52775  NA
+
+==============================================================================
+book_banning logit   [binomial, logit link; 931 obs]
+==============================================================================
+             fit   ok max_grad pd_hess    logLik secs
+    lme4 default TRUE       NA    TRUE -456.2855 0.20
+     lme4 bobyqa TRUE       NA    TRUE -456.2855 0.11
+    lme4 restart TRUE       NA    TRUE -456.2855 0.15
+ lme4 restart+bq TRUE       NA    TRUE -456.2855 0.11
+         glmmTMB TRUE 2.91e-08    TRUE -456.2847 0.06
+    glmmTMB BFGS TRUE 1.30e-04    TRUE -456.2847 0.07
+
+Estimates (b: fixed effect, se: its standard error, sd: random-effect SD, phi: Gamma dispersion):
+                b:(Intercept) b:violent_i se:(Intercept) se:violent_i    sd:1    sd:2 phi
+lme4 default         -1.12297     0.39570        0.17800      0.29410 0.89328 0.85205  NA
+lme4 bobyqa          -1.12297     0.39571        0.17800      0.29409 0.89328 0.85205  NA
+lme4 restart         -1.12297     0.39570        0.17800      0.29409 0.89327 0.85206  NA
+lme4 restart+bq      -1.12297     0.39571        0.17800      0.29409 0.89328 0.85205  NA
+glmmTMB              -1.12353     0.39476        0.17907      0.29812 0.89376 0.85310  NA
+glmmTMB BFGS         -1.12352     0.39476        0.17907      0.29812 0.89376 0.85311  NA
+
+==============================================================================
+book_banning cloglog   [binomial, cloglog link; 931 obs]
+==============================================================================
+             fit   ok max_grad pd_hess    logLik secs
+    lme4 default TRUE       NA    TRUE -456.7012 0.31
+     lme4 bobyqa TRUE       NA    TRUE -456.7012 0.20
+    lme4 restart TRUE       NA    TRUE -456.7012 0.27
+ lme4 restart+bq TRUE       NA    TRUE -456.7012 0.20
+         glmmTMB TRUE 3.58e-05    TRUE -456.0982 0.07
+    glmmTMB BFGS TRUE 1.21e-05    TRUE -456.0982 0.13
+
+Estimates (b: fixed effect, se: its standard error, sd: random-effect SD, phi: Gamma dispersion):
+                b:(Intercept) b:violent_i se:(Intercept) se:violent_i    sd:1    sd:2 phi
+lme4 default         -1.28871     0.29293        0.15088      0.23873 0.74653 0.67187  NA
+lme4 bobyqa          -1.28871     0.29293        0.15087      0.23872 0.74654 0.67186  NA
+lme4 restart         -1.28871     0.29293        0.15088      0.23873 0.74654 0.67185  NA
+lme4 restart+bq      -1.28871     0.29293        0.15087      0.23872 0.74654 0.67186  NA
+glmmTMB              -1.30253     0.25346        0.15070      0.24616 0.74561 0.72691  NA
+glmmTMB BFGS         -1.30253     0.25345        0.15070      0.24616 0.74561 0.72690  NA
+
+==============================================================================
+airbnb_small Poisson   [poisson, log link; 869 obs]
+==============================================================================
+             fit   ok max_grad pd_hess    logLik secs
+    lme4 default TRUE       NA    TRUE -14234.68 0.19
+     lme4 bobyqa TRUE       NA    TRUE -14234.68 0.50
+    lme4 restart TRUE       NA    TRUE -14234.68 0.19
+ lme4 restart+bq TRUE       NA    TRUE -14234.68 0.42
+         glmmTMB TRUE  0.00124    TRUE -14234.68 0.08
+    glmmTMB BFGS TRUE  0.00460    TRUE -14234.68 0.16
+
+Estimates (b: fixed effect, se: its standard error, sd: random-effect SD, phi: Gamma dispersion):
+                b:(Intercept) b:walk_c b:rating_c se:(Intercept) se:walk_c se:rating_c    sd:1    sd:2 phi
+lme4 default          3.12495    0.005    0.08765        0.09881   0.01049     0.33151 0.33650 1.29160  NA
+lme4 bobyqa           3.12495    0.005    0.08766        0.09881   0.01049     0.33148 0.33650 1.29159  NA
+lme4 restart          3.12495    0.005    0.08767        0.09881   0.01049     0.33149 0.33650 1.29159  NA
+lme4 restart+bq       3.12495    0.005    0.08764        0.09881   0.01050     0.33158 0.33650 1.29162  NA
+glmmTMB               3.12495    0.005    0.08766        0.09882   0.01050     0.33164 0.33650 1.29160  NA
+glmmTMB BFGS          3.12494    0.005    0.08773        0.09883   0.01050     0.33165 0.33652 1.29167  NA
+
+==============================================================================
+dataOhlsson Gamma   [Gamma, log link; 670 obs]
+==============================================================================
+             fit   ok max_grad pd_hess    logLik secs
+    lme4 default TRUE       NA    TRUE -7327.294 0.17
+     lme4 bobyqa TRUE       NA    TRUE -7327.294 0.15
+    lme4 restart TRUE       NA    TRUE -7327.294 0.17
+ lme4 restart+bq TRUE       NA    TRUE -7327.294 0.11
+         glmmTMB TRUE 4.35e-05    TRUE -7317.520 0.07
+    glmmTMB BFGS TRUE 2.64e-03    TRUE -7317.520 0.17
+
+Estimates (b: fixed effect, se: its standard error, sd: random-effect SD, phi: Gamma dispersion):
+                b:(Intercept)  b:age10 se:(Intercept) se:age10    sd:1    sd:2     phi
+lme4 default          9.91800 -0.56233        0.08585  0.11408 0.14558 0.21605 1.63865
+lme4 bobyqa           9.91800 -0.56234        0.08584  0.11408 0.14557 0.21605 1.63865
+lme4 restart          9.91800 -0.56234        0.08584  0.11408 0.14557 0.21606 1.63865
+lme4 restart+bq       9.91800 -0.56234        0.08584  0.11408 0.14557 0.21605 1.63865
+glmmTMB               9.92435 -0.55234        0.09038  0.11665 0.15531 0.20948 1.47250
+glmmTMB BFGS          9.92433 -0.55233        0.09042  0.11665 0.15541 0.20948 1.47249

@@ -35,6 +35,7 @@ Imports:
     glmbayes (>= 0.9.76),
     stats,
     lme4,
+    glmmTMB,
     Rdpack (>= 0.11-0),
     opencltools (>= 0.8.0)
 RdMacros: Rdpack
@@ -42,7 +43,6 @@ Depends: MASS, R (>= 3.5.0)
 Suggests:
     coda,
     bayesrules,
-    glmmTMB,
     insuranceData,
     testthat (>= 3.0.0),
     spelling,

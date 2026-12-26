@@ -1,5 +1,16 @@
 # lmebayes (development version)
 
+* **glmmTMB reference fit for all non-Gaussian models.** `glmerb()` with
+  binomial (any link), Poisson or Gamma families now keeps a `glmmTMB`
+  reference fit as `fit$glmmTMB`, the same reference that
+  `Prior_Setup_GLMM()` calibrates the priors from. `print()`, `summary()`,
+  `fixef(type = "mer")` and the comparison helpers report against it, and
+  label it "glmmTMB". `fit$glmer` is kept for comparison; if it does not
+  converge cleanly while the `glmmTMB` fit does, that is reported as a
+  message rather than a warning. glmmTMB moved from Suggests to Imports.
+  The probit and cloglog demos (Ex_27, Ex_28) now compare with the
+  `glmmTMB` reference.
+
 * **No compiled code.** lmebayes is now a pure R package: all compiled code,
   including the OpenCL paths, lives in glmbayesCore. `has_opencl()` now
   reports whether the installed glmbayesCore was built with OpenCL. Rcpp and

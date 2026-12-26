@@ -9,7 +9,7 @@
 ##
 ## The demo checks that the binomial probit path runs end to end
 ## (Prior_Setup_GLMM -> glmerb -> summary) and compares the Bayesian fit with
-## glmer on the same link.  Probit coefficients are on the
+## its classical reference fit (glmmTMB) on the same link.  Probit coefficients are on the
 ## standard-normal scale, roughly the logit coefficients of Ex_16 divided by
 ## 1.6-1.8.
 ##
@@ -31,13 +31,12 @@ dat$violent_i <- as.integer(
 )
 
 fam <- binomial(link = "probit")
-## With lme4's default optimizer the probit glmer reference fit stops just
-## short of lme4's gradient tolerance (max|grad| about 0.035 against 0.002),
-## although lme4::allFit() shows the estimates are right.  Prior_Setup_GLMM()
-## and glmerb() then refit once from the reported estimates, which converges
-## cleanly; a message says so.  Before that restart was added, the default
-## Hessian-based standard errors of the unconverged fit were far too small and
-## gave a far too strong prior.
+## The priors are calibrated from a glmmTMB reference fit, which converges
+## cleanly for this probit model.  With lme4's default optimizer the probit
+## glmer fit stops just short of lme4's gradient tolerance (max|grad| about
+## 0.035 against 0.002), and its Hessian-based standard errors are then far
+## too small; glmer is kept only for comparison (fit$glmer), and any glmer
+## convergence problem is reported as a message.
 form_glmerb <- removed_i ~ violent_i + (1 + violent_i || state)
 
 ps <- Prior_Setup_GLMM(form_glmerb, data = dat, family = fam, pop.pwt = 0.01)
@@ -79,9 +78,9 @@ if (!is.null(fit$ridge_weights)) {
               rw$ess, rw$n, rw$k_hat))
 }
 
-cat("\n--- glmer reference on the same probit link ---\n")
-fit_mer <- fit$glmer  # glmerb's reference fit (restarted if needed)
-print(lme4::fixef(fit_mer))
+cat("\n--- glmmTMB reference on the same probit link ---\n")
+fit_ref <- fit$glmmTMB  # glmerb's reference fit (fit$glmer is kept for comparison)
+print(glmbayesCore:::.lmebayes_reference_fixef(fit_ref))
 
 lmebayes:::print_coef_means(fit)
 print(fit)
@@ -94,5 +93,5 @@ coef_focus <- list(
 plot_mean_convergence(fit$sweep_history$main, coef_focus = coef_focus)
 plot_var_convergence(fit$sweep_history$main, coef_focus = coef_focus)
 
-cat("\n=== Random effects: glmer reference vs glmerb chain mean ===\n\n")
+cat("\n=== Random effects: glmmTMB reference vs glmerb chain mean ===\n\n")
 lmebayes:::print_mer_bayes_re_compare(fit)
