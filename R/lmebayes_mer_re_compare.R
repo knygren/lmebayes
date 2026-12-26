@@ -904,11 +904,12 @@ BLOCK2_FIXEF_SE_ING <- list(
   }
 
   mer_full <- .mer_re_reference_full(fit)
-  cat(sprintf("[%s] cor(MCMC mean vs ICM / glmer_full):\n", label))
+  ref_full <- paste0(.lmerb_reference_label(fit), "_full")
+  cat(sprintf("[%s] cor(MCMC mean vs ICM / %s):\n", label, ref_full))
   for (k in re_names) {
     c_icm  <- cor(mcmc_mat[, k], icm_mat[, k])
     c_full <- cor(mcmc_mat[, k], mer_full[, k])
-    cat(sprintf("  %-14s  vs ICM: %6.3f   vs glmer_full: %6.3f\n", k, c_icm, c_full))
+    cat(sprintf("  %-14s  vs ICM: %6.3f   vs %s: %6.3f\n", k, c_icm, ref_full, c_full))
   }
 
   cat(sprintf("\n=== Random effects table (%s) ===\n\n", label))

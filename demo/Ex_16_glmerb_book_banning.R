@@ -8,8 +8,10 @@
 ## lmebayes requires climber-/challenge-level predictors to appear as population
 ## mean slopes with matching random effects (see demo/Ex_13_glmerb_Airbnb.R).
 ## This demo fits a minimal binomial glmerb model with violent coded as 0/1
-## (violent_i) and a random slope on violent_i, and compares the classical
-## glmer fit for the Ch. 18 random-intercept formula.
+## (violent_i) and a random slope on violent_i.  The priors are calibrated
+## from a glmmTMB reference fit of the same model (fit$glmmTMB), which the
+## comparison tables use; the classical glmer fit of the book's Ch. 18
+## random-intercept formula (a different model) is printed for reference.
 ##
 ## After fitting:
 ##   print(fit, sweep_history = TRUE, max_sweeps = 5)
@@ -66,7 +68,7 @@ if (is.null(fit$pilot_chisq)) {
   ))
 }
 
-cat("\n--- Ch. 18 reference glmer (random intercept; all three reasons) ---\n")
+cat("\n--- Bayes Rules! Ch. 18 model, classical glmer (random intercept; all three reasons) ---\n")
 fit_book <- lme4::glmer(form_book, data = dat, family = binomial())
 print(lme4::fixef(fit_book))
 
@@ -565,5 +567,5 @@ if (!is.null(fit$sweep_history$main) && !is.null(fit$popef)) {
   }
 }
 
-cat("\n=== Random effects: glmer reference vs glmerb chain mean ===\n\n")
+cat("\n=== Random effects: glmmTMB reference vs glmerb chain mean ===\n\n")
 lmebayes:::print_mer_bayes_re_compare(fit)
