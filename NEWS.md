@@ -1,9 +1,11 @@
 # lmebayes (development version)
 
-* `lmerb()` and `glmerb()` now stop, straight after building the design,
-  when given non-unit prior `weights` or a non-zero `offset`. The samplers do
-  not use them yet, so before this they were silently ignored in sampling
-  while the reference fits and `Prior_Setup_GLMM()` used them.
+* Prior `weights` and an `offset`: `lmerb()` now uses them with a fixed
+  dispersion on the exact route (`sim_method = "DEFAULT"`, or
+  `simulate = FALSE`), with lme4's convention. Other `lmerb()` routes and
+  `glmerb()` stop when they are present, straight after building the design.
+  Before this release they were silently ignored in sampling, while the
+  reference fits and `Prior_Setup_GLMM()` used them.
 
 * `glmerb()` now passes `subset`, `weights`, `na.action`, `offset` and
   `contrasts` to `model_setup()`, as `lmerb()` does. They used to reach only

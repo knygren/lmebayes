@@ -410,14 +410,6 @@ lmerb <- function(
   if (!inherits(design, "model_setup")) {
     stop("model_setup() must return a model_setup object.", call. = FALSE)
   }
-  ## Stop now, before the reference fits, if prior weights or an offset were
-  ## given: the samplers do not use them yet (glmbayesCore gates them too).
-  glmbayesCore:::.lmebayes_stop_if_nondefault_weights_offset(
-    weights = if (is.null(design$weights)) rep(1, length(design$y)) else design$weights,
-    offset  = if (is.null(design$offset)) rep(0, length(design$y)) else design$offset,
-    where   = "lmerb()"
-  )
-
   ## Dispersion mode only (for dispformula / glmmTMB). Full prior unpacking
   ## lives inside rlmerb().
   gd <- glmbayesCore:::.lmebayes_dispprior_list_as_group_dispersion(
@@ -429,6 +421,16 @@ lmerb <- function(
     design           = design,
     fn_name          = "lmerb"
   )$mode
+
+  ## Prior weights and an offset are used on the exact route only: a fixed
+  ## sigma^2 with sim_method = "DEFAULT", or simulate = FALSE. Stop now,
+  ## before any further reference fits, otherwise (rlmerb() checks again).
+  glmbayesCore:::.lmebayes_gate_weights_offset_gaussian(
+    design,
+    route_ok = disp_mode %in% c("fixed", "fixed_vector") &&
+      (identical(sim_method, "DEFAULT") || !isTRUE(simulate)),
+    where    = "lmerb()"
+  )
 
   dispformula_kind <- .lmebayes_validate_dispformula(
     dispformula = dispformula,
