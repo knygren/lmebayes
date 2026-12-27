@@ -17,7 +17,7 @@
 #' \insertCite{Nygren2020,Nygren2026}{lmebayes}, and Pareto smoothed importance
 #' sampling \insertCite{VehtariEtAl2024}{lmebayes}. The formula interface, the
 #' reference fits and the \code{fixef()}, \code{ranef()} and \code{coef()} methods
-#' are modelled on \pkg{lme4} \insertCite{Bates2015}{lmebayes}, and parts of that
+#' are modeled on \pkg{lme4} \insertCite{Bates2015}{lmebayes}, and parts of that
 #' code are adapted from \pkg{lme4}.
 #'
 #' @details

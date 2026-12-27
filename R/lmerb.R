@@ -410,6 +410,13 @@ lmerb <- function(
   if (!inherits(design, "model_setup")) {
     stop("model_setup() must return a model_setup object.", call. = FALSE)
   }
+  ## Stop now, before the reference fits, if prior weights or an offset were
+  ## given: the samplers do not use them yet (glmbayesCore gates them too).
+  glmbayesCore:::.lmebayes_stop_if_nondefault_weights_offset(
+    weights = if (is.null(design$weights)) rep(1, length(design$y)) else design$weights,
+    offset  = if (is.null(design$offset)) rep(0, length(design$y)) else design$offset,
+    where   = "lmerb()"
+  )
 
   ## Dispersion mode only (for dispformula / glmmTMB). Full prior unpacking
   ## lives inside rlmerb().

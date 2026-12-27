@@ -1,5 +1,15 @@
 # lmebayes (development version)
 
+* `lmerb()` and `glmerb()` now stop, straight after building the design,
+  when given non-unit prior `weights` or a non-zero `offset`. The samplers do
+  not use them yet, so before this they were silently ignored in sampling
+  while the reference fits and `Prior_Setup_GLMM()` used them.
+
+* `glmerb()` now passes `subset`, `weights`, `na.action`, `offset` and
+  `contrasts` to `model_setup()`, as `lmerb()` does. They used to reach only
+  its `glmer` and `glmmTMB` reference fits, so the design could use
+  different rows or factor coding from the reference fits.
+
 * **glmmTMB reference fit for all non-Gaussian models.** `glmerb()` with
   binomial (any link), Poisson or Gamma families now keeps a `glmmTMB`
   reference fit as `fit$glmmTMB`, the same reference that
