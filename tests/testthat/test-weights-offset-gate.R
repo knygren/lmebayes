@@ -1,9 +1,9 @@
-## Prior weights and an offset: lmerb() uses them on the exact route (fixed
-## sigma^2, sim_method = "DEFAULT", or simulate = FALSE); glmerb() and the
-## other routes stop rather than ignore them.  Priors come from
+## Prior weights and an offset: lmerb() uses them (fixed sigma^2 on the exact
+## and two-block routes, or a pooled dGamma() sigma^2); glmerb() stops rather
+## than ignore them.  Priors come from
 ## Prior_Setup_GLMM() at its defaults on the same (unweighted) model.
 
-test_that("lmerb(): weights and offset on the exact route; two-block route gated", {
+test_that("lmerb(): weights on the exact and two-block routes", {
   dat  <- lme4::sleepstudy
   n    <- nrow(dat)
   form <- Reaction ~ Days + (Days || Subject)
@@ -24,15 +24,15 @@ test_that("lmerb(): weights and offset on the exact route; two-block route gated
   expect_equal(unlist(lme4::fixef(f_w, type = "hyper")),
                unlist(lme4::fixef(f_rep, type = "hyper")), tolerance = 1e-8)
 
-  ## The two-block route does not use them yet.
-  expect_error(
-    lmerb(form, data = dat, n = 20,
-          pfamily_list = pfamily_list(ps),
-          dispersion_ranef = ps$group.dispersion,
-          sim_method = "TWO_BLOCK_GIBBS",
-          offset = rep(1, n)),
-    "exact iid route"
-  )
+  ## The two-block route uses them too: its certified start is the exact
+  ## mode, so it matches the exact route's.
+  f_tb <- quiet(lmerb(form, data = dat, n = 20,
+                      pfamily_list = pfamily_list(ps),
+                      dispersion_ranef = ps$group.dispersion,
+                      sim_method = "TWO_BLOCK_GIBBS", progbar = FALSE,
+                      weights = w))
+  expect_equal(unlist(lme4::fixef(f_tb, type = "hyper")),
+               unlist(lme4::fixef(f_w, type = "hyper")), tolerance = 1e-8)
 })
 
 test_that("glmerb() stops on binomial trials given as weights", {

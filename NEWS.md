@@ -1,9 +1,9 @@
 # lmebayes (development version)
 
-* Prior `weights` and an `offset`: `lmerb()` now uses them with a fixed
-  dispersion on the exact route (`sim_method = "DEFAULT"`, or
-  `simulate = FALSE`), with lme4's convention. Other `lmerb()` routes and
-  `glmerb()` stop when they are present, straight after building the design.
+* Prior `weights` and an `offset`: `lmerb()` now uses them on every route
+  (a fixed dispersion with either `sim_method`, or a pooled `dGamma()`
+  dispersion), with lme4's convention. `glmerb()` stops when they are
+  present, straight after building the design.
   Before this release they were silently ignored in sampling, while the
   reference fits and `Prior_Setup_GLMM()` used them.
 

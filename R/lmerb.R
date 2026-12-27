@@ -422,13 +422,14 @@ lmerb <- function(
     fn_name          = "lmerb"
   )$mode
 
-  ## Prior weights and an offset are used on the exact route only: a fixed
-  ## sigma^2 with sim_method = "DEFAULT", or simulate = FALSE. Stop now,
-  ## before any further reference fits, otherwise (rlmerb() checks again).
+  ## Prior weights and an offset are used with a fixed sigma^2 (exact or
+  ## two-block route) and with a pooled dGamma() sigma^2. Stop now, before
+  ## any further reference fits, for other dispersion settings (rlmerb()
+  ## checks again).
   glmbayesCore:::.lmebayes_gate_weights_offset_gaussian(
     design,
-    route_ok = disp_mode %in% c("fixed", "fixed_vector") &&
-      (identical(sim_method, "DEFAULT") || !isTRUE(simulate)),
+    route_ok = disp_mode %in%
+      glmbayesCore:::.lmebayes_weights_offset_gaussian_modes(),
     where    = "lmerb()"
   )
 
