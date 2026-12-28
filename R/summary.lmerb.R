@@ -224,7 +224,7 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
     ))
   } else {
     cat(sprintf(
-      "Random effects (variance components fixed at %s estimates):\n",
+      "Random effects (%s reference fit; tau^2 used: see Block 2 dispersion table):\n",
       mer_label
     ))
   }
@@ -1192,10 +1192,16 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
   }
 
   if (identical(kind, "overview")) {
+    ## Fixed sigma^2: its value. Pooled dGamma() sigma^2: the mode of its
+    ## marginal posterior density when the sampler reports it (it used to
+    ## show the prior E[sigma^2] here), otherwise NA.
     post_mode <- if (identical(object$prior$dispersion_mode, "fixed")) {
       as.numeric(object$prior$group.dispersion)
+    } else if (length(object$group.dispersion.mode) == 1L &&
+               is.finite(as.numeric(object$group.dispersion.mode))) {
+      as.numeric(object$group.dispersion.mode)
     } else {
-      params$E_sigma2
+      NA_real_
     }
     if (!simulated) {
       out <- cbind(`Post.Mode` = post_mode)
@@ -1247,7 +1253,12 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
       ## fixef.iters.mean is non-NULL); rbind() requires the sigma2 row to
       ## have it too, even when the Block~1 rate (ranef.iters.mean) is NA
       ## (e.g. dispersion_ranef is fixed/known -- no Block~1 envelope).
-      cand_val <- if (!is.null(object$groupef.iters.mean)) {
+      ## Pooled dGamma() sigma^2 is drawn by its own accept-reject step:
+      ## report its proposals per draw.
+      cand_val <- if (identical(object$prior$dispersion_mode, "gamma") &&
+                      length(object$group.dispersion.iters) == length(sigma2)) {
+        mean(as.numeric(object$group.dispersion.iters))
+      } else if (!is.null(object$groupef.iters.mean)) {
         unname(object$groupef.iters.mean)
       } else {
         NA_real_

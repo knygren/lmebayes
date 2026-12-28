@@ -1,5 +1,13 @@
 # lmebayes (development version)
 
+* `summary()` / `print()` of `lmerb()` fits with a pooled `dGamma()` sigma^2:
+  the Residual row's Post.Mode is now the posterior mode of sigma^2 (it
+  showed the prior E[sigma^2]), and Cand/draw shows the sigma^2 sampler's
+  proposals per draw.
+* The random-effects header of `lmerb()` / `glmerb()` printouts no longer says
+  the variance components are fixed at the reference-fit estimates: the
+  table shows the reference fit, and the tau^2 actually used are in the
+  Block 2 dispersion table.
 * Prior `weights` and an `offset`: `lmerb()` now uses them on every route
   (a fixed dispersion with either `sim_method`, or a pooled `dGamma()`
   dispersion), with lme4's convention. `glmerb()` stops when they are

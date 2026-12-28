@@ -551,6 +551,9 @@ lmerb <- function(
     out$joint_mode <- sampler$joint_mode
     out$tau2.mode <- sampler$tau2.mode
     out$group.dispersion.mode <- sampler$group.dispersion.mode
+  } else if (!is.null(sampler$group.dispersion.mode)) {
+    ## Pooled dGamma() sigma^2: mode of its marginal posterior density.
+    out$group.dispersion.mode <- sampler$group.dispersion.mode
   }
   structure(out, class = c("lmerb", "list"))
 }
@@ -606,7 +609,7 @@ print.lmerb <- function(
   if (any_non_normal) {
     cat("Random effects (lmer reference; tau^2 sampled for non-dNormal components):\n")
   } else {
-    cat("Random effects (variance components fixed at lmer estimates):\n")
+    cat("Random effects (lmer reference fit; tau^2 used: see Block 2 dispersion table):\n")
   }
   vc_fit <- if (!is.null(x$glmmTMB)) x$glmmTMB else x$lmer
   print(VarCorr(vc_fit), comp = "Std.Dev.", digits = digits)

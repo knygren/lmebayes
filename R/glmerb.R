@@ -896,7 +896,7 @@ print.glmerb <- function(
     cat(sprintf("Random effects (%s reference; tau^2 sampled for non-dNormal components):\n",
                 ref_label))
   } else {
-    cat(sprintf("Random effects (variance components fixed at %s estimates):\n",
+    cat(sprintf("Random effects (%s reference fit; tau^2 used: see Block 2 dispersion table):\n",
                 ref_label))
   }
   print(VarCorr(ref_fit), comp = "Std.Dev.", digits = digits)

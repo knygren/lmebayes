@@ -55,3 +55,28 @@ test_that("glmerb() stops on binomial trials given as weights", {
     "non-unit 'weights'"
   )
 })
+
+test_that("summary(lmerb()): pooled dGamma() sigma^2 row shows its posterior mode and proposals", {
+  dat  <- lme4::sleepstudy
+  form <- Reaction ~ Days + (Days || Subject)
+  ps   <- suppressMessages(Prior_Setup_GLMM(form, data = dat))
+  m    <- ps$group.ing_prior
+  disp <- dGamma(shape = m$shape, rate = m$rate,
+                 beta = matrix(0, 1, 1, dimnames = list("(Intercept)", NULL)),
+                 Inv_Dispersion = TRUE,
+                 disp_lower = m$disp_lower, disp_upper = m$disp_upper)
+  set.seed(20)
+  utils::capture.output(fit <- suppressMessages(
+    lmerb(form, data = dat, pfamily_list = pfamily_list(ps),
+          dispersion_ranef = disp, n = 200, progbar = FALSE)
+  ))
+  expect_length(fit$group.dispersion.mode, 1L)
+  sm <- summary(fit)
+  ov <- sm$tau2_overview
+  ## Post.Mode is the posterior mode, not the prior E[sigma^2].
+  expect_equal(ov["Residual", "Post.Mode"], fit$group.dispersion.mode)
+  expect_false(isTRUE(all.equal(ov["Residual", "Post.Mode"], m$rate / (m$shape - 1))))
+  if ("Cand/draw" %in% colnames(ov)) {
+    expect_equal(ov["Residual", "Cand/draw"], mean(fit$group.dispersion.iters))
+  }
+})
