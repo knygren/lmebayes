@@ -143,13 +143,19 @@ only (exact joint Gaussian posterior mean). Simulation-only fields
 
 \item{verbose}{Verbosity flag; passed to \code{model_setup}.}
 
-\item{subset}{Optional subset; passed to \code{model_setup}.}
+\item{subset}{Optional subset, as in \code{lmer()}; passed to
+\code{model_setup}.  Like \code{weights} and \code{offset}, it may refer
+to columns of \code{data}: names are looked up in \code{data} first,
+then in the calling environment, as \code{lmer()} does.}
 
-\item{weights}{Optional weights; passed to \code{model_setup}.}
+\item{weights}{Optional prior weights, as in \code{lmer()} (observation
+\eqn{i} has variance \eqn{\sigma^2 / w_i}); a vector or a column of
+\code{data}.  Passed to \code{model_setup}.}
 
 \item{na.action}{Missing-data handler; passed to \code{model_setup}.}
 
-\item{offset}{Optional offset; passed to \code{model_setup}.}
+\item{offset}{Optional offset, as in \code{lmer()}; a vector or a column
+of \code{data}.  Passed to \code{model_setup}.}
 
 \item{contrasts}{Optional contrasts; passed to \code{model_setup}.}
 

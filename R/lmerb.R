@@ -159,10 +159,16 @@
 #' @param control \code{\link[lme4]{lmerControl}} settings; passed to \code{model_setup}.
 #' @param start Optional starting values; passed to \code{model_setup}.
 #' @param verbose Verbosity flag; passed to \code{model_setup}.
-#' @param subset Optional subset; passed to \code{model_setup}.
-#' @param weights Optional weights; passed to \code{model_setup}.
+#' @param subset Optional subset, as in \code{lmer()}; passed to
+#'   \code{model_setup}.  Like \code{weights} and \code{offset}, it may refer
+#'   to columns of \code{data}: names are looked up in \code{data} first,
+#'   then in the calling environment, as \code{lmer()} does.
+#' @param weights Optional prior weights, as in \code{lmer()} (observation
+#'   \eqn{i} has variance \eqn{\sigma^2 / w_i}); a vector or a column of
+#'   \code{data}.  Passed to \code{model_setup}.
 #' @param na.action Missing-data handler; passed to \code{model_setup}.
-#' @param offset Optional offset; passed to \code{model_setup}.
+#' @param offset Optional offset, as in \code{lmer()}; a vector or a column
+#'   of \code{data}.  Passed to \code{model_setup}.
 #' @param contrasts Optional contrasts; passed to \code{model_setup}.
 #' @param devFunOnly If \code{TRUE}, return deviance function only; passed to \code{model_setup}.
 #' @param simulate Logical (default \code{TRUE}). Passed through to
@@ -343,6 +349,17 @@ lmerb <- function(
   }
   if (is.null(data) || !is.data.frame(data)) {
     stop("'data' must be a data frame.", call. = FALSE)
+  }
+  ## As in lmer() / glmer(): subset, weights and offset are looked up in
+  ## 'data' first, then in the caller's environment, and passed on as values.
+  if (!missing(subset)) {
+    subset <- glmbayesCore:::.lmebayes_eval_frame_arg(cl$subset, data, parent.frame())
+  }
+  if (!missing(weights)) {
+    weights <- glmbayesCore:::.lmebayes_eval_frame_arg(cl$weights, data, parent.frame())
+  }
+  if (!missing(offset)) {
+    offset <- glmbayesCore:::.lmebayes_eval_frame_arg(cl$offset, data, parent.frame())
   }
   if (missing(pfamily_list) || is.null(pfamily_list)) {
     stop(

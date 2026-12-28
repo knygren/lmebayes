@@ -1,5 +1,9 @@
 # lmebayes (development version)
 
+* `lmerb()` and `glmerb()` look up `subset`, `weights` and `offset` as
+  `lmer()` / `glmer()` do: in `data` first, then in the calling
+  environment. Before, `weights = w` used an object `w` from the calling
+  environment even when `data` had a column `w`.
 * `summary()` / `print()` of `lmerb()` fits with a pooled `dGamma()` sigma^2:
   the Residual row's Post.Mode is now the posterior mode of sigma^2 (it
   showed the prior E[sigma^2]), and Cand/draw shows the sigma^2 sampler's

@@ -330,6 +330,17 @@ glmerb <- function(
   if (is.null(data) || !is.data.frame(data)) {
     stop("'data' must be a data frame.", call. = FALSE)
   }
+  ## As in lmer() / glmer(): subset, weights and offset are looked up in
+  ## 'data' first, then in the caller's environment, and passed on as values.
+  if (!missing(subset)) {
+    subset <- glmbayesCore:::.lmebayes_eval_frame_arg(cl$subset, data, parent.frame())
+  }
+  if (!missing(weights)) {
+    weights <- glmbayesCore:::.lmebayes_eval_frame_arg(cl$weights, data, parent.frame())
+  }
+  if (!missing(offset)) {
+    offset <- glmbayesCore:::.lmebayes_eval_frame_arg(cl$offset, data, parent.frame())
+  }
   if (missing(family) || is.null(family)) {
     family <- gaussian()
   }

@@ -80,3 +80,33 @@ test_that("summary(lmerb()): pooled dGamma() sigma^2 row shows its posterior mod
     expect_equal(ov["Residual", "Cand/draw"], mean(fit$group.dispersion.iters))
   }
 })
+
+test_that("lmerb(): weights and offset are looked up in data first, as in lmer()", {
+  dat  <- lme4::sleepstudy
+  form <- Reaction ~ Days + (Days || Subject)
+  set.seed(14)
+  dat$w <- sample(1:3, nrow(dat), replace = TRUE)
+  dat$o <- 5 * dat$Days
+  ps <- suppressMessages(do.call(Prior_Setup_GLMM,
+                                 list(form, data = dat, weights = dat$w, offset = dat$o)))
+  quiet <- function(expr) { utils::capture.output(r <- suppressMessages(expr)); r }
+  ## stray objects with the same names must not be used
+  w <- stats::runif(378)
+  o <- numeric(0)
+  f_nse <- quiet(lmerb(form, data = dat, n = 20, simulate = FALSE,
+                       pfamily_list = pfamily_list(ps),
+                       dispersion_ranef = ps$group.dispersion,
+                       weights = w, offset = o))
+  f_vec <- quiet(lmerb(form, data = dat, n = 20, simulate = FALSE,
+                       pfamily_list = pfamily_list(ps),
+                       dispersion_ranef = ps$group.dispersion,
+                       weights = dat$w, offset = dat$o))
+  expect_equal(unlist(lme4::fixef(f_nse, type = "hyper")),
+               unlist(lme4::fixef(f_vec, type = "hyper")), tolerance = 1e-10)
+  ## subset is looked up in data too
+  f_sub <- quiet(lmerb(form, data = dat, n = 20, simulate = FALSE,
+                       pfamily_list = pfamily_list(ps),
+                       dispersion_ranef = ps$group.dispersion,
+                       subset = Days > 0))
+  expect_equal(length(f_sub$model_setup$y), sum(dat$Days > 0))
+})
