@@ -1,5 +1,12 @@
 # lmebayes (development version)
 
+* `glmerb(family = gaussian())` fits its reference with `lmer()` directly
+  (lme4 deprecates the `glmer()` shortcut) and now passes `REML` to it, so
+  `REML = FALSE` gives a maximum-likelihood reference as in `lmerb()`. Before,
+  that fit always used REML. The default (`REML = TRUE`) is unchanged.
+* `lmerb()` and `glmerb()` gain `weight_type = "precision"`, passed to
+  `model_setup()`: prior weights are precision weights, as in `lmer()`.
+  `"frequency"` is refused for mixed models for now.
 * `lmerb()` and `glmerb()` look up `subset`, `weights` and `offset` as
   `lmer()` / `glmer()` do: in `data` first, then in the calling
   environment. Before, `weights = w` used an object `w` from the calling

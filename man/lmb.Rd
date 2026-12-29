@@ -25,6 +25,7 @@ lmb(
   use_parallel = TRUE,
   use_opencl = FALSE,
   verbose = FALSE,
+  weight_type = "precision",
   ...
 )
 }
@@ -96,6 +97,16 @@ envelopes.}
 \item{use_opencl}{Logical. Whether to use OpenCL acceleration during Envelope construction.}
 
 \item{verbose}{Logical. Whether to print progress messages.}
+
+\item{weight_type}{How prior \code{weights} are read for a Gaussian or
+Gamma dispersion: \code{"precision"} (default; observation \eqn{i} has
+variance \eqn{\phi / w_i}, as in \code{lm()} and \code{glm()}) or
+\code{"frequency"} (observation \eqn{i} counts as \eqn{w_i} identical
+observations). It matters only when the dispersion is sampled
+(\code{dNormal_Gamma()}, \code{dIndependent_Normal_Gamma()}); the
+coefficients given the dispersion are the same under both. Build the
+prior with \code{Prior_Setup(..., weight_type = )} using the same value.
+Returned as \code{weight_type}.}
 
 \item{...}{For \code{lm()}: additional arguments to be passed to the low level
     regression fitting functions (see below).}

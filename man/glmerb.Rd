@@ -38,6 +38,7 @@ glmerb(
   mc_alpha = 0.05,
   mc_target_pct = 0.01,
   topup = TRUE,
+  weight_type = "precision",
   ...
 )
 
@@ -163,7 +164,14 @@ only (exact joint Gaussian posterior mean). Simulation-only fields
 (\code{groupef}, \code{popef.means}, \code{popef}) are \code{NULL} when
 \code{simulate = FALSE}.}
 
-\item{REML}{Logical; passed to \code{\link{model_setup}}.}
+\item{REML}{Logical (default \code{TRUE}). For \code{family = gaussian()}
+(identity link), whether the reference fits estimate the variance
+components by REML rather than maximum likelihood: the
+\code{\link[lme4]{lmer}} reference fit and, with a per-group
+\code{dispformula}, the \code{glmmTMB} dispersion fit. As in
+\code{\link{lmerb}}. Other families always use maximum likelihood
+(\code{glmer} and \code{glmmTMB} have no REML criterion for them).
+Affects only the reference fits and what is calibrated from them.}
 
 \item{control}{Optional \code{\link[lme4]{glmerControl}} settings passed to
 the reference \code{\link[lme4]{glmer}} fit. Defaults to \code{NULL}
@@ -231,6 +239,13 @@ weights of all draws reaches \code{n} with probability 0.95 (see
 \code{\link{glmerb_combine}}, with the DIC computed from all draws.
 Skipped when the main run already reaches that ESS. \code{FALSE}
 returns the \code{n} main-run draws.}
+
+\item{weight_type}{How prior \code{weights} are read: \code{"precision"}
+(default; observation \eqn{i} has residual variance \eqn{\sigma^2 / w_i},
+as in \code{lmer()}). \code{"frequency"} (observation \eqn{i} counts as
+\eqn{w_i} identical rows) is not available for mixed models yet.
+Passed to \code{\link[glmbayesCore]{model_setup}}; build the prior with
+\code{Prior_Setup_GLMM(..., weight_type = )} using the same value.}
 
 \item{...}{Reserved for future use.}
 

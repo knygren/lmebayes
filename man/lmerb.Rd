@@ -30,6 +30,7 @@ lmerb(
   contrasts = NULL,
   devFunOnly = FALSE,
   fixef = NULL,
+  weight_type = "precision",
   ...
 )
 
@@ -164,6 +165,13 @@ of \code{data}.  Passed to \code{model_setup}.}
 \item{fixef}{Optional named list of hyper-parameter vectors (Block 2 state).
 When \code{NULL} (default), iter-0 means are taken from the
 \code{pfamily_list} prior means.}
+
+\item{weight_type}{How prior \code{weights} are read: \code{"precision"}
+(default; observation \eqn{i} has residual variance \eqn{\sigma^2 / w_i},
+as in \code{lmer()}). \code{"frequency"} (observation \eqn{i} counts as
+\eqn{w_i} identical rows) is not available for mixed models yet.
+Passed to \code{\link[glmbayesCore]{model_setup}}; build the prior with
+\code{Prior_Setup_GLMM(..., weight_type = )} using the same value.}
 
 \item{...}{Reserved for future use.}
 

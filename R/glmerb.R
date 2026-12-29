@@ -195,6 +195,14 @@
 #'   \code{m_min}.  Set \code{mode_gap_max = NULL} to fall back to the
 #'   Theorem~3 minimum sweep count.  Ignored for
 #'   \code{family = gaussian()}.
+#' @param REML Logical (default \code{TRUE}). For \code{family = gaussian()}
+#'   (identity link), whether the reference fits estimate the variance
+#'   components by REML rather than maximum likelihood: the
+#'   \code{\link[lme4]{lmer}} reference fit and, with a per-group
+#'   \code{dispformula}, the \code{glmmTMB} dispersion fit. As in
+#'   \code{\link{lmerb}}. Other families always use maximum likelihood
+#'   (\code{glmer} and \code{glmmTMB} have no REML criterion for them).
+#'   Affects only the reference fits and what is calibrated from them.
 #' @param control Optional \code{\link[lme4]{glmerControl}} settings passed to
 #'   the reference \code{\link[lme4]{glmer}} fit. Defaults to \code{NULL}
 #'   (lme4 defaults). When \code{family = gaussian()}, lme4's \code{glmer}
@@ -321,6 +329,7 @@ glmerb <- function(
     mc_alpha = 0.05,
     mc_target_pct = 0.01,
     topup = TRUE,
+    weight_type = "precision",
     ...
 ) {
   cl <- match.call()
@@ -377,7 +386,8 @@ glmerb <- function(
     formula = formula,
     data = data,
     family = family,
-    fit_mer = FALSE
+    fit_mer = FALSE,
+    weight_type = weight_type
   )
   ## Observation-level arguments, shared by the design and the glmer /
   ## glmmTMB reference fits below, so all of them use the same rows,
@@ -470,6 +480,14 @@ glmerb <- function(
       if (is.null(control) && !identical(family$family, "gaussian")) {
         a$control <- lme4::glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 2e5))
       }
+    }
+    ## lme4 deprecates glmer(family = gaussian()) with the identity link as a
+    ## shortcut to lmer(): call lmer() directly, with the same arguments
+    ## (lme4's shortcut drops 'family' and calls lmer() the same way).
+    if (identical(family$family, "gaussian") && identical(family$link, "identity")) {
+      a$family <- NULL
+      a$REML <- REML
+      return(do.call(lme4::lmer, a))
     }
     do.call(lme4::glmer, a)
   }

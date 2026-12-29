@@ -23,6 +23,7 @@ Prior_Setup(
   effects_source = c("null_effects", "full_model"),
   mu = NULL,
   k = 1,
+  weight_type = "precision",
   ...
 )
 }
@@ -103,6 +104,14 @@ not change the posterior mean of \eqn{\sigma^2} or the covariance of \eqn{\beta}
 \code{k} makes the prior and posterior for \eqn{\sigma^2} more concentrated and less
 heavy-tailed. Not yet used in calibration; passed through to \code{\link[glmbayesCore]{compute_gaussian_prior}}
 for future use.}
+
+\item{weight_type}{How prior weights enter the calibration for Gaussian and
+Gamma models: \code{"precision"} (default; observation \eqn{i} has
+variance \eqn{\phi / w_i}, as in \code{lm()}; \code{n_effective} is the
+number of observations) or \code{"frequency"} (observation \eqn{i} counts
+as \eqn{w_i} observations, so \code{n_effective = sum(weights)}). It sets the scale of \code{n_prior} and the dispersion
+estimate's denominator \code{n_effective - p}. Weights of binomial and
+Poisson models are unaffected.}
 
 \item{...}{
     For \code{glm}: arguments to be used to form the default

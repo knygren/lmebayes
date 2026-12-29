@@ -16,7 +16,8 @@ rglmb(
   n_envopt = NULL,
   use_parallel = TRUE,
   use_opencl = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  weight_type = "precision"
 )
 }
 \arguments{
@@ -45,6 +46,14 @@ envelopes.}
 \item{use_opencl}{Logical. Whether to use OpenCL acceleration during Envelope construction.}
 
 \item{verbose}{Logical. Whether to print progress messages.}
+
+\item{weight_type}{How prior weights are read for the dispersion of
+Gaussian models with a \code{dNormal_Gamma()} or
+\code{dIndependent_Normal_Gamma()} prior: \code{"precision"} (default;
+observation \eqn{i} has variance \eqn{\sigma^2/w_i}, as in \code{lm()})
+or \code{"frequency"} (observation \eqn{i} counts as \eqn{w_i}
+observations). Other priors and families do not depend on it. Returned as
+\code{weight_type}.}
 }
 \value{
 \code{rglmb} returns a object of class \code{"rglmb"}.

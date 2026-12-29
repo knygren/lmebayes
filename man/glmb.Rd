@@ -28,6 +28,7 @@ glmb(
   x = FALSE,
   y = TRUE,
   contrasts = NULL,
+  weight_type = "precision",
   ...
 )
 }
@@ -120,6 +121,16 @@ envelopes.}
 
 \item{contrasts}{an optional list. See the \code{contrasts.arg}
     of \code{model.matrix.default}.}
+
+\item{weight_type}{How prior \code{weights} are read for a Gaussian or
+Gamma dispersion: \code{"precision"} (default; observation \eqn{i} has
+variance \eqn{\phi / w_i}, as in \code{lm()} and \code{glm()}) or
+\code{"frequency"} (observation \eqn{i} counts as \eqn{w_i} identical
+observations). It matters only when the dispersion is sampled
+(\code{dNormal_Gamma()}, \code{dIndependent_Normal_Gamma()}); the
+coefficients given the dispersion are the same under both. Build the
+prior with \code{Prior_Setup(..., weight_type = )} using the same value.
+Returned as \code{weight_type}.}
 
 \item{...}{
     For \code{glm}: arguments to be used to form the default

@@ -170,6 +170,12 @@
 #' @param offset Optional offset, as in \code{lmer()}; a vector or a column
 #'   of \code{data}.  Passed to \code{model_setup}.
 #' @param contrasts Optional contrasts; passed to \code{model_setup}.
+#' @param weight_type How prior \code{weights} are read: \code{"precision"}
+#'   (default; observation \eqn{i} has residual variance \eqn{\sigma^2 / w_i},
+#'   as in \code{lmer()}). \code{"frequency"} (observation \eqn{i} counts as
+#'   \eqn{w_i} identical rows) is not available for mixed models yet.
+#'   Passed to \code{\link[glmbayesCore]{model_setup}}; build the prior with
+#'   \code{Prior_Setup_GLMM(..., weight_type = )} using the same value.
 #' @param devFunOnly If \code{TRUE}, return deviance function only; passed to \code{model_setup}.
 #' @param simulate Logical (default \code{TRUE}). Passed through to
 #'   \code{\link[glmbayesCore]{rlmerb}}. When \code{TRUE} the two-block Gibbs
@@ -341,6 +347,7 @@ lmerb <- function(
     contrasts = NULL,
     devFunOnly = FALSE,
     fixef = NULL,
+    weight_type = "precision",
     ...
 ) {
   cl <- match.call()
@@ -402,7 +409,8 @@ lmerb <- function(
     control = control,
     verbose = verbose,
     devFunOnly = devFunOnly,
-    dispformula = dispformula
+    dispformula = dispformula,
+    weight_type = weight_type
   )
   if (!missing(start) && !is.null(start)) {
     setup_args$start <- start

@@ -32,7 +32,8 @@ Prior_Setup_GLMM(
   group.dispersion.pwt = NULL,
   group.dispersion.nprior = NULL,
   group.alpha_target = 0.01,
-  group.max_disp_perc = 0.99
+  group.max_disp_perc = 0.99,
+  weight_type = "precision"
 )
 }
 \arguments{
@@ -317,6 +318,10 @@ cost of slightly less envelope coverage; looser values (e.g.\\ \code{0.999})
 widen the window.  Passed to \code{\link[glmbayesCore]{dGamma}()} as
 \code{max_disp_perc}.  A per-group vector lets outlier groups be given a
 tighter (or looser) window than the rest; see \code{dGamma_list()}.}
+
+\item{weight_type}{How prior weights are read: \code{"precision"} (default,
+as in \code{lmer()}; the only value available for mixed models so far).
+Passed to \code{\link[glmbayesCore]{model_setup}} and returned as \code{weight_type}.}
 }
 \value{
 Object of class \code{"Prior_Setup_GLMM"} with fields:
