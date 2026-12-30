@@ -195,6 +195,24 @@
 #'   \code{m_min}.  Set \code{mode_gap_max = NULL} to fall back to the
 #'   Theorem~3 minimum sweep count.  Ignored for
 #'   \code{family = gaussian()}.
+#' @param weights Optional prior weights, as in \code{glmer()} and
+#'   \code{glm()}: the number of trials for \code{binomial()} with a
+#'   proportion response, likelihood weights for \code{poisson()}, and
+#'   precision weights for \code{Gamma()} (observation \eqn{i} has shape
+#'   \eqn{w_i/\phi}). Positive; a vector or a column of \code{data}. Used in
+#'   every Block 1 likelihood and in the curvature behind the convergence
+#'   certificates. For \code{gaussian()} see \code{\link{lmerb}}.
+#' @param offset Optional offset on the linear-predictor scale (for example
+#'   \code{log(exposure)} for \code{poisson()}), a vector or a column of
+#'   \code{data}; \code{offset()} terms in the formula are also used.
+#' @param weight_type How \code{weights} are read: \code{"precision"}
+#'   (default, as in \code{glm()}) or \code{"frequency"} (observation
+#'   \eqn{i} counts as \eqn{w_i} identical rows). For \code{binomial()} and
+#'   \code{poisson()} the two give the same likelihood. For \code{Gamma()}
+#'   the coefficient posterior at a given \eqn{\phi} is the same too; the
+#'   type changes the \code{glmmTMB} reference \eqn{\phi} (build the prior
+#'   with \code{Prior_Setup_GLMM(..., weight_type = )} using the same value)
+#'   and the DIC. Passed to \code{\link[glmbayesCore]{model_setup}}.
 #' @param REML Logical (default \code{TRUE}). For \code{family = gaussian()}
 #'   (identity link), whether the reference fits estimate the variance
 #'   components by REML rather than maximum likelihood: the
@@ -410,13 +428,10 @@ glmerb <- function(
   if (!inherits(design, "model_setup")) {
     stop("model_setup() must return a model_setup object.", call. = FALSE)
   }
-  ## Stop now, before the reference fits, if prior weights or an offset were
-  ## given: the samplers do not use them yet (glmbayesCore gates them too).
-  glmbayesCore:::.lmebayes_stop_if_nondefault_weights_offset(
-    weights = if (is.null(design$weights)) rep(1, length(design$y)) else design$weights,
-    offset  = if (is.null(design$offset)) rep(0, length(design$y)) else design$offset,
-    where   = "glmerb()"
-  )
+  ## Prior weights and an offset (binomial trials, exposures, Gamma
+  ## likelihood weights; read as in glm()) are used by the non-Gaussian
+  ## samplers on every route. For family = gaussian() rglmerb() applies
+  ## lmerb()'s route-specific check.
 
   ## Dispersion mode only (for dispformula / glmmTMB). Full prior unpacking
   ## lives inside rglmerb().
@@ -452,7 +467,8 @@ glmerb <- function(
         family            = family,
         dispformula       = dispformula,
         REML              = REML,
-        mer_optional_args = mer_optional_args
+        mer_optional_args = mer_optional_args,
+        weight_type       = glmbayesCore:::.lmebayes_design_weight_type(design)
       )
     }
   }
@@ -518,13 +534,20 @@ glmerb <- function(
   glmmTMB_fit <- NULL
   tmb_clean   <- FALSE
   if (family$family %in% glmbayesCore:::.lmebayes_glmmtmb_reference_families()) {
-    tmb_args <- mer_optional_args[setdiff(names(mer_optional_args),
-                                          c("start", "subset"))]
+    ## Same rows, weights and offset as the design and the glmer fit
+    ## ('subset' used to be dropped here, so with a subset the glmmTMB
+    ## reference was fitted to all rows). lme4's 'start' does not apply to
+    ## glmmTMB.
+    tmb_args <- mer_optional_args[setdiff(names(mer_optional_args), "start")]
     glmmTMB_fit <- tryCatch(
       do.call(
         glmbayesCore:::.lmebayes_fit_glmmtmb_reference,
         c(list(formula = formula, data = data, family = family,
-               dispformula = ~1, REML = FALSE), tmb_args)
+               dispformula = ~1, REML = FALSE,
+               ## glmmTMB's own weights are frequency weights; under the
+               ## default precision weights the helper rewrites them (Gamma).
+               weight_type = glmbayesCore:::.lmebayes_design_weight_type(design)),
+          tmb_args)
       ),
       error = function(e) {
         warning("glmmTMB reference fit failed (", conditionMessage(e),
@@ -752,6 +775,21 @@ glmerb <- function(
     }
     Dthetabar <- Dthetabar + 2 * f1(b = 1, y = y[r], x = eta_bar,
                                     alpha = alpha[r], wt = wt[r])
+  }
+  ## Frequency weights (Gamma): each observation counts w_i times in the
+  ## log-likelihood. The difference from the precision form above is a
+  ## function of (w, phi, y) only, so with a fixed phi it is one constant on
+  ## the full data: it shifts Dbar and Dthetabar alike and leaves pD as is.
+  ## Binomial and Poisson likelihoods are the same under both types.
+  if (identical(glmbayesCore:::.lmebayes_design_weight_type(design), "frequency")) {
+    corr <- glmbayesCore:::.glmbayes_frequency_ll_correction(fit$family)
+    if (!is.null(corr)) {
+      w_obs <- if (is.null(design$weights)) rep(1, n_obs) else as.numeric(design$weights)
+      phi <- if (identical(fit$family$family, "Gamma")) as.numeric(fit$prior$group.dispersion) else 1
+      shift <- 2 * corr(y, w_obs, rep(phi, n_obs))
+      Dbar <- Dbar + shift
+      Dthetabar <- Dthetabar + shift
+    }
   }
   pD <- Dbar - Dthetabar
   list(pD = pD, Dbar = Dbar, Dthetabar = Dthetabar, DIC = pD + Dbar)

@@ -1,10 +1,21 @@
 # lmebayes (development version)
 
+* `glmerb()`: the glmmTMB reference fit now uses `subset` (it was dropped,
+  so the reference was fitted to all rows while the design and the glmer fit
+  used the subset; glmbayesCore now applies it, as glmmTMB() has no `subset`
+  argument). The
+  per-group dispersion fallback fit no longer passes lme4's `start` to
+  glmmTMB, and both pass the weight type.
+* `glmerb()` accepts prior weights and an offset for binomial, Poisson and
+  Gamma models, read as in `glm()` (for example `weights = size` with a
+  proportion response for binomial trials, `offset(log(exposure))` for
+  Poisson rates).
 * `lmerb(weight_type = "frequency")` is now available (Gaussian): each row
   counts as w_i identical rows, as on the replicated data. The reference fit
   is glmmTMB with `weights = w` (stored as `fit$glmmTMB` and used by
   `print()` and `summary()`; `fit$lmer` is kept for comparison). `glmerb()`
-  still refuses frequency weights.
+  accepts it too: for Gamma models it sets the glmmTMB reference phi and the
+  DIC; binomial and Poisson models are unaffected.
 * `glmerb(family = gaussian())` fits its reference with `lmer()` directly
   (lme4 deprecates the `glmer()` shortcut) and now passes `REML` to it, so
   `REML = FALSE` gives a maximum-likelihood reference as in `lmerb()`. Before,

@@ -122,7 +122,8 @@
         dispformula = dispformula,
         REML        = isTRUE(REML)
       ),
-      mer_optional_args,
+      ## lme4's 'start' (theta / fixef) does not apply to glmmTMB.
+      mer_optional_args[setdiff(names(mer_optional_args), "start")],
       list(...)
     )
   )

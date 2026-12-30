@@ -35,25 +35,27 @@ test_that("lmerb(): weights on the exact and two-block routes", {
                unlist(lme4::fixef(f_w, type = "hyper")), tolerance = 1e-8)
 })
 
-test_that("glmerb() stops on binomial trials given as weights", {
+test_that("glmerb(): binomial trials as weights equal the Bernoulli rows", {
+  skip_on_cran()
   ## Proportion response with the trials as prior weights (the glm
-  ## convention). model_setup() does not take a two-column
-  ## cbind(successes, failures) response. Prior_Setup_GLMM() is not gated,
-  ## so the prior can come from the same weighted model.
+  ## convention), against one Bernoulli row per trial.
   dat <- lme4::cbpp
+  dat <- dat[dat$size > 0, ]
   dat$prop <- dat$incidence / dat$size
+  bern <- do.call(rbind, lapply(seq_len(nrow(dat)), function(i) {
+    data.frame(herd = dat$herd[i],
+               prop = c(rep(1, dat$incidence[i]), rep(0, dat$size[i] - dat$incidence[i])))
+  }))
   ps <- suppressWarnings(suppressMessages(Prior_Setup_GLMM(
-    prop ~ 1 + (1 | herd),
-    data = dat, family = binomial(), weights = dat$size
+    prop ~ 1 + (1 | herd), data = dat, family = binomial(), weights = size
   )))
-  expect_error(
-    suppressWarnings(
-      glmerb(prop ~ 1 + (1 | herd), data = dat, family = binomial(),
-             n = 10, pfamily_list = pfamily_list(ps),
-             weights = dat$size)
-    ),
-    "non-unit 'weights'"
-  )
+  utils::capture.output(f_w <- suppressWarnings(suppressMessages(
+    glmerb(prop ~ 1 + (1 | herd), data = dat, family = binomial(), n = 10,
+           weights = size, pfamily_list = pfamily_list(ps), simulate = FALSE))))
+  utils::capture.output(f_b <- suppressWarnings(suppressMessages(
+    glmerb(prop ~ 1 + (1 | herd), data = bern, family = binomial(), n = 10,
+           pfamily_list = pfamily_list(ps), simulate = FALSE))))
+  expect_equal(unlist(f_w$popef.mode), unlist(f_b$popef.mode), tolerance = 1e-5)
 })
 
 test_that("summary(lmerb()): pooled dGamma() sigma^2 row shows its posterior mode and proposals", {
@@ -109,4 +111,22 @@ test_that("lmerb(): weights and offset are looked up in data first, as in lmer()
                        dispersion_ranef = ps$group.dispersion,
                        subset = Days > 0))
   expect_equal(length(f_sub$model_setup$y), sum(dat$Days > 0))
+})
+
+test_that("glmerb(): the glmmTMB reference uses the same subset as the design", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  dat <- lme4::cbpp
+  dat$prop <- dat$incidence / dat$size
+  ps <- suppressWarnings(suppressMessages(Prior_Setup_GLMM(
+    prop ~ 1 + (1 | herd), data = dat, family = binomial(), weights = size,
+    subset = period != "1")))
+  utils::capture.output(f <- suppressWarnings(suppressMessages(
+    glmerb(prop ~ 1 + (1 | herd), data = dat, family = binomial(), n = 10,
+           weights = size, subset = period != "1",
+           pfamily_list = pfamily_list(ps), simulate = FALSE))))
+  n_design <- length(f$model_setup$y)
+  expect_equal(n_design, sum(dat$period != "1"))
+  expect_equal(stats::nobs(f$glmmTMB), n_design)
+  expect_equal(stats::nobs(f$glmer), n_design)
 })

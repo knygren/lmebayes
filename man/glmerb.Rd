@@ -188,14 +188,19 @@ leave \code{control = NULL} or pass \code{\link[lme4]{lmerControl}}.}
 to columns of \code{data}: names are looked up in \code{data} first,
 then in the calling environment, as \code{lmer()} does.}
 
-\item{weights}{Optional prior weights, as in \code{lmer()} (observation
-\eqn{i} has variance \eqn{\sigma^2 / w_i}); a vector or a column of
-\code{data}.  Passed to \code{model_setup}.}
+\item{weights}{Optional prior weights, as in \code{glmer()} and
+\code{glm()}: the number of trials for \code{binomial()} with a
+proportion response, likelihood weights for \code{poisson()}, and
+precision weights for \code{Gamma()} (observation \eqn{i} has shape
+\eqn{w_i/\phi}). Positive; a vector or a column of \code{data}. Used in
+every Block 1 likelihood and in the curvature behind the convergence
+certificates. For \code{gaussian()} see \code{\link{lmerb}}.}
 
 \item{na.action}{Missing-data handler; passed to \code{model_setup}.}
 
-\item{offset}{Optional offset, as in \code{lmer()}; a vector or a column
-of \code{data}.  Passed to \code{model_setup}.}
+\item{offset}{Optional offset on the linear-predictor scale (for example
+\code{log(exposure)} for \code{poisson()}), a vector or a column of
+\code{data}; \code{offset()} terms in the formula are also used.}
 
 \item{contrasts}{Optional contrasts; passed to \code{model_setup}.}
 
@@ -240,12 +245,14 @@ weights of all draws reaches \code{n} with probability 0.95 (see
 Skipped when the main run already reaches that ESS. \code{FALSE}
 returns the \code{n} main-run draws.}
 
-\item{weight_type}{How prior \code{weights} are read: \code{"precision"}
-(default; observation \eqn{i} has residual variance \eqn{\sigma^2 / w_i},
-as in \code{lmer()}). \code{"frequency"} (observation \eqn{i} counts as
-\eqn{w_i} identical rows) is not available for mixed models yet.
-Passed to \code{\link[glmbayesCore]{model_setup}}; build the prior with
-\code{Prior_Setup_GLMM(..., weight_type = )} using the same value.}
+\item{weight_type}{How \code{weights} are read: \code{"precision"}
+(default, as in \code{glm()}) or \code{"frequency"} (observation
+\eqn{i} counts as \eqn{w_i} identical rows). For \code{binomial()} and
+\code{poisson()} the two give the same likelihood. For \code{Gamma()}
+the coefficient posterior at a given \eqn{\phi} is the same too; the
+type changes the \code{glmmTMB} reference \eqn{\phi} (build the prior
+with \code{Prior_Setup_GLMM(..., weight_type = )} using the same value)
+and the DIC. Passed to \code{\link[glmbayesCore]{model_setup}}.}
 
 \item{...}{Reserved for future use.}
 

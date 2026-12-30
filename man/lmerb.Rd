@@ -168,8 +168,10 @@ When \code{NULL} (default), iter-0 means are taken from the
 
 \item{weight_type}{How prior \code{weights} are read: \code{"precision"}
 (default; observation \eqn{i} has residual variance \eqn{\sigma^2 / w_i},
-as in \code{lmer()}). \code{"frequency"} (observation \eqn{i} counts as
-\eqn{w_i} identical rows) is not available for mixed models yet.
+as in \code{lmer()}) or \code{"frequency"} (observation \eqn{i} counts
+as \eqn{w_i} identical rows, as on the replicated data; the reference fit
+is then \code{glmmTMB} with \code{weights = w}, stored as
+\code{fit$glmmTMB}).
 Passed to \code{\link[glmbayesCore]{model_setup}}; build the prior with
 \code{Prior_Setup_GLMM(..., weight_type = )} using the same value.}
 
