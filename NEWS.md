@@ -1,5 +1,10 @@
 # lmebayes (development version)
 
+* `lmerb(weight_type = "frequency")` is now available (Gaussian): each row
+  counts as w_i identical rows, as on the replicated data. The reference fit
+  is glmmTMB with `weights = w` (stored as `fit$glmmTMB` and used by
+  `print()` and `summary()`; `fit$lmer` is kept for comparison). `glmerb()`
+  still refuses frequency weights.
 * `glmerb(family = gaussian())` fits its reference with `lmer()` directly
   (lme4 deprecates the `glmer()` shortcut) and now passes `REML` to it, so
   `REML = FALSE` gives a maximum-likelihood reference as in `lmerb()`. Before,

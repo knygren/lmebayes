@@ -1038,6 +1038,17 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
     s <- stats::sigma(object$glmmTMB)
     return(list(mer_label = "glmmTMB", mer_sigma2 = s^2, mer_sd = s))
   }
+  ## lmerb fits with frequency weights and a pooled sigma^2: lmer() read the
+  ## weights as precision weights, so the reference is the glmmTMB fit
+  ## (frequency weights).
+  ms <- object$model_setup
+  if (!inherits(object, "glmerb") && inherits(object$glmmTMB, "glmmTMB") &&
+      identical(ms$weight_type, "frequency") &&
+      identical(tryCatch(glmbayesCore:::.lmebayes_dispformula_kind(
+        ms$dispformula, ms$group_name), error = function(e) "pooled"), "pooled")) {
+    s <- stats::sigma(object$glmmTMB)
+    return(list(mer_label = "glmmTMB", mer_sigma2 = s^2, mer_sd = s))
+  }
   re_names   <- object$model_setup$groupef.names
   mer_label  <- if (inherits(object, "glmerb")) "glmer" else "lmer"
   pooled_fit <- if (inherits(object, "glmerb")) object$glmer else object$lmer

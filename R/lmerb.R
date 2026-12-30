@@ -523,7 +523,9 @@ lmerb <- function(
     call                  = cl,
     formula               = formula,
     lmer                  = lmer_fit,
-    glmmTMB               = dispersion_fit,
+    ## Per-group dispersion, or frequency weights (lmer() reads weights as
+    ## precision weights): the glmmTMB reference from model_setup().
+    glmmTMB               = if (!is.null(dispersion_fit)) dispersion_fit else design$glmmTMB_fit,
     dispformula           = dispformula,
     dispersion_fit        = dispersion_fit,
     prior                 = prior,
@@ -631,10 +633,11 @@ print.lmerb <- function(
 
   # --- Variance components ---
   any_non_normal <- isTRUE(x$any_non_normal) || isTRUE(x$prior$any_non_normal)
+  ref_lbl <- if (!is.null(x$glmmTMB)) "glmmTMB" else "lmer"
   if (any_non_normal) {
-    cat("Random effects (lmer reference; tau^2 sampled for non-dNormal components):\n")
+    cat(sprintf("Random effects (%s reference; tau^2 sampled for non-dNormal components):\n", ref_lbl))
   } else {
-    cat("Random effects (lmer reference fit; tau^2 used: see Block 2 dispersion table):\n")
+    cat(sprintf("Random effects (%s reference fit; tau^2 used: see Block 2 dispersion table):\n", ref_lbl))
   }
   vc_fit <- if (!is.null(x$glmmTMB)) x$glmmTMB else x$lmer
   print(VarCorr(vc_fit), comp = "Std.Dev.", digits = digits)
