@@ -1,5 +1,22 @@
 # lmebayes (development version)
 
+* `lmerb()` fits **common effects**: a fixed effect without a matching
+  random effect (a covariate without a random slope, as `Days` in
+  `Reaction ~ Days + (1 | Subject)`, or the intercept and group-level terms
+  when there is no random intercept) is one coefficient shared by every
+  group, drawn exactly with the population effects (glmbayesCore). Before,
+  `model_setup()` refused the first kind and silently dropped the second.
+  Fits gain `commonef`, `commonef.mode` and `commonef.means`; `print()` lists
+  them as component `(common)`, `summary()` adds a *Common effects* section
+  with the prior and the reference fit, `fixef(type = "hyper")` and
+  `"hyper.mean"` include them as `.commonef.<name>`, and `coef()` repeats them
+  in every group's row, as `coef(merMod)` does. Their prior is the
+  `.commonef` element of `pfamily_list(Prior_Setup_GLMM(...))`.
+  `glmerb(family = gaussian())` fits them the same way (and `glmerb_combine()`
+  pools their draws). Gaussian models only; other families and
+  `sim_method = "TWO_BLOCK_GIBBS"` stop.
+* Chapter 02's section on fixed effects ("Every fixed effect must have a
+  home") is rewritten for common effects.
 * `glmerb()`: the glmmTMB reference fit now uses `subset` (it was dropped,
   so the reference was fitted to all rows while the design and the glmer fit
   used the subset; glmbayesCore now applies it, as glmmTMB() has no `subset`

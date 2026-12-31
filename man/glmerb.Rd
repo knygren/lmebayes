@@ -274,7 +274,9 @@ how many inner sweeps are shown.}
 \value{
 Object of class \code{"glmerb"}: same \code{fixef.*} structure as
 \code{"lmerb"}, including \code{sigma2} and \code{sigma2.mean} for
-\code{family = gaussian()} (see \code{\link{lmerb}}), with additional
+\code{family = gaussian()} (see \code{\link{lmerb}}) and, for a
+Gaussian model with common effects, \code{commonef},
+\code{commonef.mode} and \code{commonef.means}, with additional
 \code{family}, \code{glmer} (reference
 \code{\link[lme4]{glmer}} fit, always the plain pooled-dispersion fit
 regardless of \code{dispformula}), \code{glmmTMB} (the
@@ -348,6 +350,8 @@ diagonal with entries \eqn{\tau^2_k} (one per random-effect coefficient),
 and \eqn{\mathcal{W}_j} is built by \code{\link{model_setup}} from the
 level-2 predictors.  As in \code{\link{lmerb}}, only a single grouping
 factor and uncorrelated (\code{||}) random-effect terms are supported.
+Common effects (fixed effects without a matching random effect; see
+\code{\link{lmerb}}) are supported for \code{family = gaussian()} only.
 Marginalizing recovers the usual \code{\link[lme4]{glmer}} form with
 \eqn{X_j = D_j \mathcal{W}_j}, \eqn{Z_j = D_j}, and mean-zero random
 effects \eqn{b_j = \beta_j - \mathcal{W}_j \gamma}.

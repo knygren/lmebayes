@@ -212,38 +212,52 @@ an uncentered model is largely an artifact of where zero sits. Fit both in
 centering, this package is not the right tool. Chapter 13 works through
 such a comparison.
 
-## Every fixed effect must have a home
+## Fixed effects without a random effect: common effects
 
-There is a third restriction, and it is the one that catches people first.
-A fixed effect is only allowed if it can be placed in some group's level-2
-row. Concretely, each fixed-effect term must be one of:
+There is a third point, and it is the one most likely to surprise `lme4`
+users. In the centered parameterization a fixed effect normally lives in a
+group's level-2 row. Such a term is one of:
 
-- **constant within group** — a group-level covariate, which goes on the
+- **constant within group** --- a group-level covariate, which goes on the
   intercept's level-2 row;
-- **the population mean of a random slope** — its name must match a term in
+- **the population mean of a random slope** --- its name matches a term in
   the random-effects part;
-- **a cross-level moderator** — `moderator:random_slope`, where the
+- **a cross-level moderator** --- `moderator:random_slope`, where the
   moderator is constant within group.
 
-So `Reaction ~ Days_c + (1 + Days_c || Subject)` is fine, because `Days_c`
-has a matching random slope. But `Reaction ~ Days_c + (1 | Subject)` is
-not:
+A fixed effect that is none of these has no group distribution to belong
+to. The usual case is an individual-level covariate without a random slope,
+such as `Days_c` in `Reaction ~ Days_c + (1 | Subject)`. `lmebayes` treats
+it as a **common effect**: one coefficient \(\alpha\) shared by every
+group, added to the first stage,
+\[
+y_j \mid \beta_j, \alpha \sim N(X_j\alpha + D_j\beta_j,\; \sigma^2 I_{n_j}).
+\]
+The same holds for the intercept and the group-level terms when the model
+has no random intercept, as in `Reaction ~ Days_c + (0 + Days_c | Subject)`.
 
-```{r fixed-effect-rule, error = TRUE}
+```{r common-effects}
 model_setup(Reaction ~ Days_c + (1 | Subject), data = dat)
 ```
 
-This is not arbitrary. In the centered parameterization there is no place
-to put a coefficient on an individual-level covariate that does not vary by
-group: stage 1 only contains \(D_j\beta_j\), and stage 2 only contains
-\(\mathcal{W}_j\gamma\). An individual-level predictor with a *common*
-slope across groups has no slot in either. `lme4` can express it because it
-writes \(X_j\beta\) as a free-standing term; this package cannot, and stops
-rather than silently reinterpreting your formula.
+The printout lists `Days_c` under *Common Effects* and checks that it is
+identified: after removing each group's own effects, it must still vary
+within groups. A covariate that is constant within every group (or a
+combination of covariates that is) would be absorbed by the group effects,
+and `model_setup()` says which groups absorb it.
 
-The practical consequence: **if you want a fixed effect for an
-individual-level covariate, give it a random slope**. If its variance
-component is genuinely near zero, the fit will say so.
+Common effects are supported for Gaussian models in `lmerb()`. Given the
+variance components the model stays jointly Gaussian, so \(\alpha\) is
+drawn exactly, jointly with \(\gamma\). `Prior_Setup_GLMM()` gives it a
+`dNormal()` prior, passed as the `.commonef` element of `pfamily_list()`,
+and `fixef()`, `coef()` and `summary()` report it. For other families
+(`glmerb()`), and with `sim_method = "TWO_BLOCK_GIBBS"`, give each such term
+a random effect instead.
+
+Choosing between the two is a modeling decision. A common effect says the
+slope is the same in every group, a random slope with zero variance. If you
+are not sure, fit the random slope: if its variance component is near zero,
+the two models agree.
 
 ## Log-concave likelihoods
 

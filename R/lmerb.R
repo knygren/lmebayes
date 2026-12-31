@@ -35,6 +35,15 @@
 #' factor; there is no random-effect correlation to estimate. See
 #' \code{vignette("Chapter-02", package = "lmebayes")} for the formula rules.
 #'
+#' A fixed effect without a matching random effect (a covariate without a
+#' random slope, or the intercept and group-level terms when there is no
+#' random intercept) is a \emph{common effect}: one coefficient
+#' \eqn{\alpha} shared by every group, entering the first line as
+#' \eqn{X_j\alpha + D_j\beta_j}. Its prior is the \code{.commonef} element
+#' of \code{pfamily_list(Prior_Setup_GLMM(...))}; it is drawn exactly,
+#' jointly with \eqn{\gamma}. The two-block route
+#' (\code{sim_method = "TWO_BLOCK_GIBBS"}) does not support common effects.
+#'
 #' ## What the priors decide
 #'
 #' The two prior arguments declare the between-group variances and the
@@ -260,6 +269,12 @@
 #'     \item{\code{popef.means}}{Named list of posterior mean vectors, the
 #'       column means of \code{popef}.  \code{NULL} when
 #'       \code{simulate = FALSE}.}
+#'     \item{\code{commonef}, \code{commonef.mode},
+#'       \code{commonef.means}}{Common effects (only when the model has
+#'       them): the \eqn{n \times p_\alpha} matrix of draws (\code{NULL}
+#'       when \code{simulate = FALSE}), the exact posterior mean (at
+#'       \eqn{\sigma^2}'s plug-in under a pooled \code{dGamma()}), and the
+#'       mean of the draws.}
 #'     \item{\code{groupef}}{\code{data.frame} with \code{n * J} rows:
 #'       \code{draw}, the grouping-factor column, and one column per RE
 #'       variable.  These are full group coefficients \eqn{\beta_j},
@@ -542,6 +557,11 @@ lmerb <- function(
     groupef.mode          = sampler$groupef.mode,
     popef.means           = sampler$popef.means,
     popef                 = sampler$popef,
+    ## Common effects (coefficients shared by every group; design$X_common):
+    ## draws, exact posterior mean, and mean of the draws. NULL without them.
+    commonef              = sampler[["commonef"]],
+    commonef.mode         = sampler$commonef.mode,
+    commonef.means        = sampler$commonef.means,
     groupef               = sampler$groupef,
     popef.dispersion      = sampler$popef.dispersion,
     popef.dispersion.mean = sampler$popef.dispersion.mean,
@@ -672,6 +692,18 @@ print.lmerb <- function(
     )
   }))
 
+  ## Common effects (same for every group) follow as rows of component
+  ## "(common)".
+  ce_par <- names(x$commonef.mode)
+  if (length(ce_par)) {
+    rows <- rbind(rows, data.frame(
+      re   = "(common)",
+      par  = ce_par,
+      mode = unname(x$commonef.mode),
+      stringsAsFactors = FALSE
+    ))
+  }
+
   w_re  <- max(nchar(rows$re),  nchar("RE component"))
   w_par <- max(nchar(rows$par), nchar("parameter"))
 
@@ -688,10 +720,16 @@ print.lmerb <- function(
     cat("\n")
 
   } else {
-    rows$means <- unlist(lapply(re_names, function(k) unname(x$popef.means[[k]])))
-    rows$sd    <- unlist(lapply(re_names, function(k) {
-      apply(x$popef[[k]], 2L, sd)
-    }))
+    rows$means <- c(
+      unlist(lapply(re_names, function(k) unname(x$popef.means[[k]]))),
+      if (length(ce_par)) unname(x$commonef.means[ce_par])
+    )
+    rows$sd    <- c(
+      unlist(lapply(re_names, function(k) {
+        apply(x$popef[[k]], 2L, sd)
+      })),
+      if (length(ce_par)) unname(apply(x[["commonef"]][, ce_par, drop = FALSE], 2L, sd))
+    )
 
     cat(sprintf("  %-*s  %-*s  %12s  %12s  %10s\n",
                 w_re, "RE component", w_par, "parameter",

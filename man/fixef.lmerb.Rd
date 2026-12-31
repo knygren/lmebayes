@@ -24,7 +24,10 @@ A named numeric vector.
 By default returns \code{\link[lme4]{fixef}} from the reference
 \code{lmer}/\code{glmer} fit (population-level regression coefficients).
 Use \code{type = "hyper"} or \code{"hyper.mean"} for Block~2 hyperparameter
-summaries stored on the Bayesian fit.
+summaries stored on the Bayesian fit. Common effects (fixed effects without
+a matching random effect; see \code{\link{lmerb}}) are included there as
+\code{".commonef.<name>"}; the reference fit reports them as ordinary
+fixed effects.
 }
 \examples{
 ## fixef(), ranef() and coef() for an lmerb() fit (README model:

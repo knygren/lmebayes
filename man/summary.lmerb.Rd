@@ -84,7 +84,11 @@ of the ridged draws, recomputed from the draws, or \code{NULL}),
 has no importance weights), \code{weighting} (\code{NULL}, or a list
 with \code{mode}, \code{type}, \code{applied}, \code{rwt}, \code{n},
 \code{ess}, \code{k_hat} and \code{tv} describing the weights),
-and optionally \code{ranef_groups}.
+\code{commonef} (for an \code{lmerb} fit with common effects --- fixed
+effects without a matching random effect --- a list with
+\code{coefficients1} (prior and reference fit), \code{coefficients}
+and \code{Percentiles}, laid out like the Block~2 tables; \code{NULL}
+otherwise), and optionally \code{ranef_groups}.
 }
 \description{
 Methods for \code{\link{lmerb}} fits.  \code{summary.lmerb} builds

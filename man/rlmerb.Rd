@@ -97,7 +97,8 @@ burn-in); \code{"TWO_BLOCK_GIBBS"} forces two-block Gibbs sampling
 dispersion with all \code{dNormal} population priors uses the
 independent marginal sampler and ignores \code{sim_method}.
 Every population component must be \code{dNormal}. Estimated
-between-group variances are not supported yet.
+between-group variances are not supported yet. With common effects
+(\code{design$X_common}) only \code{"DEFAULT"} is available.
 Ignored when \code{simulate = FALSE}.}
 
 \item{simulate}{Logical (default \code{TRUE}). When \code{TRUE}, draw

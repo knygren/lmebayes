@@ -19,6 +19,8 @@
 #' and \eqn{\mathcal{W}_j} is built by \code{\link{model_setup}} from the
 #' level-2 predictors.  As in \code{\link{lmerb}}, only a single grouping
 #' factor and uncorrelated (\code{||}) random-effect terms are supported.
+#' Common effects (fixed effects without a matching random effect; see
+#' \code{\link{lmerb}}) are supported for \code{family = gaussian()} only.
 #' Marginalizing recovers the usual \code{\link[lme4]{glmer}} form with
 #' \eqn{X_j = D_j \mathcal{W}_j}, \eqn{Z_j = D_j}, and mean-zero random
 #' effects \eqn{b_j = \beta_j - \mathcal{W}_j \gamma}.
@@ -239,7 +241,9 @@
 #'   engine, so both values behave identically there.
 #' @return Object of class \code{"glmerb"}: same \code{fixef.*} structure as
 #'   \code{"lmerb"}, including \code{sigma2} and \code{sigma2.mean} for
-#'   \code{family = gaussian()} (see \code{\link{lmerb}}), with additional
+#'   \code{family = gaussian()} (see \code{\link{lmerb}}) and, for a
+#'   Gaussian model with common effects, \code{commonef},
+#'   \code{commonef.mode} and \code{commonef.means}, with additional
 #'   \code{family}, \code{glmer} (reference
 #'   \code{\link[lme4]{glmer}} fit, always the plain pooled-dispersion fit
 #'   regardless of \code{dispformula}), \code{glmmTMB} (the
@@ -656,6 +660,11 @@ glmerb <- function(
     groupef.mode          = sampler$groupef.mode,
     popef.means           = sampler$popef.means,
     popef                 = sampler$popef,
+    ## Common effects (Gaussian; design$X_common): draws, exact posterior
+    ## mean and draw mean. [[ ]]: $ would partial-match commonef.mode.
+    commonef              = sampler[["commonef"]],
+    commonef.mode         = sampler$commonef.mode,
+    commonef.means        = sampler$commonef.means,
     groupef               = sampler$groupef,
     popef.dispersion      = sampler$popef.dispersion,
     popef.dispersion.mean = sampler$popef.dispersion.mean,
@@ -1000,6 +1009,16 @@ print.glmerb <- function(
       stringsAsFactors = FALSE
     )
   }))
+  ## Common effects (Gaussian; same for every group) as component "(common)".
+  ce_par <- names(x$commonef.mode)
+  if (length(ce_par)) {
+    rows <- rbind(rows, data.frame(
+      re   = "(common)",
+      par  = ce_par,
+      mode = unname(x$commonef.mode),
+      stringsAsFactors = FALSE
+    ))
+  }
 
   w_re  <- max(nchar(rows$re),  nchar("RE component"))
   w_par <- max(nchar(rows$par), nchar("parameter"))
@@ -1016,10 +1035,16 @@ print.glmerb <- function(
     }
     cat("\n")
   } else {
-    rows$means <- unlist(lapply(re_names, function(k) unname(popef_means[[k]])))
-    rows$sd    <- unlist(lapply(re_names, function(k) {
-      apply(popef_draws[[k]], 2L, sd)
-    }))
+    rows$means <- c(
+      unlist(lapply(re_names, function(k) unname(popef_means[[k]]))),
+      if (length(ce_par)) unname(x$commonef.means[ce_par])
+    )
+    rows$sd    <- c(
+      unlist(lapply(re_names, function(k) {
+        apply(popef_draws[[k]], 2L, sd)
+      })),
+      if (length(ce_par)) unname(apply(x[["commonef"]][, ce_par, drop = FALSE], 2L, sd))
+    )
 
     cat(sprintf("  %-*s  %-*s  %12s  %12s  %10s\n",
                 w_re, "RE component", w_par, "parameter",

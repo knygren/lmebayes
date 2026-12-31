@@ -54,7 +54,11 @@
 #'   has no importance weights), \code{weighting} (\code{NULL}, or a list
 #'   with \code{mode}, \code{type}, \code{applied}, \code{rwt}, \code{n},
 #'   \code{ess}, \code{k_hat} and \code{tv} describing the weights),
-#'   and optionally \code{ranef_groups}.
+#'   \code{commonef} (for an \code{lmerb} fit with common effects --- fixed
+#'   effects without a matching random effect --- a list with
+#'   \code{coefficients1} (prior and reference fit), \code{coefficients}
+#'   and \code{Percentiles}, laid out like the Block~2 tables; \code{NULL}
+#'   otherwise), and optionally \code{ranef_groups}.
 #' @seealso \code{\link{lmerb}}, \code{\link{glmerb}}, \code{\link{print.lmerb}},
 #'   \code{\link{summary_sigma2}}, \code{\link[glmbayes]{summary.glmb}},
 #'   \code{\link[glmbayes]{summary.mlmb}}
@@ -144,6 +148,8 @@ summary.glmerb <- function(object, groups = NULL,
     fixef_overview = .lmerb_fixef_overview(object, simulated = simulated, w = w),
     fixef_percentiles_overview = .lmerb_fixef_percentiles_overview(fixef_parts),
     fixef         = fixef_parts,
+    commonef      = .lmerb_commonef_summary(object, n_draws = n_draws,
+                                            simulated = simulated, w = w),
     ranef_overview = .lmerb_ranef_overview(object, simulated = simulated, w = w),
     any_non_normal = isTRUE(object$any_non_normal) ||
       isTRUE(object$prior$any_non_normal),
@@ -298,6 +304,20 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
     cat("\n  (Run with simulate = TRUE for MCMC means, SDs, and percentiles.)\n")
   }
   cat("\n")
+
+  # --- Common effects (one coefficient shared by every group) ---
+  if (!is.null(x$commonef)) {
+    cat("=== Common effects (same for every group) ===\n\n")
+    cat(sprintf("Prior and %s reference:\n\n", mer_label))
+    stats::printCoefmat(x$commonef$coefficients1, digits = digits, quote = FALSE)
+    cat("\nOverview:\n")
+    stats::printCoefmat(x$commonef$coefficients, digits = digits, quote = FALSE)
+    if (isTRUE(x$simulated)) {
+      cat("\nDistribution percentiles:\n\n")
+      stats::printCoefmat(x$commonef$Percentiles, digits = digits, quote = FALSE)
+    }
+    cat("\n")
+  }
 
   if (!is.null(x$dic)) {
     cat(sprintf("Expected deviance (Dbar):             %.2f\n", x$dic[["Dbar"]]))
@@ -572,6 +592,79 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
     coefficients  = TAB,
     Percentiles   = TAB2
   )
+}
+
+## Common effects (design$X_common; one coefficient shared by every group):
+## prior and reference-fit table, posterior overview and percentiles, in the
+## layout of .lmerb_fixef_component_summary(). NULL when the fit has none.
+#' @keywords internal
+.lmerb_commonef_summary <- function(object, n_draws, simulated, w = NULL) {
+  mode <- object$commonef.mode
+  cp <- object$prior$commonef.prior
+  if (is.null(mode) || is.null(cp)) {
+    return(NULL)
+  }
+  par <- names(mode)
+  prior_mean <- unname(as.numeric(cp$mu[par]))
+  prior_sd <- unname(sqrt(diag(as.matrix(cp$Sigma))[par]))
+
+  mer_fit <- .lmerb_reference_fit(object)
+  is_glmmtmb <- inherits(mer_fit, "glmmTMB")
+  fe <- if (is_glmmtmb) glmmTMB::fixef(mer_fit)$cond else fixef(mer_fit)
+  sm <- tryCatch(summary(mer_fit), error = function(e) NULL)
+  coefs <- if (is.null(sm)) NULL else if (is_glmmtmb) sm$coefficients$cond else sm$coefficients
+  mer_est <- vapply(par, function(nm) {
+    if (nm %in% names(fe)) unname(fe[[nm]]) else NA_real_
+  }, numeric(1))
+  mer_se <- vapply(par, function(nm) {
+    if (!is.null(coefs) && nm %in% rownames(coefs)) coefs[nm, "Std. Error"] else NA_real_
+  }, numeric(1))
+  mer_label <- .lmerb_reference_label(object)
+
+  Tab1 <- cbind(prior_mean, prior_sd, mer_est, mer_se)
+  colnames(Tab1) <- c("Prior Mean", "Prior.sd", mer_label, paste0(mer_label, ".se"))
+  rownames(Tab1) <- par
+
+  if (!simulated || is.null(object[["commonef"]])) {
+    TAB <- cbind("Post.Mode" = unname(mode))
+    rownames(TAB) <- par
+    return(list(coefficients1 = Tab1, coefficients = TAB, Percentiles = NULL))
+  }
+
+  draws <- object[["commonef"]][, par, drop = FALSE]
+  post_mean <- if (is.null(w)) {
+    unname(colMeans(draws))
+  } else {
+    unname(.lmerb_wcolmeans(draws, w))
+  }
+  post_sd <- apply(draws, 2L, .lmerb_wsd, w = w)
+  mc_err <- if (is.null(w)) {
+    post_sd / sqrt(n_draws)
+  } else {
+    apply(draws, 2L, .lmerb_wmcse, w = w)
+  }
+  pval2 <- vapply(seq_along(par), function(j) {
+    p1 <- .lmerb_wprob_below(draws[, j], prior_mean[j], w = w)
+    min(p1, 1 - p1)
+  }, numeric(1))
+  TAB <- cbind(
+    "Post.Mode"      = unname(mode),
+    "Post.Mean"      = post_mean,
+    "Post.Sd"        = unname(post_sd),
+    "MC Error"       = unname(mc_err),
+    "Pr(Prior_tail)" = pval2
+  )
+  rownames(TAB) <- par
+
+  pct <- matrix(
+    t(apply(draws, 2L, .lmerb_wquantile,
+            probs = c(0.01, 0.025, 0.05, 0.5, 0.95, 0.975, 0.99), w = w)),
+    nrow = length(par)
+  )
+  colnames(pct) <- c("1.0%", "2.5%", "5.0%", "Median", "95.0%", "97.5%", "99.0%")
+  rownames(pct) <- par
+
+  list(coefficients1 = Tab1, coefficients = TAB, Percentiles = pct)
 }
 
 #' @keywords internal

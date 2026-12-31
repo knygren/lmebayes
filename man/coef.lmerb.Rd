@@ -25,7 +25,10 @@ with the same layout as \code{coef(merMod)}.
 \description{
 Mirrors \code{\link[lme4]{coef.merMod}}: Block~1 stored coefficients
 (\code{ranef.lmerb}) are already on the per-group coefficient scale used
-internally by the sampler (not lme4-style deviations).
+internally by the sampler (not lme4-style deviations). Common effects
+(one coefficient shared by every group; see \code{\link{lmerb}}) are
+added as columns with the same value in every row, as
+\code{coef(merMod)} does.
 }
 \examples{
 ## fixef(), ranef() and coef() for an lmerb() fit (README model:

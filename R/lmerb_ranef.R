@@ -306,7 +306,10 @@ summary.ranef.lmerb <- function(object, groups = NULL, digits = 4L, ...) {
 #' @description
 #' Mirrors \code{\link[lme4]{coef.merMod}}: Block~1 stored coefficients
 #' (\code{ranef.lmerb}) are already on the per-group coefficient scale used
-#' internally by the sampler (not lme4-style deviations).
+#' internally by the sampler (not lme4-style deviations). Common effects
+#' (one coefficient shared by every group; see \code{\link{lmerb}}) are
+#' added as columns with the same value in every row, as
+#' \code{coef(merMod)} does.
 #'
 #' @param object An \code{lmerb} or \code{glmerb} object.
 #' @inheritParams ranef.lmerb
@@ -352,7 +355,36 @@ coef.glmerb <- function(object, type = c("mean", "mode"), ...) {
   ## Block~1 coefficients stored in fit$groupef / groupef.mode are
   ## already full per-group random coefficients (same scale as coef(mer)),
   ## not lme4-style deviations; do not add fixef(mer) again.
+  ##
+  ## Common effects have one value for every group; coef(merMod) repeats such
+  ## a coefficient in each row, and so does this. Columns follow fixef(mer)'s
+  ## order when every column is found there.
+  alpha <- .lmerb_commonef_values(object, attr(re, "type"))
+  if (length(alpha)) {
+    for (nm in names(alpha)) out_df[[nm]] <- unname(alpha[[nm]])
+    fe_names <- tryCatch(
+      names(glmbayesCore:::.lmebayes_reference_fixef(mer)),
+      error = function(e) NULL
+    )
+    if (!is.null(fe_names) && all(colnames(out_df) %in% fe_names)) {
+      out_df <- out_df[, fe_names[fe_names %in% colnames(out_df)], drop = FALSE]
+    }
+  }
   structure(stats::setNames(list(out_df), grp_col), class = "coef.lmerb")
+}
+
+## Common-effect values for coef()/fixef(): the exact posterior mean
+## (type "mode", as for popef.mode) or the mean of the draws (type "mean",
+## falling back to the mode without draws). NULL when the fit has none.
+#' @keywords internal
+#' @noRd
+.lmerb_commonef_values <- function(object, type = "mode") {
+  if (is.null(object$commonef.mode)) return(NULL)
+  if (identical(type, "mean") && !is.null(object$commonef.means)) {
+    object$commonef.means
+  } else {
+    object$commonef.mode
+  }
 }
 
 #' Extract fixed-effects estimates
@@ -361,7 +393,10 @@ coef.glmerb <- function(object, type = c("mean", "mode"), ...) {
 #' By default returns \code{\link[lme4]{fixef}} from the reference
 #' \code{lmer}/\code{glmer} fit (population-level regression coefficients).
 #' Use \code{type = "hyper"} or \code{"hyper.mean"} for Block~2 hyperparameter
-#' summaries stored on the Bayesian fit.
+#' summaries stored on the Bayesian fit. Common effects (fixed effects without
+#' a matching random effect; see \code{\link{lmerb}}) are included there as
+#' \code{".commonef.<name>"}; the reference fit reports them as ordinary
+#' fixed effects.
 #'
 #' @param object An \code{lmerb} or \code{glmerb} object.
 #' @param type \code{"mer"} (default), \code{"hyper"} (\code{popef.mode}), or
@@ -407,7 +442,7 @@ fixef.glmerb <- function(object, type = c("mer", "hyper", "hyper.mean"), ...) {
       if (is.null(out)) {
         stop("object$popef.mode is NULL.", call. = FALSE)
       }
-      unlist(out, use.names = TRUE)
+      unlist(c(out, list(.commonef = object$commonef.mode)), use.names = TRUE)
     },
     hyper.mean = {
       out <- .lmerb_popef_means(object)
@@ -417,7 +452,7 @@ fixef.glmerb <- function(object, type = c("mer", "hyper", "hyper.mean"), ...) {
           call. = FALSE
         )
       }
-      unlist(out, use.names = TRUE)
+      unlist(c(out, list(.commonef = object$commonef.means)), use.names = TRUE)
     }
   )
 }

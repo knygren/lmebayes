@@ -248,6 +248,12 @@ population draws \eqn{\gamma_k}, one per random-effect coefficient.
 \item{\code{popef.means}}{Named list of posterior mean vectors, the
 column means of \code{popef}.  \code{NULL} when
 \code{simulate = FALSE}.}
+\item{\code{commonef}, \code{commonef.mode},
+\code{commonef.means}}{Common effects (only when the model has
+them): the \eqn{n \times p_\alpha} matrix of draws (\code{NULL}
+when \code{simulate = FALSE}), the exact posterior mean (at
+\eqn{\sigma^2}'s plug-in under a pooled \code{dGamma()}), and the
+mean of the draws.}
 \item{\code{groupef}}{\code{data.frame} with \code{n * J} rows:
 \code{draw}, the grouping-factor column, and one column per RE
 variable.  These are full group coefficients \eqn{\beta_j},
@@ -334,6 +340,15 @@ deviation \eqn{\beta_j - \mathcal{W}_j\gamma} that \pkg{lme4} calls
 uncorrelated (\code{||}) random-effect terms and a single grouping
 factor; there is no random-effect correlation to estimate. See
 \code{vignette("Chapter-02", package = "lmebayes")} for the formula rules.
+
+A fixed effect without a matching random effect (a covariate without a
+random slope, or the intercept and group-level terms when there is no
+random intercept) is a \emph{common effect}: one coefficient
+\eqn{\alpha} shared by every group, entering the first line as
+\eqn{X_j\alpha + D_j\beta_j}. Its prior is the \code{.commonef} element
+of \code{pfamily_list(Prior_Setup_GLMM(...))}; it is drawn exactly,
+jointly with \eqn{\gamma}. The two-block route
+(\code{sim_method = "TWO_BLOCK_GIBBS"}) does not support common effects.
 }
 
 \subsection{What the priors decide}{
