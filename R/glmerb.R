@@ -274,14 +274,16 @@
 #'   \code{ridge_weights} and DIC cover the pooled draws and
 #'   \code{convergence$topup} records \code{n_main}, \code{n_topup},
 #'   \code{target_ess}, \code{prob}, \code{ess_main} and \code{ess_pooled}.
-#'   For a non-Gaussian family with draws,
-#'   also \code{Dbar}, \code{Dthetabar}, \code{pD} and \code{DIC}: the DIC of
-#'   the joint posterior, with deviance \eqn{-2 \log p(y \mid b)} (the
-#'   likelihood depends on the population effects and variances only through
-#'   the group effects \eqn{b}). \code{Dbar} is its mean over the draws,
-#'   \code{Dthetabar} its value at the posterior means of \eqn{b},
-#'   \code{pD = Dbar - Dthetabar} and \code{DIC = pD + Dbar}, as for
-#'   \code{\link{glmb}}. When \code{ridge_weights} is present the
+#'   With draws (every family), also \code{Dbar}, \code{Dthetabar},
+#'   \code{pD} and \code{DIC}: the DIC from the observation-level deviance
+#'   \eqn{-2 \log p(y \mid b, \alpha, \phi)} (the likelihood depends on the
+#'   population effects and variances only through the group effects
+#'   \eqn{b}; \eqn{\alpha} are the common effects of a Gaussian model).
+#'   \code{Dbar} is its mean over the draws, \code{Dthetabar} its value at
+#'   the posterior means of \eqn{b}, \eqn{\alpha} and a sampled
+#'   \eqn{\sigma^2}, \code{pD = Dbar - Dthetabar} and
+#'   \code{DIC = pD + Dbar}, as for \code{\link{glmb}}, so the values can be
+#'   compared with \code{lmb()} / \code{glmb()} fits to the same data. When \code{ridge_weights} is present the
 #'   mean and the posterior means are importance-weighted with the
 #'   Pareto-smoothed weights, so the DIC targets the \code{rwt = 0}
 #'   posterior rather than the ridged draws; otherwise they are plain
@@ -716,92 +718,21 @@ glmerb <- function(
   structure(out, class = c("glmerb", "list"))
 }
 
-#' DIC from the joint posterior draws of a glmerb fit
+#' DIC from the joint posterior draws of a glmerb or lmerb fit
 #'
-#' The likelihood depends on the population effects and variances only
-#' through the group effects, so the deviance is \code{2 * f1} summed over
-#' groups, with \code{f1} the family negative log-likelihood from
-#' \code{glmbfamfunc}. \code{Dbar} averages it over each group's draws and
-#' \code{Dthetabar} evaluates it at each group's posterior mean, as in
-#' \code{DIC_Info}. \code{f1} is called with \code{b = 1} on the stacked
-#' linear predictor, since a matrix \code{b} is not aligned with \code{y}.
-#' With importance weights \code{w} (one per draw, summing to one), \code{Dbar}
-#' is the weighted mean of the per-draw deviance and \code{Dthetabar} uses the
-#' weighted group means.
-#' @param fit A \code{glmerb} output list (class not required).
-#' @param w Optional normalized importance weights, indexed by \code{draw}.
-#' @return \code{list(pD, Dbar, Dthetabar, DIC)}, or \code{NULL} without
-#'   draws or for \code{family = gaussian()}.
+#' The observation-level (conditional) DIC of glmbayesCore's
+#' \code{.lmebayes_hier_dic()}: every family, fixed or sampled pooled
+#' \eqn{\sigma^2}, prior weights of both types, offsets and common effects.
+#' With importance weights \code{w} (one per draw), \code{Dbar} is the
+#' weighted mean of the per-draw deviance and \code{Dthetabar} uses the
+#' weighted posterior means.
+#' @param fit A \code{glmerb} or \code{lmerb} output list (class not required).
+#' @param w Optional importance weights, indexed by \code{draw}.
+#' @return \code{list(pD, Dbar, Dthetabar, DIC)}, or \code{NULL} without draws.
 #' @keywords internal
 #' @noRd
 .glmerb_dic <- function(fit, w = NULL) {
-  draws <- fit$groupef
-  if (is.null(draws) || identical(fit$family$family, "gaussian")) {
-    return(NULL)
-  }
-  design <- fit$model_setup
-  re_names <- design$groupef.names
-  grp_col <- design$group_name
-  D <- as.matrix(design$D)[, re_names, drop = FALSE]
-  y <- as.numeric(design$y)
-  n_obs <- length(y)
-  alpha <- if (is.null(design$offset)) numeric(n_obs) else as.numeric(design$offset)
-  wt <- if (is.null(design$weights)) rep(1, n_obs) else as.numeric(design$weights)
-  if (identical(fit$family$family, "Gamma")) {
-    disp <- fit$prior$group.dispersion
-    if (is.null(disp)) disp <- 1
-    if (length(disp) != 1L) {
-      stop("DIC for Gamma needs a single fixed groups dispersion.", call. = FALSE)
-    }
-    wt <- wt / as.numeric(disp)
-  }
-  f1 <- glmbayesCore::glmbfamfunc(fit$family)$f1
-  g_obs <- as.character(design$group)
-  g_draw <- as.character(draws[[grp_col]])
-  Dbar <- 0
-  Dthetabar <- 0
-  for (lev in unique(g_obs)) {
-    r <- which(g_obs == lev)
-    B <- t(as.matrix(draws[g_draw == lev, re_names, drop = FALSE]))
-    m <- ncol(B)
-    if (m == 0L) {
-      stop("No draws for group '", lev, "'.", call. = FALSE)
-    }
-    Dr <- D[r, , drop = FALSE]
-    eta <- Dr %*% B
-    if (is.null(w)) {
-      Dbar <- Dbar + 2 * f1(b = 1, y = rep(y[r], m), x = matrix(as.vector(eta)),
-                            alpha = rep(alpha[r], m), wt = rep(wt[r], m)) / m
-      eta_bar <- Dr %*% rowMeans(B)
-    } else {
-      wg <- w[as.integer(draws$draw[g_draw == lev])]
-      dev_i <- vapply(seq_len(m), function(i) {
-        2 * f1(b = 1, y = y[r], x = eta[, i, drop = FALSE],
-               alpha = alpha[r], wt = wt[r])
-      }, numeric(1))
-      Dbar <- Dbar + sum(wg * dev_i)
-      eta_bar <- Dr %*% (B %*% wg)
-    }
-    Dthetabar <- Dthetabar + 2 * f1(b = 1, y = y[r], x = eta_bar,
-                                    alpha = alpha[r], wt = wt[r])
-  }
-  ## Frequency weights (Gamma): each observation counts w_i times in the
-  ## log-likelihood. The difference from the precision form above is a
-  ## function of (w, phi, y) only, so with a fixed phi it is one constant on
-  ## the full data: it shifts Dbar and Dthetabar alike and leaves pD as is.
-  ## Binomial and Poisson likelihoods are the same under both types.
-  if (identical(glmbayesCore:::.lmebayes_design_weight_type(design), "frequency")) {
-    corr <- glmbayesCore:::.glmbayes_frequency_ll_correction(fit$family)
-    if (!is.null(corr)) {
-      w_obs <- if (is.null(design$weights)) rep(1, n_obs) else as.numeric(design$weights)
-      phi <- if (identical(fit$family$family, "Gamma")) as.numeric(fit$prior$group.dispersion) else 1
-      shift <- 2 * corr(y, w_obs, rep(phi, n_obs))
-      Dbar <- Dbar + shift
-      Dthetabar <- Dthetabar + shift
-    }
-  }
-  pD <- Dbar - Dthetabar
-  list(pD = pD, Dbar = Dbar, Dthetabar = Dthetabar, DIC = pD + Dbar)
+  glmbayesCore:::.lmebayes_hier_dic(fit, w = w)
 }
 
 #' @rdname glmerb
@@ -810,8 +741,7 @@ glmerb <- function(
 #' @return For \code{extractAIC.glmerb()} (and \code{extractDIC()}): named
 #'   numeric vector \code{c(pD, DIC)} as stored on the fit (importance-weighted
 #'   to the \code{rwt = 0} posterior when \code{ridge_weights} is present), or
-#'   \code{NULL} when the fit has no DIC (\code{simulate = FALSE} or
-#'   \code{family = gaussian()}).
+#'   \code{NULL} when the fit has no DIC (\code{simulate = FALSE}).
 #' @importFrom stats extractAIC
 #' @export
 extractAIC.glmerb <- function(fit, ...) {
@@ -1060,6 +990,11 @@ print.glmerb <- function(
                   digits, rows$sd[i]))
     }
     cat("\n")
+  }
+
+  if (!is.null(x$DIC)) {
+    cat(sprintf("DIC: %.2f  (pD = %.2f, observation-level deviance)\n\n",
+                x$DIC, x$pD))
   }
 
   if (isTRUE(sweep_history) && !is.null(x$sweep_history)) {

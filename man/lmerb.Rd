@@ -3,6 +3,7 @@
 \name{lmerb}
 \alias{lmerb}
 \alias{print.lmerb}
+\alias{extractAIC.lmerb}
 \title{Fitting Bayesian linear mixed-effects models}
 \usage{
 lmerb(
@@ -33,6 +34,8 @@ lmerb(
   weight_type = "precision",
   ...
 )
+
+\method{extractAIC}{lmerb}(fit, scale = 0, k = 2, ...)
 
 \method{print}{lmerb}(
   x,
@@ -177,6 +180,11 @@ Passed to \code{\link[glmbayesCore]{model_setup}}; build the prior with
 
 \item{...}{Reserved for future use.}
 
+\item{fit}{An \code{lmerb} object.}
+
+\item{scale, k}{Ignored (present for consistency with
+\code{\link[stats]{extractAIC}}).}
+
 \item{x}{Object of class \code{"lmerb"}.}
 
 \item{digits}{Number of significant digits to use when printing.}
@@ -248,6 +256,16 @@ population draws \eqn{\gamma_k}, one per random-effect coefficient.
 \item{\code{popef.means}}{Named list of posterior mean vectors, the
 column means of \code{popef}.  \code{NULL} when
 \code{simulate = FALSE}.}
+\item{\code{Dbar}, \code{Dthetabar}, \code{pD}, \code{DIC}}{With
+draws: the DIC from the observation-level deviance
+\eqn{-2 \log p(y \mid \beta_j, \alpha, \sigma^2)} summed over
+observations (the full Gaussian log density, with prior weights and
+offset). \code{Dbar} is its mean over the draws, \code{Dthetabar}
+its value at the posterior means of the group effects, the common
+effects and a sampled \eqn{\sigma^2}, \code{pD = Dbar - Dthetabar}
+and \code{DIC = pD + Dbar}. The deviance is the one of
+\code{\link{lmb}}, so DIC values of pooled, hierarchical and
+per-group fits to the same data can be compared.}
 \item{\code{commonef}, \code{commonef.mode},
 \code{commonef.means}}{Common effects (only when the model has
 them): the \eqn{n \times p_\alpha} matrix of draws (\code{NULL}
@@ -303,6 +321,10 @@ minimum sweeps), and \code{m_convergence} (sweeps actually used).
 \code{"TWO_BLOCK_GIBBS"} (two-block Gibbs sweeps), whichever engine
 actually ran. \code{NULL} when \code{simulate = FALSE}.}
 }
+
+For \code{extractAIC.lmerb()} (and \code{extractDIC()}): named
+numeric vector \code{c(pD, DIC)} as stored on the fit, or \code{NULL}
+when the fit has no draws (\code{simulate = FALSE}).
 }
 \description{
 Bayesian linear mixed-effects model fit

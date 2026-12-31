@@ -1,5 +1,15 @@
 # lmebayes (development version)
 
+* **DIC for `lmerb()`**, and for `glmerb(family = gaussian())`, which had none:
+  fits with draws store `Dbar`, `Dthetabar`, `pD` and `DIC`, `print()` and
+  `summary()` show them, and `extractAIC()` returns `c(pD, DIC)` (new method
+  for `lmerb`). The deviance is observation-level (conditional), -2 times the
+  full log density of each observation given its group's effects, the common
+  effects, the offset and sigma^2 (per draw when sampled), with prior weights
+  read under the weight type: the deviance of `lmb()` and `glmb()`, so pooled,
+  hierarchical and per-group fits to the same data can be compared. It comes
+  from glmbayesCore, which `glmerb()` now uses for every family; the values
+  for binomial, Poisson and Gamma fits are unchanged.
 * `lmerb()` fits **common effects**: a fixed effect without a matching
   random effect (a covariate without a random slope, as `Days` in
   `Reaction ~ Days + (1 | Subject)`, or the intercept and group-level terms

@@ -269,6 +269,16 @@
 #'     \item{\code{popef.means}}{Named list of posterior mean vectors, the
 #'       column means of \code{popef}.  \code{NULL} when
 #'       \code{simulate = FALSE}.}
+#'     \item{\code{Dbar}, \code{Dthetabar}, \code{pD}, \code{DIC}}{With
+#'       draws: the DIC from the observation-level deviance
+#'       \eqn{-2 \log p(y \mid \beta_j, \alpha, \sigma^2)} summed over
+#'       observations (the full Gaussian log density, with prior weights and
+#'       offset). \code{Dbar} is its mean over the draws, \code{Dthetabar}
+#'       its value at the posterior means of the group effects, the common
+#'       effects and a sampled \eqn{\sigma^2}, \code{pD = Dbar - Dthetabar}
+#'       and \code{DIC = pD + Dbar}. The deviance is the one of
+#'       \code{\link{lmb}}, so DIC values of pooled, hierarchical and
+#'       per-group fits to the same data can be compared.}
 #'     \item{\code{commonef}, \code{commonef.mode},
 #'       \code{commonef.means}}{Common effects (only when the model has
 #'       them): the \eqn{n \times p_\alpha} matrix of draws (\code{NULL}
@@ -605,7 +615,28 @@ lmerb <- function(
     ## Pooled dGamma() sigma^2: mode of its marginal posterior density.
     out$group.dispersion.mode <- sampler$group.dispersion.mode
   }
+  ## Observation-level (conditional) DIC of the draws, as glmerb() and
+  ## lmb() / glmb() compute it (glmbayesCore .lmebayes_hier_dic()).
+  dic <- .glmerb_dic(out)
+  if (!is.null(dic)) {
+    out[names(dic)] <- dic
+  }
   structure(out, class = c("lmerb", "list"))
+}
+
+#' @rdname lmerb
+#' @method extractAIC lmerb
+#' @param fit An \code{lmerb} object.
+#' @param scale,k Ignored (present for consistency with
+#'   \code{\link[stats]{extractAIC}}).
+#' @return For \code{extractAIC.lmerb()} (and \code{extractDIC()}): named
+#'   numeric vector \code{c(pD, DIC)} as stored on the fit, or \code{NULL}
+#'   when the fit has no draws (\code{simulate = FALSE}).
+#' @importFrom stats extractAIC
+#' @export
+extractAIC.lmerb <- function(fit, scale = 0, k = 2, ...) {
+  if (is.null(fit$DIC)) return(NULL)
+  c(pD = fit$pD, DIC = fit$DIC)
 }
 
 #' @rdname lmerb
@@ -745,6 +776,11 @@ print.lmerb <- function(
                   digits, rows$sd[i]))
     }
     cat("\n")
+  }
+
+  if (!is.null(x$DIC)) {
+    cat(sprintf("DIC: %.2f  (pD = %.2f, observation-level deviance)\n\n",
+                x$DIC, x$pD))
   }
 
   if (isTRUE(sweep_history) && !is.null(x$sweep_history)) {

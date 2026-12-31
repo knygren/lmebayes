@@ -44,8 +44,9 @@
 #'   for observation-level \eqn{\sigma^2} when \code{dispersion_ranef} is
 #'   supplied (same columns as the \eqn{\tau^2_k} rows; not used for
 #'   per-group \code{gamma_list} priors --- see \code{\link{summary_sigma2}}),
-#'   \code{dic} (named numeric \code{c(Dbar, pD, DIC)} from a \code{glmerb}
-#'   fit with draws, see \code{\link{glmerb}}, importance-weighted when the
+#'   \code{dic} (named numeric \code{c(Dbar, pD, DIC)} from an \code{lmerb}
+#'   or \code{glmerb} fit with draws, see \code{\link{lmerb}} and
+#'   \code{\link{glmerb}}, importance-weighted when the
 #'   summary is, as stored on the fit for the default \code{"psis"}; \code{NULL}
 #'   otherwise), \code{dic_unweighted} (the unweighted \code{c(Dbar, pD, DIC)}
 #'   of the ridged draws, recomputed from the draws, or \code{NULL}),
@@ -329,7 +330,11 @@ print.summary.lmerb <- function(x, digits = max(3L, getOption("digits") - 3L), .
         "importance-weighted to rwt = 0;\n   unweighted ridged DIC %.2f)\n\n"),
         x$dic_unweighted[["DIC"]]))
     } else {
-      cat("  (deviance -2 log p(y | b) over the joint posterior draws (rwt-ridged))\n\n")
+      cat(if (!is.null(x$weighting)) {
+        "  (deviance -2 log p(y | b) over the joint posterior draws (rwt-ridged))\n\n"
+      } else {
+        "  (observation-level deviance -2 log p(y | b) over the posterior draws)\n\n"
+      })
     }
   }
 

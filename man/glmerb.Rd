@@ -307,14 +307,16 @@ is). When a top-up ran (see \code{topup}), the draws, means,
 \code{ridge_weights} and DIC cover the pooled draws and
 \code{convergence$topup} records \code{n_main}, \code{n_topup},
 \code{target_ess}, \code{prob}, \code{ess_main} and \code{ess_pooled}.
-For a non-Gaussian family with draws,
-also \code{Dbar}, \code{Dthetabar}, \code{pD} and \code{DIC}: the DIC of
-the joint posterior, with deviance \eqn{-2 \log p(y \mid b)} (the
-likelihood depends on the population effects and variances only through
-the group effects \eqn{b}). \code{Dbar} is its mean over the draws,
-\code{Dthetabar} its value at the posterior means of \eqn{b},
-\code{pD = Dbar - Dthetabar} and \code{DIC = pD + Dbar}, as for
-\code{\link{glmb}}. When \code{ridge_weights} is present the
+With draws (every family), also \code{Dbar}, \code{Dthetabar},
+\code{pD} and \code{DIC}: the DIC from the observation-level deviance
+\eqn{-2 \log p(y \mid b, \alpha, \phi)} (the likelihood depends on the
+population effects and variances only through the group effects
+\eqn{b}; \eqn{\alpha} are the common effects of a Gaussian model).
+\code{Dbar} is its mean over the draws, \code{Dthetabar} its value at
+the posterior means of \eqn{b}, \eqn{\alpha} and a sampled
+\eqn{\sigma^2}, \code{pD = Dbar - Dthetabar} and
+\code{DIC = pD + Dbar}, as for \code{\link{glmb}}, so the values can be
+compared with \code{lmb()} / \code{glmb()} fits to the same data. When \code{ridge_weights} is present the
 mean and the posterior means are importance-weighted with the
 Pareto-smoothed weights, so the DIC targets the \code{rwt = 0}
 posterior rather than the ridged draws; otherwise they are plain
@@ -325,8 +327,7 @@ fits to the same response.
 For \code{extractAIC.glmerb()} (and \code{extractDIC()}): named
 numeric vector \code{c(pD, DIC)} as stored on the fit (importance-weighted
 to the \code{rwt = 0} posterior when \code{ridge_weights} is present), or
-\code{NULL} when the fit has no DIC (\code{simulate = FALSE} or
-\code{family = gaussian()}).
+\code{NULL} when the fit has no DIC (\code{simulate = FALSE}).
 }
 \description{
 Bayesian generalized linear mixed-effects model fit
